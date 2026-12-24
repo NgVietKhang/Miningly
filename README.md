@@ -4,19 +4,45 @@
 
 Miningly giúp sinh viên và kỹ sư mine planning thử trả lời câu hỏi đó trên cùng một màn hình. Người dùng lập lịch sản lượng theo năm, thử một phương án khác rồi so sánh công suất, dòng tiền và giá trị hiện tại ròng (NPV).
 
-**Trạng thái** · Ngày 1 đã có dữ liệu và giả định mẫu. Bước tiếp theo là khởi tạo ứng dụng và làm luồng từ landing page đến bảng kế hoạch. Hình dưới là bản mẫu màn hình công cụ. Phạm vi đề xuất cho 15 ngày đầu là một mỏ lộ thiên, một loại quặng, 5 năm vận hành và 2 phương án. Mỏ đồng An Sơn cùng mọi thông số đều là giả lập.
+**Đã hoàn thành DAY 01.** Có thể khám phá mỏ đồng An Sơn, chọn năm và mở kế hoạch gốc A ở chế độ chỉ đọc. Mỏ, địa hình minh họa và các thông số đều là giả lập. [DAY 02](docs/day-02.md) sẽ bổ sung hệ số bóc, doanh thu và chi phí. Chuyển quặng, so sánh A/B và NPV vẫn nằm trong lộ trình.
 
-![Bản mẫu Miningly với thanh chuyển quặng giữa hai năm, biểu đồ công suất và so sánh NPV](docs/miningly.png)
+![Trang chủ Miningly với mỏ lộ thiên và dữ liệu năm 1 của An Sơn](docs/landing.webp)
 
-[Lịch khai thác CSV](examples/miningly-cu-5y.csv) · [Giả định mẫu JSON](examples/miningly-cu-assumptions.json) · [Công thức và ca kiểm thử](docs/mo-hinh.md) · [Quy ước làm việc](AGENTS.md)
+[Planner hiện tại](docs/planner.webp) · [Bản thiết kế cho các mốc tiếp theo](docs/miningly.png) · [Lịch khai thác CSV](examples/miningly-cu-5y.csv) · [Giả định mẫu JSON](examples/miningly-cu-assumptions.json) · [Công thức và ca kiểm thử](docs/mo-hinh.md) · [Quy ước làm việc](AGENTS.md)
 
-## Landing page và lối vào công cụ
+## Chạy thử
 
-- **Trang chủ `/`** dành cho người mới. Mở đầu bằng câu hỏi thực tế “Nếu chuyển quặng từ năm 4 lên năm 1, dòng tiền sẽ thay đổi thế nào?”. Minh họa bằng đường đồng mức và các tầng khai thác của một mỏ lộ thiên. Đặt nút **Mở mỏ mẫu** ngay trong phần đầu trang.
-- **Minh họa ngay trên trang chủ.** Cho chọn một trong 5 năm để xem lượng quặng, đất đá bóc và hàm lượng Cu của năm đó từ cùng dữ liệu với bảng kế hoạch. Gắn nhãn “Dữ liệu giả lập”. Chỉ hiển thị các thao tác đã hoạt động.
-- **Công cụ `/planner`** mở trực tiếp từ nút trên hoặc đường dẫn đã lưu, không cần tài khoản. Giữ năm đã chọn khi chuyển trang. Cho phép quay về trang chủ bằng logo Miningly.
+Dùng Node.js 22.12+ thuộc nhánh 22 hoặc Node.js 24 trở lên và npm. Đã kiểm tra trên Node.js 24.
 
-## Trải nghiệm đầu tiên
+```sh
+npm ci
+npm run dev
+```
+
+1. Mở [trang chủ](http://localhost:5173/). Bấm dấu cộng trên hình mỏ để xem ý nghĩa của tầng khai thác, đường vận tải và đáy moong.
+2. Chọn **Xem dữ liệu → Năm 3**. Lượng quặng tăng từ 1,2 lên 2 triệu tấn so với năm 1, hàm lượng Cu giảm từ 0,65% xuống 0,60%.
+3. Bấm **Xem kế hoạch 5 năm** hoặc **Mở mỏ mẫu**. [Planner](http://localhost:5173/planner?year=3) giữ năm 3, hiển thị 10.800 tấn Cu thu hồi. Bấm **Cách tính** để kiểm tra phép nhân. So với năm 1, lượng quặng lớn hơn đã bù mức giảm hàm lượng.
+4. Chọn năm trên biểu đồ hoặc trong bảng để đổi phần chi tiết. Mỗi năm là một cột trên màn hình rộng, một dòng trên điện thoại. Tải lại trang hoặc dùng logo để quay về mà vẫn giữ năm. Đường dẫn thiếu năm hoặc năm không hợp lệ sẽ mở năm 1.
+
+### Kiểm tra và cấu trúc
+
+| Lệnh | Nội dung |
+| --- | --- |
+| `npm run lint` | ESLint cho TypeScript và React Hooks |
+| `npm test` | Vitest kiểm tra CSV, giả định JSON, đơn vị, tổng 5 năm và phép tính tay năm 1 |
+| `npm run build` | Kiểm tra TypeScript và tạo bản production trong `dist/` |
+| `npm run test:e2e` | Build rồi chạy Playwright trên Chromium ở cổng 4173, gồm luồng bàn phím, chạm, nhiều độ rộng và kiểm tra tự động bằng axe |
+
+Playwright dùng `CHROMIUM_PATH` nếu được đặt hoặc `/usr/bin/chromium` nếu có. Trên máy chưa có Chromium, chạy `npx playwright install chromium` trước lần kiểm thử đầu tiên. Khi triển khai trên máy chủ tĩnh, chuyển yêu cầu trực tiếp tới `/planner` về `index.html`.
+
+- `src/domain/` định nghĩa dự án, kế hoạch, giả định và hàm sản lượng độc lập với React. Quặng và đất đá tính bằng tấn hệ mét, tiền bằng USD, các trường `_pct` dùng phần trăm. Chia mỗi tỷ lệ cho 100 một lần khi tính.
+- `src/data/` đọc hai tệp trong `examples/` khi đóng gói. Bộ đọc CSV chỉ hỗ trợ định dạng số theo [đặc tả](docs/mo-hinh.md), chưa nhận bảng dán từ Excel.
+- `src/pages/` chứa hai trang, `src/components/` chứa các thành phần giao diện và `src/styles/base.css` quy định màu, kiểu chữ, khoảng cách và trạng thái tương tác.
+- Năm 1 có 4.400.000 tấn vật liệu và 7.020 tấn Cu thu hồi. [Test đối chiếu](src/data/sample.test.ts) tính riêng doanh thu 56,16 triệu USD, chi phí vận hành 31,60 triệu USD, dòng tiền trước thuế 24,56 triệu USD và giá trị hiện tại khoảng 22,33 triệu USD. Các phép tính tài chính này chưa có trong Planner.
+
+## Trải nghiệm mục tiêu sau 15 ngày
+
+Phạm vi bản đầu gồm một mỏ đồng lộ thiên, 5 năm vận hành và 2 phương án. Câu hỏi mở đầu trên trang chủ là “Nếu chuyển quặng từ năm 4 lên năm 1, dòng tiền sẽ thay đổi thế nào?”.
 
 1. **Mở mỏ mẫu.** Thấy ngay lịch khai thác và kết quả của phương án gốc A. Có thể bắt đầu từ dữ liệu riêng bằng cách dán 5 dòng từ Excel. Chưa cần tài khoản.
 2. **Thử một thay đổi.** Sao chép A thành B. Chuyển 400.000 tấn quặng từ năm 4 sang năm 1. Hai cột thay đổi cùng lúc, tổng quặng vẫn là 8 triệu tấn. A được giữ nguyên để đối chiếu.
@@ -52,7 +78,7 @@ Lấy cảm hứng từ **bản đồ tầng khai thác và sổ tính của k�
 
 | Ngày | Công việc | Đầu ra kiểm chứng được |
 | --- | --- | --- |
-| 01 | Dựng dự án, mô hình dữ liệu, landing page và bảng mẫu chỉ đọc | Đọc đủ 5 năm, đối chiếu năm 1 bằng tay. Chọn năm ở `/` rồi mở đúng năm đó trong `/planner`. |
+| 01 | **Đã xong** · Dựng dự án, mô hình dữ liệu, landing page và bảng mẫu chỉ đọc | Đọc đủ 5 năm, đối chiếu năm 1, giữ năm từ `/` đến `/planner` và đồng bộ biểu đồ với bảng. |
 | 02 | Viết hàm tính sản lượng, hệ số bóc, doanh thu, chi phí | Kiểm thử được năm có quặng, năm chỉ bóc đất đá và năm hàm lượng bằng 0. |
 | 03 | Tính dòng tiền, NPV, giới hạn và chuyển quặng | Các [ca kiểm thử chuẩn](docs/mo-hinh.md) chạy đúng, kể cả chạm ngưỡng và vượt ngưỡng. |
 | 04 | Hoàn thiện nhận diện chung và bố cục công cụ | Màn hình mỏ mẫu dùng kết quả từ hàm tính. Kiểm tra cả hai trang ở 390 và 1.440 px. |
@@ -76,7 +102,7 @@ Lấy cảm hứng từ **bản đồ tầng khai thác và sổ tính của k�
 
 ### Giữ tiến độ
 
-Đề xuất dùng **React + TypeScript + Vite**, mô-đun tính toán độc lập với UI, Vitest cho phép tính và Playwright cho luồng chính. Với 5 năm dữ liệu, SVG đủ để vẽ biểu đồ. Lưu JSON có phiên bản trong trình duyệt, hiển thị trạng thái lưu và khuyến khích xuất bản sao trước khi đổi thiết bị.
+Dự án dùng **React + TypeScript + Vite**, mô-đun tính toán độc lập với UI, Vitest cho phép tính và Playwright cho luồng chính. Biểu đồ 5 năm dùng các nút HTML và CSS để có thể chọn cột bằng bàn phím. Lưu JSON có phiên bản trong trình duyệt, hiển thị trạng thái lưu và khuyến khích xuất bản sao trước khi đổi thiết bị.
 
 Nếu hết ngày 8 chưa chạy trọn ví dụ, giữ cố định cặp năm 4 → 1 cho thanh trượt, cho nhập tay các năm khác và rút phần học còn một bài NPV. Giữ kiểm tra công suất, so sánh A/B, giải thích công thức và xuất kết quả.
 

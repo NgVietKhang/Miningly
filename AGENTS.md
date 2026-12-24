@@ -25,6 +25,8 @@ Chủ repo đã cho phép **tự commit, hợp nhất và push toàn bộ thay �
 - Website phải có **landing page** riêng để giới thiệu Miningly và dẫn người dùng vào công cụ lập kế hoạch.
 - Bản đầu cần làm được trong **15 ngày**. Chọn một quy trình thực tế có thể dùng từ đầu đến cuối.
 - UI phải có bản sắc riêng, linh hoạt và dễ dùng. Người mới có thể học qua ví dụ. Người đã quen có thể thao tác nhanh, ít bước.
+- Hướng tới một portfolio chuyên ngành dùng lâu dài. Thể hiện bản sắc mining engineering qua địa hình, tầng khai thác và bản vẽ kỹ thuật. Hạn chế giao diện SaaS rập khuôn, thẻ, gradient và chuyển động trang trí.
+- UI dùng tiếng Việt, kết hợp thuật ngữ tiếng Anh khi hữu ích. Mỗi nút hiển thị phải hoạt động. Chủ động kiểm tra ảnh chụp trình duyệt trên desktop, tablet và mobile rồi tinh chỉnh mà không cần xin duyệt từng quyết định thiết kế.
 - Tính năng cần giúp làm việc hoặc học tốt hơn. Khi đề xuất thêm một tính năng, chỉ ra tác vụ cụ thể mà nó giúp hoàn thành.
 
 ## Ghi nhớ qua các phiên
