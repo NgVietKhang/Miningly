@@ -1,9 +1,10 @@
-import { useState } from 'react'
-import { createDraft, editDraft, type Target } from '../data/draft'
+import { useLayoutEffect, useRef, useState } from 'react'
+import { createDraft, editDraft, fieldId, type Target } from '../data/draft'
 import { sampleProject } from '../data/sample'
 import { calculateProject } from '../domain/production'
 import { CapacityNotice } from '../components/DraftResults'
-import { ArrowLeft, ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react'
+import { reviewField, yearWarning, type ReviewCapacity } from '../components/capacity'
+import { ArrowLeft, ChevronDown, ChevronLeft, ChevronRight, TriangleAlert } from 'lucide-react'
 import { Link } from 'react-router'
 import {
   Brand,
@@ -45,6 +46,7 @@ function ProjectSummary({ project }: Pick<ProjectView, 'project'>) {
 
 function YearSummary({ project, selected, selectYear }: ProjectView) {
   const { schedule } = project
+  const warning = yearWarning(project, selected.year)
 
   function step(direction: -1 | 1) {
     const index = (schedule.indexOf(selected) + direction + schedule.length) % schedule.length
@@ -105,6 +107,11 @@ function YearSummary({ project, selected, selectYear }: ProjectView) {
             {millions(selected.cashFlowUsd)} <small>triệu USD</small>
           </strong>
         </div>
+        {warning && (
+          <p className="limit-note">
+            <TriangleAlert size={15} /> Dòng tiền năm {selected.year} chỉ để tham khảo
+          </p>
+        )}
       </div>
     </section>
   )
@@ -157,6 +164,23 @@ export function Planner({ year, selectYear }: Pick<ProjectView, 'selectYear'> & 
   const project = calculateProject(draft.inputs)
   const selected = project.schedule.find((plan) => plan.year === year) ?? project.schedule[0]
   const props = { project, selected, selectYear }
+  const pendingField = useRef<Target | null>(null)
+  const reviewCapacity: ReviewCapacity = (violation) => {
+    pendingField.current = { year: violation.year, field: reviewField(violation) }
+    selectYear(violation.year)
+  }
+
+  // The mobile editor renders only the selected year. Wait for the URL change
+  // and let the responsive layout determine which copy of the input is visible.
+  useLayoutEffect(() => {
+    const target = pendingField.current
+    if (target?.year !== selected.year) return
+    pendingField.current = null
+    const inputs = document.getElementsByName(fieldId(target))
+    const input = Array.from(inputs).find((el) => el.getClientRects().length)
+    input?.focus({ preventScroll: true })
+    input?.scrollIntoView({ block: 'center', behavior: 'instant' })
+  })
   const edits = Object.values(draft.edits)
   const changed = edits.some((edit) => edit.changed)
   const hasError = edits.some((edit) => edit.error)
@@ -176,7 +200,7 @@ export function Planner({ year, selectYear }: Pick<ProjectView, 'selectYear'> & 
             <Brand year={selected.year} />
             <span className="planner-tag">Planner</span>
             <Method {...props} />
-            <Assumptions {...props} editor={editor} />
+            <Assumptions {...props} editor={editor} onReview={reviewCapacity} />
           </div>
           <div className="project-title">
             <h1>{project.name}</h1>
@@ -194,10 +218,10 @@ export function Planner({ year, selectYear }: Pick<ProjectView, 'selectYear'> & 
             <ProjectSummary project={project} />
             <YearSummary {...props} />
           </div>
-          <ProductionChart {...props} />
+          <ProductionChart {...props} onReview={reviewCapacity} />
         </div>
         <ProductionSummary selected={selected} />
-        <CapacityNotice project={project} />
+        <CapacityNotice project={project} onReview={reviewCapacity} />
         <Schedule
           {...props}
           editor={editor}

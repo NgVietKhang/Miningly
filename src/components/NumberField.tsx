@@ -10,12 +10,13 @@ interface NumberFieldProps {
   editor: Editor
   target: Target
   label: string
+  hint?: string
   onFocus?: () => void
 }
 
-export function NumberField({ editor, target, label, onFocus }: NumberFieldProps) {
+export function NumberField({ editor, target, label, hint, onFocus }: NumberFieldProps) {
   const [focused, setFocused] = useState(false)
-  const errorId = useId()
+  const descriptionId = useId()
   const input = useRef<HTMLInputElement>(null)
   // Removing thousands separators changes the caret. Select after React renders the raw value.
   useLayoutEffect(() => {
@@ -35,12 +36,13 @@ export function NumberField({ editor, target, label, onFocus }: NumberFieldProps
       <input
         ref={input}
         type="text"
+        name={fieldId(target)}
         inputMode={isTonnes(target.field) ? 'numeric' : 'decimal'}
         autoComplete="off"
         spellCheck={false}
         aria-label={label}
         aria-invalid={!!edit?.error}
-        aria-describedby={edit?.error ? errorId : undefined}
+        aria-describedby={edit?.error || hint ? descriptionId : undefined}
         data-changed={edit?.changed || undefined}
         value={edit && (focused || edit.error) ? edit.text : formatted}
         onFocus={() => {
@@ -53,9 +55,14 @@ export function NumberField({ editor, target, label, onFocus }: NumberFieldProps
           if (event.key === 'Enter' && !edit?.error) event.currentTarget.blur()
         }}
       />
-      {edit?.error && (
-        <span className="field-error" role="alert" id={errorId}>
-          {edit.error}
+      {(edit?.error || hint) && (
+        <span id={descriptionId}>
+          {edit?.error && (
+            <span className="field-error" role="alert">
+              {edit.error}
+            </span>
+          )}
+          {hint && <span className="field-hint">{hint}</span>}
         </span>
       )}
     </span>

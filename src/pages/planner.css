@@ -23,7 +23,7 @@
 .chart-heading,
 .table-heading,
 .legend,
-.legend span,
+.legend > span,
 .planner footer {
   display: flex;
   align-items: center;
@@ -237,36 +237,39 @@ details[open] .amount svg {
 .production-chart {
   display: flex;
   flex-direction: column;
+  container-type: inline-size;
+  min-width: 0;
   padding-left: clamp(32px, 4vw, 72px);
 }
 .chart-heading {
   height: 36px;
 }
 .chart-heading span,
-.legend span {
+.legend > span {
   font-weight: 550;
   font-size: 14px;
   color: var(--muted);
   gap: 7px;
 }
 .legend {
+  flex-wrap: wrap;
   gap: 26px;
   margin-top: 18px;
 }
-.legend i {
+.legend :is(.ore, .waste) {
   display: inline-block;
   width: 15px;
   height: 14px;
   border-radius: 3px;
 }
-.legend .dashed,
-.limit {
-  border-top: 2px dashed #496d61;
+.production-chart .mining {
+  border-top: 2px dashed var(--forest);
 }
-.legend .dashed {
+.production-chart .plant {
+  border-top: 3px dotted #813405;
+}
+.legend :is(.mining, .plant) {
   width: 25px;
-  height: 0;
-  border-radius: 0;
 }
 .waste {
   background: var(--waste);
@@ -305,10 +308,29 @@ details[open] .amount svg {
   translate: 0 -50%;
   font-size: 13px;
 }
+.plot[data-wide] {
+  margin-left: 36px;
+}
+.plot[data-wide] .gridlines span span {
+  left: -36px;
+}
 .limit {
   top: auto;
   z-index: 1;
   pointer-events: none;
+  translate: 0 50%;
+}
+.shared-limit {
+  color: var(--muted);
+  font-size: 13px;
+  margin-top: 6px;
+}
+/* Keep both strokes visible on opposite sides of a shared threshold. */
+.plot[data-shared] .mining {
+  translate: 0 -1px;
+}
+.plot[data-shared] .plant {
+  translate: 0 100%;
 }
 .columns {
   display: flex;
@@ -339,9 +361,22 @@ details[open] .amount svg {
   color: #592606;
   display: grid;
   place-items: center;
+  container-type: size;
 }
-.columns button:hover :is(.ore, .waste),
-.columns button[aria-pressed='true'] :is(.ore, .waste) {
+.columns .ore span {
+  line-height: 1.25;
+  white-space: nowrap;
+  background: inherit;
+  padding-inline: 2px;
+  z-index: 2;
+}
+@container (height < 21px) {
+  .columns .ore span {
+    display: none;
+  }
+}
+.columns button:hover .waste,
+.columns button[aria-pressed='true'] .waste {
   filter: saturate(1.25) brightness(0.97);
 }
 .columns button[aria-pressed='false'] .waste {
@@ -356,11 +391,21 @@ details[open] .amount svg {
 .bar-total {
   position: relative;
   z-index: 2;
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  white-space: nowrap;
   line-height: 1.25;
   background: var(--paper);
   padding: 2px 5px;
   margin-bottom: 4px;
   border-radius: 4px;
+}
+.bar-total:has(svg),
+.planner th button:has(svg) {
+  color: #903609;
+  background: #ffebd2;
+  font-weight: 700;
 }
 .bar-year {
   position: absolute;
@@ -387,6 +432,91 @@ details[open] .amount svg {
   background: var(--tint);
 }
 
+.capacity-readings {
+  margin-top: 18px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+  font-size: 14px;
+}
+.capacity-line {
+  display: grid;
+  grid-template-columns: 1.1fr 1.3fr 0.5fr 1fr;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  text-align: right;
+  font-weight: 600;
+}
+.capacity-line > span:first-child {
+  text-align: left;
+  color: var(--muted);
+}
+.capacity-line b {
+  color: var(--ink);
+}
+.capacity-tonnes {
+  font-weight: 500;
+}
+.capacity-line button,
+.at-limit,
+.capacity-notice button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+}
+.capacity-line button,
+.capacity-notice button {
+  color: #903609;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  border-radius: 4px;
+  min-height: 40px;
+}
+.capacity-line button:hover,
+.capacity-notice button:hover {
+  color: var(--forest);
+  background: #ffe1be;
+}
+@container (width < 670px) {
+  .capacity-readings {
+    font-size: 13px;
+    padding: 0;
+  }
+  .capacity-line {
+    grid-template-columns: auto 1fr;
+    gap: 5px 8px;
+    padding-top: 12px;
+  }
+  .capacity-line > b {
+    text-align: left;
+  }
+  .capacity-line button {
+    margin-block: -9px;
+  }
+}
+@container (width < 530px) {
+  .limit-label span {
+    display: none;
+  }
+  .limit-label::first-letter {
+    text-transform: uppercase;
+  }
+}
+@container (width < 360px) {
+  .capacity-readings {
+    font-size: 12px;
+  }
+  .bar-total {
+    font-size: 12px;
+    padding-inline: 2px;
+    gap: 2px;
+  }
+  .columns .ore {
+    font-size: 12px;
+  }
+}
 .output {
   display: grid;
   grid-template-columns: 24% 1fr;
@@ -548,6 +678,9 @@ details[open] .amount svg {
   margin: 6px auto;
   width: min(84%, 150px);
 }
+.wide-table td:has(.number-field) {
+  vertical-align: top;
+}
 .wide-table input {
   min-height: 38px;
   text-align: center;
@@ -563,6 +696,18 @@ details[open] .amount svg {
   border-color: #a42417;
   color: #a42417;
   background: #fff2ee;
+}
+.field-hint {
+  display: block;
+  margin-top: 3px;
+  color: #903609;
+  font-size: 12px;
+  line-height: 1.45;
+  font-weight: 600;
+  text-wrap: balance;
+}
+.year-inputs .field-hint {
+  text-align: right;
 }
 .field-error,
 .dialog-content .field-error {
@@ -585,12 +730,32 @@ details[open] .amount svg {
   line-height: 1.6;
 }
 .capacity-notice ul {
-  padding-left: 20px;
-  margin: 4px 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  list-style: none;
+  padding: 0;
+  margin: 4px 0;
+  column-gap: 28px;
+}
+.capacity-notice button {
+  text-align: left;
+  min-height: 44px;
+}
+.assumptions .capacity-notice {
+  margin-bottom: 0;
+}
+.capacity-notice > span:last-child {
+  font-size: 13px;
 }
 .capacity-notice strong,
 .planner .limit-note {
   color: #903609;
+}
+.economics .limit-note {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
 }
 .planner .limit-note {
   grid-column: 1 / -1;
@@ -689,6 +854,10 @@ details[open] .amount svg {
   font-size: 14px;
 }
 .planner th button {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 5px;
   width: 100%;
   font-size: 14px;
   height: 46px;
@@ -761,7 +930,7 @@ details[open] .amount svg {
   .economics,
   .planner dl > div,
   .columns button,
-  .legend span,
+  .legend > span,
   .chart-heading span {
     font-size: 14px;
   }
@@ -792,7 +961,7 @@ details[open] .amount svg {
   .economics,
   .planner dl > div,
   .columns button,
-  .legend span,
+  .legend > span,
   .chart-heading span {
     font-size: 13px;
   }
@@ -829,7 +998,7 @@ details[open] .amount svg {
   .legend {
     gap: 12px;
   }
-  .legend span {
+  .legend > span {
     gap: 5px;
   }
 }
@@ -939,15 +1108,15 @@ details[open] .amount svg {
     margin-top: 9px;
     gap: 18px;
   }
-  .legend span {
+  .legend > span {
     font-size: 12px;
   }
-  .legend i {
+  .legend :is(.ore, .waste) {
     width: 12px;
     height: 12px;
   }
-  .legend .dashed {
-    width: 20px;
+  .legend :is(.mining, .plant) {
+    width: 18px;
   }
   .bar-year {
     font-size: 12px;
@@ -1044,6 +1213,10 @@ details[open] .amount svg {
   .planner .compact-table tr > :first-child {
     width: 17%;
   }
+  .compact-table th button:has(svg) {
+    flex-direction: column;
+    gap: 1px;
+  }
   .planner .compact-table tr > :nth-child(4) {
     width: 22%;
   }
@@ -1106,7 +1279,7 @@ details[open] .amount svg {
   .legend {
     gap: 8px;
   }
-  .legend span {
+  .legend > span {
     font-size: 11px;
   }
   .bar-year {

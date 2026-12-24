@@ -1,5 +1,6 @@
 import { SlidersHorizontal } from 'lucide-react'
 import type { EconomicAssumptions } from '../domain/project'
+import type { ReviewCapacity } from './capacity'
 import { DraftResults, CapacityNotice } from './DraftResults'
 import { NumberField, type Editor } from './NumberField'
 import { Dialog, type ProjectView } from './shared'
@@ -32,9 +33,12 @@ const groups: { title: string; fields: [keyof EconomicAssumptions, string, strin
   },
 ]
 
-type Props = Pick<ProjectView, 'project' | 'selected'> & { editor: Editor }
+type Props = Pick<ProjectView, 'project' | 'selected'> & {
+  editor: Editor
+  onReview: ReviewCapacity
+}
 
-export function Assumptions({ project, selected, editor }: Props) {
+export function Assumptions({ project, selected, editor, onReview }: Props) {
   const hasError = Object.values(editor.draft.edits).some(
     (edit) => edit.year === undefined && edit.error,
   )
@@ -55,7 +59,7 @@ export function Assumptions({ project, selected, editor }: Props) {
         định.
       </p>
       {hasError && <p className="field-error">Ô có lỗi vẫn dùng giá trị hợp lệ gần nhất.</p>}
-      {groups.map(({ title, fields }) => (
+      {groups.map(({ title, fields }, index) => (
         <fieldset className="assumptions" key={title}>
           <legend className="eyebrow">{title}</legend>
           {fields.map(([field, label, unit]) => (
@@ -66,9 +70,9 @@ export function Assumptions({ project, selected, editor }: Props) {
               <NumberField editor={editor} target={{ field }} label={`${label} (${unit})`} />
             </label>
           ))}
+          {index === 0 && <CapacityNotice project={project} onReview={onReview} />}
         </fieldset>
       ))}
-      <CapacityNotice project={project} />
       <p className="hint">
         Bản nháp cập nhật ngay. Rời Planner hoặc tải lại trang sẽ trở về mẫu A.
       </p>

@@ -41,16 +41,28 @@ export interface CapacityViolation {
   excessT: number
 }
 
+type CapacityInput = Pick<AnnualResult, 'year' | 'movedT' | 'ore_t'>
+
+export function capacityUsage(
+  { movedT, ore_t }: CapacityInput,
+  assumptions: Readonly<EconomicAssumptions>,
+) {
+  function usage(type: CapacityViolation['type'], usedT: number, limitT: number) {
+    return { type, usedT, limitT, usedPct: (usedT / limitT) * 100, marginT: limitT - usedT }
+  }
+  return [
+    usage('mining', movedT, assumptions.mining_capacity_t_per_year),
+    usage('plant', ore_t, assumptions.plant_capacity_t_per_year),
+  ]
+}
+
 export function checkCapacity(
-  { year, movedT, ore_t }: Pick<AnnualResult, 'year' | 'movedT' | 'ore_t'>,
+  plan: CapacityInput,
   assumptions: Readonly<EconomicAssumptions>,
 ): CapacityViolation[] {
-  const violations: CapacityViolation[] = []
-  const miningExcess = movedT - assumptions.mining_capacity_t_per_year
-  const plantExcess = ore_t - assumptions.plant_capacity_t_per_year
-  if (miningExcess > 0) violations.push({ year, type: 'mining', excessT: miningExcess })
-  if (plantExcess > 0) violations.push({ year, type: 'plant', excessT: plantExcess })
-  return violations
+  return capacityUsage(plan, assumptions).flatMap(({ type, marginT }) =>
+    marginT < 0 ? [{ year: plan.year, type, excessT: -marginT }] : [],
+  )
 }
 
 interface CashFlow {

@@ -1,5 +1,6 @@
-import { TriangleAlert } from 'lucide-react'
-import { millions, quantity, type ProjectView } from './shared'
+import { ArrowDownRight, TriangleAlert } from 'lucide-react'
+import { reviewAction, violationLabel, type ReviewCapacity } from './capacity'
+import { millions, type ProjectView } from './shared'
 
 type Results = Pick<ProjectView, 'project' | 'selected'>
 
@@ -21,27 +22,43 @@ export function DraftResults({ project, selected }: Results) {
       {project.capacityViolations.length > 0 && (
         <span className="limit-note">
           <TriangleAlert size={15} /> Vượt công suất · Chỉ tham khảo
+          <span className="sr-only">
+            {project.capacityViolations.map(violationLabel).join('. ')}
+          </span>
         </span>
       )}
     </div>
   )
 }
 
-export function CapacityNotice({ project }: Pick<ProjectView, 'project'>) {
+type NoticeProps = Pick<ProjectView, 'project'> & { onReview: ReviewCapacity }
+
+export function CapacityNotice({ project, onReview }: NoticeProps) {
   if (!project.capacityViolations.length) return null
   return (
-    <div className="capacity-notice" role="status">
+    <div className="capacity-notice">
       <strong>
         <TriangleAlert size={17} /> Vượt công suất
       </strong>
       <span>Giữ nguyên sản lượng. Kết quả tài chính chỉ để tham khảo.</span>
       <ul>
-        {project.capacityViolations.map(({ year, type, excessT }) => (
-          <li key={year + type}>
-            Năm {year} · {type === 'mining' ? 'Mỏ' : 'Nhà máy tuyển'} vượt {quantity(excessT)} t
+        {project.capacityViolations.map((violation) => (
+          <li key={violation.year + violation.type}>
+            <button
+              aria-label={`${violationLabel(violation)}. ${reviewAction(violation)}`}
+              onClick={(event) => {
+                event.currentTarget.closest('dialog')?.close()
+                onReview(violation)
+              }}
+            >
+              {violationLabel(violation)} <ArrowDownRight size={16} />
+            </button>
           </li>
         ))}
       </ul>
+      <span>
+        Chọn cảnh báo mỏ để sửa đất đá bóc, cảnh báo tuyển để sửa quặng. Mỏ tính cả quặng và đất đá.
+      </span>
     </div>
   )
 }

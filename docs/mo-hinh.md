@@ -99,6 +99,30 @@ Giá đồng và đơn giá tuyển áp dụng cho cả 5 năm. Khi chỉ sửa 
 
 Mỗi phần tử trong `capacityViolations` có `year`, `type` (`mining` cho mỏ, `plant` cho nhà máy) và `excessT` tính bằng tấn. Một năm có thể có hai vi phạm. Chẳng hạn 2,1 triệu tấn quặng và 3,2 triệu tấn đất đá vượt công suất mỏ 300.000 tấn và công suất tuyển 100.000 tấn. Kết quả tài chính khi đó chỉ dùng để tham khảo.
 
+<a id="cong-suat"></a>
+
+### Đọc công suất theo năm từ DAY 06
+
+Với giới hạn dương `L` (t/năm) và khối lượng thực hiện trong năm `Q` (t), [`capacityUsage`](../src/domain/production.ts) trả về mức sử dụng `100 × Q / L` (%) và phần còn trống `L − Q` (t). Mỏ dùng `Q = M` (quặng + đất đá), nhà máy dùng `Q = O` (quặng). Phần còn trống bằng 0 nghĩa là vừa chạm ngưỡng. Chỉ khi âm mới ghi vi phạm, với `excessT = Q − L`. So sánh trên số gốc trước khi làm tròn tỷ lệ.
+
+Ở mẫu A, năm 1 dùng 88% công suất mỏ và 60% công suất tuyển. Năm 2 vừa đạt 5.000.000 t vật liệu. Năm 3 và 4 vừa đạt 2.000.000 t quặng mỗi năm. Cả 5 năm đều đạt. Khi không khai thác, cả hai tỷ lệ là 0%. Nếu hai giới hạn trùng nhau, biểu đồ ghi rõ giá trị chung và vẫn xét hai khối lượng riêng.
+
+Các nhãn trên cột dùng triệu tấn và làm tròn theo độ lớn. Từ 1.000 triệu tấn, nhãn dùng ký hiệu khoa học để vừa màn hình. Chọn năm để đọc số tấn dưới biểu đồ. Nếu tỷ lệ làm tròn đến một chữ số thập phân sẽ thành 100% dù còn chênh lệch, Planner ghi `<100%` hoặc `>100%`. Ví dụ, 2.000.001 tấn quặng ở ngưỡng 2.000.000 tấn vẫn vượt 1 tấn.
+
+**Nhập tay năm 1**, mỗi dòng bắt đầu từ A. Giữ nguyên năm 2–5, hàm lượng và các giả định. Khối lượng tính bằng tấn, dòng tiền năm 1 tính bằng triệu USD trước thuế.
+
+| Quặng | Đất đá | Tổng | Mỏ | Nhà máy tuyển | Dòng tiền |
+| ---: | ---: | ---: | --- | --- | ---: |
+| 1.900.000 | 3.200.000 | 5.100.000 | Vượt 100.000 t | Còn 100.000 t | 46,82 |
+| 2.100.000 | 2.400.000 | 4.500.000 | Còn 500.000 t | Vượt 100.000 t | 55,58 |
+| 2.100.000 | 3.200.000 | 5.300.000 | Vượt 300.000 t | Vượt 100.000 t | 53,18 |
+
+Ở dòng cuối, mỏ dùng 106% công suất, nhà máy dùng 105%. Planner vẫn tính trên 2.100.000 t quặng. Doanh thu 98,28 triệu USD trừ 45,10 triệu USD chi phí vận hành còn 53,18 triệu USD. Nhập tay tăng tổng quặng dự án. Khi dùng phép chuyển quặng ở mục 4, tổng quặng được bảo toàn.
+
+**Chỉ đổi giới hạn** của mẫu A thành 4.800.000 t/năm cho mỏ và 1.700.000 t/năm cho tuyển. Năm 2 vượt lần lượt 200.000 và 100.000 t. Năm 3 chạm ngưỡng mỏ, năm 4 còn 400.000 t công suất mỏ. Cả hai năm đều vượt tuyển 300.000 t. Bốn vi phạm không điều chỉnh lịch, chi phí hay doanh thu nên NPV vẫn là 17.812.255,75 USD. [Vitest](../src/data/capacity.test.ts) và [Playwright](../tests/capacity.spec.ts) kiểm tra các ca này.
+
+**Chọn cảnh báo** trên biểu đồ, phía trên bảng hoặc trong ngăn Giả định để đến ô cùng năm. Cảnh báo tuyển dẫn tới quặng. Cảnh báo mỏ dẫn tới đất đá vì sửa riêng đất đá giữ nguyên lượng quặng đưa vào tuyển. Có thể sửa cả quặng để giảm tải mỏ. Đây là lối tắt để thử số, chưa xác nhận việc giảm bóc là khả thi.
+
 ## 4. Số chuẩn để đối chiếu
 
 Kịch bản B chuyển 400.000 tấn từ năm 4 sang năm 1. Hai năm cùng có hàm lượng 0,65% Cu. Các dòng tiền dưới đây tính bằng triệu USD, dấu âm là tiền ra.

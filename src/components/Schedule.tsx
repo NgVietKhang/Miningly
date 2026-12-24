@@ -1,4 +1,5 @@
-import { PencilLine, RotateCcw } from 'lucide-react'
+import { PencilLine, RotateCcw, TriangleAlert } from 'lucide-react'
+import { reviewField, yearWarning } from './capacity'
 import type { AnnualResult } from '../domain/production'
 import type { PlanField } from '../data/draft'
 import { DraftResults } from './DraftResults'
@@ -25,10 +26,17 @@ export function Schedule({ project, selected, selectYear, editor, canReset, rese
   const locations = new Set(errors.map(({ year }) => (year ? 'năm ' + year : 'Giả định')))
 
   function input(year: number, field: PlanField, label: string, unit: string) {
+    const violation = project.capacityViolations.find(
+      (v) => v.year === year && reviewField(v) === field,
+    )
     return (
       <NumberField
         editor={editor}
         label={`${label} năm ${year} (${unit})`}
+        hint={
+          violation &&
+          `${violation.type === 'mining' ? 'Mỏ' : 'Tuyển'} vượt ${quantity(violation.excessT)} t`
+        }
         target={{ year, field }}
         onFocus={() => {
           if (year !== selected.year) selectYear(year)
@@ -38,8 +46,15 @@ export function Schedule({ project, selected, selectYear, editor, canReset, rese
   }
 
   function yearButton(year: number) {
+    const warning = yearWarning(project, year)
     return (
-      <button aria-pressed={year === selected.year} onClick={() => selectYear(year)}>
+      <button
+        aria-pressed={year === selected.year}
+        aria-description={warning || undefined}
+        title={warning || undefined}
+        onClick={() => selectYear(year)}
+      >
+        {warning && <TriangleAlert size={15} />}
         Năm {year}
       </button>
     )
