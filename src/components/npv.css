@@ -1,0 +1,134 @@
+.project-summary {
+  position: relative;
+}
+.npv-open {
+  display: flex;
+  align-items: center;
+  text-align: left;
+  gap: 8px;
+  border-radius: 4px;
+}
+.npv-open:active {
+  scale: none;
+}
+.npv-open > span {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--copper-dark);
+  font-size: 13px;
+  font-weight: 650;
+}
+.npv-open:hover > span {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.npv-open:hover strong {
+  color: var(--copper-dark);
+}
+@media (min-width: 761px) {
+  .npv-open > span {
+    position: absolute;
+    right: 0;
+    top: 0;
+  }
+}
+@media (max-width: 760px) {
+  .npv-open > span > span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+.npv-open + dialog {
+  width: min(630px, 94vw);
+  max-height: 94dvh;
+}
+.npv-open + dialog .dialog-content {
+  padding: clamp(16px, 3vw, 28px);
+}
+.npv-guide {
+  margin-top: 16px;
+  display: grid;
+  gap: 14px;
+  line-height: 1.55;
+  color: var(--muted);
+  font-size: 14px;
+}
+.npv-guide b {
+  color: var(--ink);
+}
+.npv-example {
+  padding: 12px 16px;
+  background: var(--tint);
+  border-left: 3px solid var(--copper);
+  color: var(--ink);
+}
+.npv-example sup {
+  line-height: 0;
+}
+.npv-example > div:last-child {
+  font-size: 16px;
+}
+.npv-table caption {
+  text-align: left;
+  font-weight: 650;
+  margin-bottom: 8px;
+}
+.planner .npv-table {
+  color: var(--ink);
+  text-align: right;
+}
+.planner .npv-table :is(th, td) {
+  height: 34px;
+  padding: 4px 12px;
+}
+.npv-table tr > :first-child {
+  text-align: left;
+  width: 23%;
+}
+.npv-table tfoot {
+  font-weight: 750;
+}
+.npv-result {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px;
+  color: var(--cream);
+  background: var(--forest);
+  padding: 12px;
+  margin-top: -14px;
+  font-weight: 600;
+}
+.npv-result b {
+  color: inherit;
+  font-size: 20px;
+}
+.npv-closure {
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.npv-guide small {
+  font-size: 13px;
+  color: var(--muted);
+}
+@media (max-width: 530px) {
+  .npv-guide,
+  .planner .npv-table,
+  .npv-table thead {
+    font-size: 13px;
+  }
+  .planner .npv-table :is(th, td) {
+    padding-inline: 6px;
+  }
+  .npv-example > div:last-child {
+    font-size: 14px;
+  }
+  .npv-result b {
+    font-size: 16px;
+  }
+}

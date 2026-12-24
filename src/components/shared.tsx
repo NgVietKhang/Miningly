@@ -22,7 +22,7 @@ export const quantity = (value: number, minDecimals = 0) =>
     maximumFractionDigits: 8,
   })
 
-export const millions = (value: number) => number(value / 1e6, 2)
+export const millions = (value: number) => number(value === 0 ? 0 : value / 1e6, 2)
 
 export const formatStrippingRatio = (ratio: number | null) =>
   ratio === null ? '—' : `${number(ratio, 2)} t/t`

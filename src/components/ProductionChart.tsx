@@ -73,10 +73,6 @@ export function ProductionChart(props: Props) {
 
   return (
     <section className="production-chart" aria-labelledby="chart-title">
-      <div className="chart-heading">
-        <h2 id="chart-title">Sản lượng khai thác</h2>
-        <span>Triệu tấn</span>
-      </div>
       <div className="legend">
         <span>
           <i className="ore" />
@@ -98,6 +94,7 @@ export function ProductionChart(props: Props) {
             <span>Công suất </span>tuyển
           </span>
         </span>
+        <span className="chart-unit">Triệu tấn</span>
       </div>
       {plant === mining && (
         <p className="shared-limit">Hai ngưỡng trùng nhau ở {quantity(mining)} t/năm</p>

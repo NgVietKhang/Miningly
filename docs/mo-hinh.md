@@ -83,6 +83,34 @@ Ví dụ, năm 3 có dòng tiền 44,00 triệu USD và năm 4 có 52,40 triệu
 
 Giá đồng và đơn giá tuyển áp dụng cho cả 5 năm. Khi chỉ sửa quặng năm 3, đồng thu hồi là 1.900.000 × 0,60% × 90% = 10.260 t Cu. Riêng dòng tiền năm 3 thay đổi nên NPV giảm 2.820.000 / 1,1³ USD. Nhập tay không tự phân bổ phần quặng giảm sang năm khác.
 
+<a id="dong-tien"></a>
+
+### Đọc dòng tiền và NPV từ DAY 07
+
+[Biểu đồ dòng tiền trước thuế](cash-flow.webp) đặt vốn đầu tư `yearZero` và 5 năm trong `schedule` trên cùng một thang đo. Cột đặc dấu + là tiền vào ròng. Cột kẻ sọc dấu − là tiền ra ròng. Hình thoi trên đường 0 chỉ năm có dòng tiền bằng 0. Năm 0 không có sản lượng và không chọn được như năm vận hành. Chỉnh vốn ở **Giả định**.
+
+**Mẫu A ở 10%/năm**, tính bằng triệu USD. Mỗi dòng dùng `cashFlowUsd` và `presentValueUsd` do `calculateProject` trả về.
+
+| Năm | Dòng tiền trước thuế (CF) | Quy về năm 0 | Giá trị hiện tại (PV) |
+| --- | ---: | --- | ---: |
+| 0 | −120,00 | Chi ngay | −120,00 |
+| 1 | 24,56 | 24,56 ÷ 1,10 | 22,33 |
+| 2 | 50,12 | 50,12 ÷ 1,10² | 41,42 |
+| 3 | 44,00 | 44,00 ÷ 1,10³ | 33,06 |
+| 4 | 52,40 | 52,40 ÷ 1,10⁴ | 35,79 |
+| 5 | 8,40 | 8,40 ÷ 1,10⁵ | 5,22 |
+| **Tổng** | **59,48** | **NPV trước thuế** | **17,81** |
+
+[Giải thích NPV](npv.webp) dùng `totalCashFlowUsd` và `npvUsd` cho hai tổng, **tính trước khi làm tròn**. Nếu cộng các PV đã làm tròn trong bảng sẽ được 17,82 triệu USD. Cộng các PV gốc rồi làm tròn đến cent cho kết quả **17.812.255,75 USD**. Cả hai tổng đã bao gồm vốn năm 0 và chi phí đóng mỏ cuối năm 5.
+
+**Thử từng thay đổi độc lập từ A.**
+
+- Chiết khấu 0% làm mẫu số của từng PV bằng 1. PV năm 1 tăng từ 22,33 lên 24,56 triệu USD. Tổng PV bằng tổng CF là 59,48 triệu USD. Khối lượng khai thác, doanh thu và các khoản chi đều giữ nguyên.
+- Hàm lượng Cu năm 1 bằng 0% làm doanh thu năm đó bằng 0. CF năm 1 là −31,60 triệu USD và PV ở 10% là khoảng −28,73 triệu USD.
+- Chi phí đóng mỏ 16.400.000 USD làm CF năm 5 bằng 39,60 − 23,20 − 16,40 = 0 triệu USD. Các năm trước giữ nguyên. Khi vốn ban đầu bằng 0, cả CF và PV năm 0 hiển thị 0,00.
+
+[Vitest](../src/components/cashFlow.test.ts) và [Playwright](../tests/cash-flow.spec.ts) kiểm tra các ca trên. Nhãn cột dùng ký hiệu khoa học khi số quá lớn hoặc làm tròn sẽ che mất dấu của khoản tiền nhỏ. Khi nhập sai, phần giải thích dùng số hợp lệ gần nhất của ô đó. Nếu vượt công suất, kết quả chỉ để tham khảo và sản lượng vẫn giữ nguyên.
+
 ## 3. Chuyển quặng và kiểm tra công suất
 
 - Sao chép A sang B. Với mỗi lần dùng thanh trượt, tính lại từ trạng thái trước thao tác để tránh cộng dồn mỗi lần kéo. Nhập tay vào B không làm thay đổi A. Sửa giả định chung cập nhật cả hai.

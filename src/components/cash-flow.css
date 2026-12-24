@@ -1,0 +1,163 @@
+.cash-chart {
+  --inflow: #287561;
+  --outflow: repeating-linear-gradient(130deg, #cb5b17 0 1.5px, #ffac74 1.5px 6px);
+}
+.inflow {
+  background: var(--inflow);
+  border-radius: 4px 4px 0 0;
+}
+.outflow {
+  background: var(--outflow);
+  border-radius: 0 0 4px 4px;
+}
+.cash-chart .legend i {
+  width: 14px;
+  height: 14px;
+}
+.legend .no-flow,
+.flow-bar.no-flow::before {
+  content: '';
+  display: block;
+  width: 11px;
+  height: 11px;
+  border: 2px solid var(--ink);
+  background: var(--paper);
+  rotate: 45deg;
+}
+.flow-plot {
+  margin: 34px 0 58px 52px;
+  min-height: 174px;
+}
+.flow-plot .gridlines span span {
+  white-space: nowrap;
+  left: auto;
+  right: calc(100% + 8px);
+}
+.flow-plot .zero-line {
+  border-color: var(--forest);
+  border-width: 2px;
+}
+.flow-plot .zero-line span {
+  color: var(--ink);
+  font-weight: 700;
+}
+.flow-plot .investment {
+  display: flex;
+  justify-content: center;
+  position: relative;
+  flex: 1;
+  border-right: 1px dashed #9eafa5;
+  background: #ae490c09;
+}
+.flow-plot .bar-year {
+  top: calc(100% + 28px);
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+@container (width < 590px) {
+  .flow-plot:has(.bar-year svg) {
+    margin-bottom: 76px;
+  }
+  .flow-plot .bar-year svg {
+    position: absolute;
+    top: calc(100% + 4px);
+    left: calc(50% - 7px);
+  }
+}
+.flow-plot .bar-year svg {
+  color: var(--copper-dark);
+}
+@container (width >= 590px) {
+  .flow-plot [aria-pressed='true'] svg {
+    color: var(--copper);
+  }
+}
+.flow-plot .flow-bar {
+  position: absolute;
+  width: min(53%, 76px);
+  min-height: 2px;
+}
+.flow-bar.inflow {
+  translate: 0 -100%;
+}
+.flow-bar.outflow {
+  color: var(--copper-dark);
+}
+.flow-plot button[aria-pressed='true'] .inflow,
+.flow-plot button:hover .inflow {
+  background: var(--forest);
+}
+.flow-plot button[aria-pressed='true'] .outflow,
+.flow-plot button:hover .outflow {
+  box-shadow: inset 0 0 0 2px var(--copper-dark);
+}
+.flow-value {
+  position: absolute;
+  bottom: calc(100% + 4px);
+  left: 50%;
+  translate: -50%;
+  padding: 1px 3px;
+  background: var(--paper);
+  border-radius: 3px;
+  font-weight: 700;
+  font-size: 14px;
+  white-space: nowrap;
+}
+.outflow .flow-value {
+  top: calc(100% + 4px);
+  bottom: auto;
+}
+.flow-plot .no-flow {
+  translate: 0 -50%;
+  width: 11px;
+  min-height: 11px;
+}
+.flow-readings {
+  border-top: 1px solid var(--line);
+  margin-top: 18px;
+  padding-top: 10px;
+}
+.planner .flow-readings > div {
+  padding-block: 8px;
+  font-size: 14px;
+}
+@container (width < 530px) {
+  .flow-plot {
+    margin-left: 44px;
+  }
+  .flow-plot .gridlines span span {
+    right: calc(100% + 4px);
+    font-size: 11px;
+  }
+  .flow-plot .bar-year,
+  .flow-value {
+    font-size: 12px;
+    padding-inline: 2px;
+  }
+  .planner .flow-readings > div {
+    font-size: 13px;
+  }
+}
+@container (width < 380px) {
+  .flow-plot {
+    margin-left: 18px;
+  }
+  .flow-plot .gridlines > span:not(.zero-line) span {
+    display: none;
+  }
+  .flow-plot .bar-year,
+  .flow-value {
+    font-size: 11px;
+    padding-inline: 1px;
+  }
+  .planner .flow-readings > div {
+    font-size: 12px;
+  }
+}
+@container (width < 315px) {
+  .flow-value {
+    font-size: 10px;
+    padding-inline: 0;
+  }
+}

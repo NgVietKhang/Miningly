@@ -19,21 +19,23 @@ import { MaterialIcon } from '../components/MaterialIcon'
 import { Contours } from '../components/Contours'
 import { Method } from '../components/Method'
 import { Schedule } from '../components/Schedule'
-import { ProductionChart } from '../components/ProductionChart'
+import { PlannerChart } from '../components/PlannerChart'
+import { NpvExplanation } from '../components/NpvExplanation'
 import { Assumptions } from '../components/Assumptions'
 import './planner.css'
+import '../components/cash-flow.css'
+import '../components/npv.css'
 
 const millionUsd = (usd: number) => `${millions(usd)} triệu USD`
 
-function ProjectSummary({ project }: Pick<ProjectView, 'project'>) {
+function ProjectSummary(props: Pick<ProjectView, 'project' | 'selected'> & { hasError: boolean }) {
+  const { project } = props
   return (
     <section className="project-summary" aria-labelledby="npv-title">
       <h2 id="npv-title" className="eyebrow">
         NPV toàn dự án
       </h2>
-      <strong>
-        {millions(project.npvUsd)} <small>triệu USD</small>
-      </strong>
+      <NpvExplanation {...props} />
       <p>
         Trước thuế <span>Chiết khấu {quantity(project.assumptions.discount_rate_pct)}%/năm</span>
       </p>
@@ -215,10 +217,10 @@ export function Planner({ year, selectYear }: Pick<ProjectView, 'selectYear'> & 
       <main className="container">
         <div className="overview">
           <div className="financials">
-            <ProjectSummary project={project} />
+            <ProjectSummary {...props} hasError={hasError} />
             <YearSummary {...props} />
           </div>
-          <ProductionChart {...props} onReview={reviewCapacity} />
+          <PlannerChart {...props} onReview={reviewCapacity} />
         </div>
         <ProductionSummary selected={selected} />
         <CapacityNotice project={project} onReview={reviewCapacity} />

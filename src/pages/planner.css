@@ -95,7 +95,7 @@
   border-bottom: 1px solid var(--line);
 }
 .financials,
-.production-chart {
+.chart-panel {
   padding-block: 32px;
 }
 .financials {
@@ -107,18 +107,18 @@
   padding-bottom: 20px;
   margin-bottom: 18px;
 }
-.project-summary strong,
+.npv-open strong,
 .yield strong {
   display: block;
   font-weight: 750;
   letter-spacing: -0.04em;
   line-height: 1.2;
 }
-.project-summary strong {
+.npv-open strong {
   margin-block: 6px;
   font-size: clamp(46px, 4vw, 64px);
 }
-.project-summary small,
+.npv-open small,
 .cash-flow small,
 .yield small {
   font-size: 16px;
@@ -126,7 +126,7 @@
   letter-spacing: 0;
   color: var(--muted);
 }
-.project-summary small {
+.npv-open small {
   font-size: 19px;
 }
 .project-summary p {
@@ -234,17 +234,30 @@ details[open] .amount svg {
   font-weight: 650;
   text-align: right;
 }
-.production-chart {
+.chart-panel {
   display: flex;
   flex-direction: column;
   container-type: inline-size;
   min-width: 0;
   padding-left: clamp(32px, 4vw, 72px);
 }
-.chart-heading {
-  height: 36px;
+.chart-panel > section {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
 }
-.chart-heading span,
+.chart-heading {
+  gap: 12px;
+}
+.chart-switch {
+  flex-shrink: 0;
+  width: auto;
+}
+.chart-switch button {
+  padding-inline: 16px;
+  min-height: 36px;
+  white-space: nowrap;
+}
 .legend > span {
   font-weight: 550;
   font-size: 14px;
@@ -253,8 +266,39 @@ details[open] .amount svg {
 }
 .legend {
   flex-wrap: wrap;
-  gap: 26px;
-  margin-top: 18px;
+  gap: 12px clamp(12px, 3cqw, 26px);
+  margin-top: 14px;
+}
+.chart-unit {
+  margin-left: auto;
+}
+@container (width < 530px) {
+  .chart-heading {
+    flex-wrap: wrap;
+    row-gap: 14px;
+  }
+  .chart-switch {
+    width: 100%;
+    order: -1;
+  }
+  .chart-switch button {
+    flex: 1;
+  }
+  .chart-heading h2 {
+    font-size: 19px;
+  }
+  .chart-unit {
+    position: absolute;
+    right: 0;
+    top: -22px;
+    line-height: 22px;
+  }
+  .chart-panel > section {
+    position: relative;
+  }
+  .legend .chart-unit {
+    font-size: 13px;
+  }
 }
 .legend :is(.ore, .waste) {
   display: inline-block;
@@ -916,7 +960,7 @@ details[open] .amount svg {
   .financials {
     padding-right: 24px;
   }
-  .production-chart {
+  .chart-panel {
     padding-left: 28px;
   }
   .project-summary p,
@@ -930,8 +974,7 @@ details[open] .amount svg {
   .economics,
   .planner dl > div,
   .columns button,
-  .legend > span,
-  .chart-heading span {
+  .legend > span {
     font-size: 14px;
   }
 }
@@ -951,7 +994,7 @@ details[open] .amount svg {
   .financials {
     padding-right: 18px;
   }
-  .production-chart {
+  .chart-panel {
     padding-left: 20px;
   }
   :is(.summary-heading, .chart-heading, .table-heading) h2 {
@@ -961,15 +1004,14 @@ details[open] .amount svg {
   .economics,
   .planner dl > div,
   .columns button,
-  .legend > span,
-  .chart-heading span {
+  .legend > span {
     font-size: 13px;
   }
   .project-summary p,
   .yield h2 {
     font-size: 13px;
   }
-  .project-summary small {
+  .npv-open small {
     font-size: 16px;
   }
   .bar-year {
@@ -1060,11 +1102,11 @@ details[open] .amount svg {
     padding-bottom: 16px;
     margin-bottom: 12px;
   }
-  .project-summary strong {
+  .npv-open strong {
     margin: 0;
     font-size: clamp(32px, 9vw, 44px);
   }
-  .project-summary small {
+  .npv-open small {
     font-size: 14px;
   }
   .project-summary p:not(.limit-note) {
@@ -1101,7 +1143,7 @@ details[open] .amount svg {
     padding-block: 4px;
     gap: 6px;
   }
-  .production-chart {
+  .chart-panel {
     padding: 18px 0 24px;
   }
   .legend {
@@ -1267,7 +1309,7 @@ details[open] .amount svg {
   .project-summary p {
     font-size: 12px;
   }
-  .project-summary small {
+  .npv-open small {
     font-size: 13px;
   }
   .project-title {
