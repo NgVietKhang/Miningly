@@ -1,3 +1,5 @@
+export const OPERATING_YEARS = 5
+
 // Store tonnes, USD and percentages (0.65 means 0.65%), matching the file headers.
 export interface AnnualPlan {
   year: number

@@ -1,9 +1,18 @@
-import type { AnnualPlan, EconomicAssumptions, MineProject } from './project'
+import {
+  OPERATING_YEARS,
+  type AnnualPlan,
+  type EconomicAssumptions,
+  type MineProject,
+} from './project'
+
+export function containedCopper(plan: Readonly<AnnualPlan>) {
+  return (plan.ore_t * plan.cu_grade_pct) / 100
+}
 
 export function production(plan: Readonly<AnnualPlan>, assumptions: Readonly<EconomicAssumptions>) {
   const movedT = plan.ore_t + plan.waste_t
   const strippingRatio = plan.ore_t === 0 ? null : plan.waste_t / plan.ore_t
-  const containedCuT = plan.ore_t * (plan.cu_grade_pct / 100)
+  const containedCuT = containedCopper(plan)
   const recoveredCuT = containedCuT * (assumptions.cu_recovery_pct / 100)
 
   // All ore is processed in the year it is mined. Waste only incurs mining costs.
@@ -26,18 +35,73 @@ export function production(plan: Readonly<AnnualPlan>, assumptions: Readonly<Eco
   }
 }
 
-export type AnnualResult = AnnualPlan & ReturnType<typeof production>
+export interface CapacityViolation {
+  year: number
+  type: 'mining' | 'plant'
+  excessT: number
+}
+
+export function checkCapacity(
+  { year, movedT, ore_t }: Pick<AnnualResult, 'year' | 'movedT' | 'ore_t'>,
+  assumptions: Readonly<EconomicAssumptions>,
+): CapacityViolation[] {
+  const violations: CapacityViolation[] = []
+  const miningExcess = movedT - assumptions.mining_capacity_t_per_year
+  const plantExcess = ore_t - assumptions.plant_capacity_t_per_year
+  if (miningExcess > 0) violations.push({ year, type: 'mining', excessT: miningExcess })
+  if (plantExcess > 0) violations.push({ year, type: 'plant', excessT: plantExcess })
+  return violations
+}
+
+interface CashFlow {
+  year: number
+  cashFlowUsd: number
+  presentValueUsd: number
+}
+
+export interface AnnualResult extends AnnualPlan, ReturnType<typeof production>, CashFlow {
+  closureCostUsd: number
+}
 
 export interface CalculatedProject extends MineProject {
   schedule: readonly AnnualResult[]
+  yearZero: CashFlow
+  totalCashFlowUsd: number
+  npvUsd: number
+  capacityViolations: readonly CapacityViolation[]
 }
 
 export function calculateProject(project: MineProject): CalculatedProject {
-  return {
-    ...project,
-    schedule: project.schedule.map((plan) => ({
+  const { assumptions } = project
+  const initial = -assumptions.initial_capex_usd
+  const rate = assumptions.discount_rate_pct / 100
+  const schedule = project.schedule.map((plan) => {
+    const result = production(plan, assumptions)
+    const closureCostUsd = plan.year === OPERATING_YEARS ? assumptions.closure_cost_usd : 0
+    const cashFlowUsd = result.revenueUsd - result.operatingCostUsd - closureCostUsd
+    return {
       ...plan,
-      ...production(plan, project.assumptions),
-    })),
+      ...result,
+      closureCostUsd,
+      cashFlowUsd,
+      presentValueUsd: cashFlowUsd / (1 + rate) ** plan.year,
+    }
+  })
+
+  // Year 0 has no production or operating costs and is not a selectable mining year.
+  return {
+    name: project.name,
+    assumptions: { ...assumptions },
+    schedule,
+    yearZero: { year: 0, cashFlowUsd: initial, presentValueUsd: initial },
+    totalCashFlowUsd: schedule.reduce((sum, row) => sum + row.cashFlowUsd, initial),
+    npvUsd: schedule.reduce((sum, row) => sum + row.presentValueUsd, initial),
+    capacityViolations: schedule.flatMap((row) => checkCapacity(row, assumptions)),
   }
+}
+
+export function compareProjects(base: MineProject, alternative: readonly AnnualPlan[]) {
+  const a = calculateProject(base)
+  const b = calculateProject({ ...base, schedule: alternative })
+  return { a, b, deltaNpvUsd: b.npvUsd - a.npvUsd }
 }

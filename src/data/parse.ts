@@ -1,13 +1,12 @@
-import type { AnnualPlan, EconomicAssumptions } from '../domain/project'
+import { OPERATING_YEARS, type AnnualPlan, type EconomicAssumptions } from '../domain/project'
 
 const scheduleHeader = 'year,ore_t,waste_t,cu_grade_pct'
-const years = 5
 
 // Numeric CSV as specified in docs/mo-hinh.md. No quotes or thousands separators.
 export function parseSchedule(csv: string): AnnualPlan[] {
   const [header, ...rows] = csv.trim().split(/\r?\n/)
   if (header !== scheduleHeader) throw new Error(`Cần đúng tên cột và đơn vị ${scheduleHeader}`)
-  if (rows.length !== years) throw new Error('Cần đúng 5 dòng cho năm 1–5.')
+  if (rows.length !== OPERATING_YEARS) throw new Error('Cần đúng 5 dòng cho năm 1–5.')
 
   const seen = new Set<number>()
   return rows
@@ -28,7 +27,7 @@ export function parseSchedule(csv: string): AnnualPlan[] {
       }
 
       const year = read(0)
-      if (year < 1 || year > years || seen.has(year)) {
+      if (year < 1 || year > OPERATING_YEARS || seen.has(year)) {
         throw new Error(`${line} cần một năm từ 1–5, không trùng năm.`)
       }
       seen.add(year)

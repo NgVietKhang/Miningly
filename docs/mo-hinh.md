@@ -50,20 +50,31 @@ Với mỗi năm `t` từ 1 đến 5, gọi `O` là tấn quặng, `W` là tấn
 | Chi phí cố định | Mức cố định (USD/năm), kể cả năm không có quặng |
 | Chi phí vận hành | Khai thác + tuyển + cố định (USD), chưa gồm vốn đầu tư và đóng mỏ |
 | Dòng tiền trước thuế | `CF₀ = −vốn đầu tư`. Với năm 1–5, lấy doanh thu trừ chi phí vận hành và trừ thêm chi phí đóng mỏ ở năm 5 |
+| Giá trị hiện tại từng năm | `PV₀ = CF₀`. Với năm 1–5, `PVₜ = CFₜ / (1 + r)ᵗ`, trong đó `r = discount_rate_pct / 100` |
 | Giá trị hiện tại ròng | `NPV = CF₀ + Σ[t=1…5] CFₜ / (1 + r)ᵗ`, với r là tỷ lệ chiết khấu dạng thập phân |
 | Chênh lệch | `ΔNPV = NPV(B) − NPV(A)` với cùng r. Tính trước khi làm tròn |
 
 **Tính tay năm 1 của A.** Khai thác 1.200.000 tấn quặng và bóc 3.200.000 tấn đất đá, tổng cộng 4.400.000 tấn vật liệu. Hệ số bóc là 3.200.000 / 1.200.000 ≈ 2,67 t/t. Quặng chứa 1.200.000 × 0,0065 = 7.800 tấn Cu. Thu hồi 7.800 × 0,90 = 7.020 tấn Cu, bán với giá 8.000 USD/t Cu được 56,16 triệu USD. Chi phí vận hành là 13,20 triệu USD khai thác + 14,40 triệu USD tuyển + 4 triệu USD cố định = 31,60 triệu USD. Dòng tiền còn 24,56 triệu USD. Giá trị hiện tại của riêng năm này là 24,56 / 1,10 ≈ 22,33 triệu USD.
 
-**Phạm vi DAY 02.** [Hàm tính](../src/domain/production.ts) dừng ở chi phí vận hành. [Kiểm thử phương án A](../src/data/sample.test.ts) đối chiếu từng năm và tổng 5 năm với 50.900 tấn Cu chứa, 45.810 tấn Cu thu hồi, doanh thu 366,48 triệu USD và chi phí vận hành 179 triệu USD. Dòng tiền, NPV, chuyển quặng và kiểm tra công suất là phần của [DAY 03](day-03.md).
+**Đối chiếu 5 năm của A.** [Kiểm thử dữ liệu mẫu](../src/data/sample.test.ts) xác nhận 50.900 tấn Cu chứa, 45.810 tấn Cu thu hồi, doanh thu 366,48 triệu USD và chi phí vận hành 179 triệu USD. Cuối năm 5, dòng tiền là 39,60 − 23,20 − 8,00 = 8,40 triệu USD. Cộng cả năm 0, tổng dòng tiền chưa chiết khấu là −120 + 366,48 − 179 − 8 = 59,48 triệu USD.
+
+**Kết quả DAY 03.** [`calculateProject`](../src/domain/production.ts) nhận lịch và giả định đã kiểm tra. `yearZero` chứa khoản đầu tư ban đầu. `schedule` vẫn có đúng 5 năm vận hành, mỗi năm thêm `closureCostUsd`, `cashFlowUsd` và `presentValueUsd`. Cả `totalCashFlowUsd` và `npvUsd` đều tính từ năm 0. `compareProjects(A, lịchB)` dùng giả định của A cho cả hai lịch và trả về `a`, `b`, `deltaNpvUsd`. Planner vẫn chỉ đọc phương án A. [Vitest](../src/domain/project.test.ts) đối chiếu cả hai lịch với bảng ở mục 4.
 
 ## 3. Chuyển quặng và kiểm tra công suất
 
 - Sao chép A sang B. Với mỗi lần dùng thanh trượt, tính lại từ trạng thái trước thao tác để tránh cộng dồn mỗi lần kéo. Nhập tay vào B không làm thay đổi A. Sửa giả định chung cập nhật cả hai.
-- Chọn năm nguồn và đích khác nhau. Chuyển `x` tấn, với `0 ≤ x ≤ O_nguồn`. Quặng chuyển đi mang hàm lượng trung bình của nguồn. Giữ nguyên lịch đất đá. Hàm lượng mới ở đích là `(O_đích × g_đích + x × g_nguồn) / (O_đích + x)`. Khi mẫu số bằng 0, giữ nguyên giá trị cũ. Nguồn giữ nguyên hàm lượng.
+- Chọn hai năm khác nhau trong lịch 1–5. Chuyển số nguyên `x` tấn, với `0 ≤ x ≤ O_nguồn`. Quặng chuyển đi mang hàm lượng trung bình của nguồn. Giữ nguyên lịch đất đá. Hàm lượng mới ở đích là `(O_đích × g_đích + x × g_nguồn) / (O_đích + x)`. Chuyển 0 tấn giữ nguyên mọi giá trị. Nếu đích trống và nhận quặng, hàm lượng đích bằng hàm lượng nguồn. Nguồn giữ nguyên hàm lượng kể cả khi chuyển hết.
 - Sau thao tác, đối chiếu tổng tấn quặng và tổng đồng chứa `Σ(O × g)` trước và sau. Khi sửa tay trực tiếp, hiển thị chênh lệch hai tổng để người dùng biết cơ sở so sánh đã thay đổi.
 - Kiểm tra riêng `M > công suất mỏ` và `O > công suất tuyển`. Bằng ngưỡng là đạt. Với mỗi lỗi, nêu năm, loại công suất và số tấn vượt. Nếu vượt ngưỡng, giữ số liệu giả định để tham khảo nhưng đánh dấu rõ trên kết quả và bản xuất. Không tự cắt sản lượng.
 - Ví dụ cố định năm 4 → năm 1 dùng thanh trượt 0–800.000 tấn, bước 100.000 tấn. 800.000 tấn là khoảng trống nhà máy năm 1. Mỏ chỉ còn 600.000 tấn công suất, nên có thể quan sát khi nào mỏ quá tải.
+
+[`transferOre`](../src/domain/transfer.ts) nhận lịch gốc và `{ fromYear, toYear, tonnes }`. Chỉ thay lịch B bằng `result.schedule` khi `result.ok` là `true`. Nếu sai năm, sai kiểu số, số tấn âm, lẻ hoặc vượt nguồn, hàm trả về `field` và `message` để báo lỗi tại trường nhập. Lịch hợp lệ gần nhất được giữ nguyên.
+
+[`oreTotals`](../src/domain/transfer.ts) cộng khối lượng quặng và lượng Cu chứa trước và sau khi chuyển. Tổng tấn quặng phải bằng nhau. Với Cu chứa, sai số cho phép do biểu diễn số thực là `10 × Number.EPSILON × tổng Cu chứa ban đầu`. Các bước sau dùng hàm lượng phối trộn chưa làm tròn. [Kiểm thử](../src/domain/transfer.test.ts) đối chiếu độc lập cả 20 cặp năm nguồn và đích.
+
+**Ví dụ phối trộn.** Chuyển 300.000 tấn từ năm 2 sang năm 1 mang theo 300.000 × 0,70% = 2.100 tấn Cu. Năm 1 có 7.800 + 2.100 = 9.900 tấn Cu trong 1.500.000 tấn quặng, tương ứng 0,66% Cu. Năm 2 còn 1.500.000 tấn quặng ở 0,70% Cu.
+
+Mỗi phần tử trong `capacityViolations` có `year`, `type` (`mining` cho mỏ, `plant` cho nhà máy) và `excessT` tính bằng tấn. Một năm có thể có hai vi phạm. Chẳng hạn 2,1 triệu tấn quặng và 3,2 triệu tấn đất đá vượt công suất mỏ 300.000 tấn và công suất tuyển 100.000 tấn. Kết quả tài chính khi đó chỉ dùng để tham khảo.
 
 ## 4. Số chuẩn để đối chiếu
 
@@ -88,6 +99,7 @@ Cả hai thu hồi 45.810 tấn Cu. Với 10%, NPV của A là **17.812.255,75 U
 | B chuyển 600.000 tấn từ năm 4 sang năm 1 | Năm 1 đạt đúng 5 triệu tấn vật liệu, không cảnh báo vượt ngưỡng |
 | B chuyển 700.000 tấn cùng chiều | Năm 1 vượt công suất mỏ 100.000 tấn. Quặng 1,9 triệu tấn vẫn đạt giới hạn tuyển |
 | Nhập 2,1 triệu tấn quặng và 2,4 triệu tấn đất đá | Chỉ vượt công suất tuyển 100.000 tấn |
+| Hạ công suất mỏ xuống 4,8 triệu tấn và tuyển xuống 1,7 triệu tấn | Năm 2 vượt mỏ 200.000 tấn và tuyển 100.000 tấn. Năm 3 và 4 mỗi năm vượt tuyển 300.000 tấn |
 | Chuyển 300.000 tấn từ năm 2 sang năm 1 của A trên một bản sao mới | Hàm lượng năm 1 thành 0,66%, tổng lượng đồng chứa không đổi |
 | Năm 1 có 0 tấn quặng và 1 triệu tấn đất đá | Hệ số bóc “—”, doanh thu 0, dòng tiền −7 triệu USD |
 | Hàm lượng năm 1 bằng 0, khối lượng giữ nguyên như A | Đồng thu hồi 0, dòng tiền −31,60 triệu USD |

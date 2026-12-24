@@ -103,6 +103,8 @@ test('mở giải thích, kiểm tra giả định và điều hướng bằng b
   await page.keyboard.press('Tab')
   await page.keyboard.press('Enter')
   await expect(page).toHaveURL('/planner?year=4')
+  // Both pages have a “Cách tính” button. The URL can change before Planner renders.
+  await expect(page.getByRole('heading', { name: 'Năm 4' })).toBeVisible()
   await page.getByRole('button', { name: 'Cách tính' }).press('Enter')
   const dialog = page.getByRole('dialog')
   await expect(dialog).toContainText('2.000.000 × 0,65% × 90% = 11.700 t Cu')

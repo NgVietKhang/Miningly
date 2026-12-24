@@ -4,7 +4,7 @@
 
 Miningly giúp sinh viên và kỹ sư mine planning thử trả lời câu hỏi đó trên cùng một màn hình. Người dùng lập lịch sản lượng theo năm, thử một phương án khác rồi so sánh công suất, dòng tiền và giá trị hiện tại ròng (NPV).
 
-**Đã hoàn thành DAY 02.** Planner chỉ đọc của mỏ đồng An Sơn đã hiển thị sản lượng, hệ số bóc, doanh thu và chi phí vận hành từng năm của phương án gốc A. Mỏ, địa hình và số liệu đều là giả lập. [DAY 03](docs/day-03.md) sẽ bổ sung dòng tiền, NPV, kiểm tra công suất và chuyển quặng vào mô hình tính.
+**Đã hoàn thành DAY 03.** Mô hình đã tính dòng tiền trước thuế, NPV, kiểm tra riêng công suất mỏ và nhà máy tuyển, đồng thời hỗ trợ chuyển quặng giữa hai năm. Planner vẫn chỉ hiển thị phương án gốc A ở chế độ chỉ đọc. Có thể kiểm chứng phương án B bằng Vitest. Mỏ đồng An Sơn, địa hình và số liệu đều là giả lập. [DAY 04](docs/day-04.md) sẽ hoàn thiện nhận diện chung và bố cục Planner.
 
 ![Trang chủ Miningly với mỏ lộ thiên và dữ liệu năm 1 của An Sơn](docs/landing.webp)
 
@@ -27,6 +27,21 @@ npm run dev
 
 Bảng hiển thị mỗi năm một cột trên màn hình rộng, một dòng trên điện thoại. Dùng Tab và Enter để chọn năm hoặc mở chi tiết chi phí. Nhấn Esc để đóng hộp thoại. Tải lại trang hoặc dùng logo để quay về vẫn giữ năm đã chọn. Đường dẫn thiếu năm hoặc năm không hợp lệ sẽ mở năm 1.
 
+### Kiểm chứng chuyển quặng bằng Vitest
+
+```sh
+npm test -- src/domain/project.test.ts src/domain/transfer.test.ts --reporter=verbose
+```
+
+Chuyển 400.000 tấn quặng từ năm 4 lên năm 1 giúp mỏ nhận 12,72 triệu USD sớm hơn ba năm. Cả hai lịch đều có 8 triệu tấn quặng chứa 50.900 tấn Cu. Tổng dòng tiền trước thuế từ năm 0 đến năm 5 vẫn là 59,48 triệu USD.
+
+| Chiết khấu | NPV của A (USD) | NPV của B (USD) | B − A (USD) |
+| --- | ---: | ---: | ---: |
+| 10% | 17.812.255,75 | 20.687.960,96 | +2.875.705,21 |
+| 0% | 59.480.000,00 | 59.480.000,00 | 0,00 |
+
+Nếu chuyển **600.000 tấn**, năm 1 vừa chạm công suất mỏ 5 triệu tấn. Với **700.000 tấn**, năm 1 vượt công suất mỏ 100.000 tấn nhưng nhà máy vẫn tuyển được 1,9 triệu tấn. Mô hình giữ toàn bộ sản lượng để đối chiếu và ghi nhận từng vi phạm. Giữ nguyên lịch bóc đất đá chỉ là giả định học tập. Xem [công thức và giới hạn áp dụng](docs/mo-hinh.md).
+
 ### Kiểm tra và cấu trúc
 
 | Lệnh | Nội dung |
@@ -38,7 +53,8 @@ Bảng hiển thị mỗi năm một cột trên màn hình rộng, một dòng 
 
 Playwright dùng `CHROMIUM_PATH` nếu được đặt hoặc `/usr/bin/chromium` nếu có. Trên máy chưa có Chromium, chạy `npx playwright install chromium` trước lần kiểm thử đầu tiên. Khi triển khai trên máy chủ tĩnh, chuyển yêu cầu trực tiếp tới `/planner` về `index.html`.
 
-- [Hàm tính](src/domain/production.ts) độc lập với React. `production` nhận kế hoạch một năm và giả định. `calculateProject` tạo lịch mới kèm kết quả từng năm để biểu đồ, bảng và phần giải thích dùng chung. Khối lượng dùng tấn hệ mét, tiền dùng USD, các trường `_pct` dùng phần trăm. Chỉ làm tròn khi hiển thị.
+- [Hàm tính](src/domain/production.ts) độc lập với React. `production` tính sản lượng và kinh tế vận hành một năm. `calculateProject` trả về năm 0 riêng, lịch 5 năm, tổng dòng tiền, NPV và các vi phạm công suất. `compareProjects` tính A và B với cùng giả định. Khối lượng dùng tấn hệ mét, tiền dùng USD, các trường `_pct` dùng phần trăm. Chỉ làm tròn khi hiển thị.
+- [Chuyển quặng](src/domain/transfer.ts) tạo lịch mới, phối trộn theo khối lượng và kiểm tra tổng quặng lẫn đồng chứa. [Kiểm thử chuyển quặng](src/domain/transfer.test.ts) bao phủ cả 20 cặp năm khác nhau. [Kiểm thử dự án](src/domain/project.test.ts) đối chiếu dòng tiền và giá trị hiện tại từng năm, NPV và hai giới hạn công suất.
 - `src/data/` đọc hai tệp trong `examples/` khi đóng gói. Bộ đọc CSV chỉ hỗ trợ định dạng số theo [đặc tả](docs/mo-hinh.md), chưa nhận bảng dán từ Excel.
 - `src/pages/` chứa hai trang, `src/components/` chứa các thành phần giao diện và `src/styles/base.css` quy định màu, kiểu chữ, khoảng cách và trạng thái tương tác.
 - [Đối chiếu phương án A](src/data/sample.test.ts) với các số chuẩn độc lập. Năm 1 khai thác 4.400.000 tấn vật liệu, hệ số bóc ≈ 2,67 t/t. Quặng chứa 7.800 tấn Cu, thu hồi 7.020 tấn, doanh thu 56,16 triệu USD và chi phí vận hành 31,60 triệu USD.
@@ -84,8 +100,8 @@ Lấy cảm hứng từ **bản đồ tầng khai thác và sổ tính của k�
 | --- | --- | --- |
 | 01 | **Đã xong** · Dựng dự án, mô hình dữ liệu, landing page và bảng mẫu chỉ đọc | Đọc đủ 5 năm, đối chiếu năm 1, giữ năm từ `/` đến `/planner` và đồng bộ biểu đồ với bảng. |
 | 02 | **Đã xong** · Tính sản lượng, hệ số bóc, doanh thu và chi phí vận hành | Đối chiếu đủ 5 năm và các trường hợp biên. Xem ba khoản chi phí và phép tính theo năm đã chọn. |
-| [03](docs/day-03.md) | Tính dòng tiền, NPV, giới hạn và chuyển quặng | Các [ca kiểm thử chuẩn](docs/mo-hinh.md) chạy đúng, kể cả chạm ngưỡng và vượt ngưỡng. |
-| 04 | Hoàn thiện nhận diện chung và bố cục công cụ | Màn hình mỏ mẫu dùng kết quả từ hàm tính. Kiểm tra cả hai trang ở 390 và 1.440 px. |
+| [03](docs/day-03.md) | **Đã xong** · Tính dòng tiền, NPV, giới hạn và chuyển quặng | Các [ca kiểm thử chuẩn](docs/mo-hinh.md) chạy đúng, kể cả chạm ngưỡng và vượt ngưỡng. |
+| [04](docs/day-04.md) | Hoàn thiện nhận diện chung và bố cục công cụ | Màn hình mỏ mẫu dùng kết quả từ hàm tính. Kiểm tra cả hai trang ở 390 và 1.440 px. |
 | 05 | Làm bảng 5 năm và ngăn giả định | Sửa giá đồng, quặng hoặc chi phí và thấy kết quả đổi ngay. |
 | 06 | Làm biểu đồ sản lượng và cảnh báo | Phân biệt năm quá tải mỏ với năm quá tải nhà máy, chọn cảnh báo đến đúng ô. |
 | 07 | Làm biểu đồ dòng tiền và phần giải thích NPV | Đi từ dòng tiền năm 1 đến NPV có cả vốn đầu tư năm 0. |

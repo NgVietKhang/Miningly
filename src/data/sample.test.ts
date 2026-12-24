@@ -52,9 +52,8 @@ describe('An Sơn · phương án A', () => {
       waste_t: 3_200_000,
       cu_grade_pct: 0.65,
     })
-    const cf = results[0].revenueUsd - results[0].operatingCostUsd
-    expect(cf).toBeCloseTo(24_560_000)
-    expect(cf / (1 + assumptions.discount_rate_pct / 100) / 1e6).toBeCloseTo(22.33)
+    expect(results[0].cashFlowUsd).toBeCloseTo(24_560_000)
+    expect(results[0].presentValueUsd).toBeCloseTo(24_560_000 / 1.1, 6)
   })
 })
 
