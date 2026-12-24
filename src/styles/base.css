@@ -40,6 +40,7 @@ dd {
   margin: 0;
 }
 button,
+summary,
 a {
   color: inherit;
   -webkit-tap-highlight-color: transparent;
@@ -56,6 +57,7 @@ a {
   text-decoration: none;
 }
 button:focus-visible,
+summary:focus-visible,
 a:focus-visible,
 [tabindex]:focus-visible {
   outline: 3px solid #ee852e;
@@ -296,6 +298,34 @@ dialog[open] {
   padding: 14px;
   border-radius: 6px;
   font-size: 14px;
+}
+.method-link + dialog {
+  overscroll-behavior: contain;
+}
+.method-link + dialog header {
+  position: sticky;
+  top: 0;
+  background: var(--paper);
+  padding-block: 12px;
+  margin-top: -12px;
+  border-bottom: 1px solid var(--line);
+}
+.method-columns b,
+.method-columns span {
+  white-space: nowrap;
+}
+.cost-formulas b {
+  color: var(--ink);
+}
+@media (min-width: 900px) {
+  .method-link + dialog {
+    width: min(940px, 92vw);
+  }
+  .method-columns {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 40px;
+  }
 }
 .dialog-content .hint {
   font-size: 13px;

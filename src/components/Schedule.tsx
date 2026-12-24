@@ -1,16 +1,15 @@
 import { LockKeyhole } from 'lucide-react'
-import type { AnnualPlan } from '../domain/project'
-import { production } from '../domain/production'
+import type { AnnualResult } from '../domain/production'
 import { number, type ProjectView } from './shared'
 
 export function Schedule({ project, selected, selectYear }: ProjectView) {
-  const { schedule, assumptions } = project
-  const rows: [string, string, (plan: AnnualPlan) => string][] = [
+  const { schedule } = project
+  const rows: [string, string, (plan: AnnualResult) => string][] = [
     ['Quặng khai thác', 't', (p) => number(p.ore_t)],
     ['Đất đá bóc', 't', (p) => number(p.waste_t)],
     ['Hàm lượng Cu', '%', (p) => number(p.cu_grade_pct, 2)],
-    ['Tổng khai thác', 't', (p) => number(production(p, assumptions).movedT)],
-    ['Đồng thu hồi', 't Cu', (p) => number(production(p, assumptions).recoveredCuT)],
+    ['Tổng khai thác', 't', (p) => number(p.movedT)],
+    ['Đồng thu hồi', 't Cu', (p) => number(p.recoveredCuT)],
   ]
 
   function yearButton(year: number) {

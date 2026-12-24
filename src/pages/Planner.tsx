@@ -1,17 +1,23 @@
-import { ArrowLeft, ChevronLeft, ChevronRight } from 'lucide-react'
+import { ArrowLeft, ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react'
 import { Link } from 'react-router'
-import { Brand, number, SampleLabel, type ProjectView } from '../components/shared'
+import {
+  Brand,
+  formatStrippingRatio,
+  number,
+  SampleLabel,
+  type ProjectView,
+} from '../components/shared'
 import { Contours } from '../components/Contours'
 import { Method } from '../components/Method'
 import { Schedule } from '../components/Schedule'
 import { ProductionChart } from '../components/ProductionChart'
 import { Assumptions } from '../components/Assumptions'
-import { production } from '../domain/production'
 import './planner.css'
 
+const millionUsd = (usd: number) => `${number(usd / 1e6, 2)} triệu USD`
+
 function YearSummary({ project, selected, selectYear }: ProjectView) {
-  const { schedule, assumptions } = project
-  const { movedT, recoveredCuT } = production(selected, assumptions)
+  const { schedule } = project
 
   function step(direction: -1 | 1) {
     const index = (schedule.indexOf(selected) + direction + schedule.length) % schedule.length
@@ -39,7 +45,7 @@ function YearSummary({ project, selected, selectYear }: ProjectView) {
         <div className="yield">
           <span>Đồng thu hồi</span>
           <strong>
-            {number(recoveredCuT)} <small>t Cu</small>
+            {number(selected.recoveredCuT)} <small>t Cu</small>
           </strong>
         </div>
         <dl>
@@ -52,14 +58,50 @@ function YearSummary({ project, selected, selectYear }: ProjectView) {
             <dd>{number(selected.waste_t)} t</dd>
           </div>
           <div>
+            <dt>Tổng khai thác</dt>
+            <dd>{number(selected.movedT)} t</dd>
+          </div>
+          <div>
+            <dt>Hệ số bóc</dt>
+            <dd>{formatStrippingRatio(selected.strippingRatio)}</dd>
+          </div>
+          <div>
             <dt>Hàm lượng Cu</dt>
             <dd>{number(selected.cu_grade_pct, 2)}%</dd>
           </div>
           <div>
-            <dt>Tổng khai thác</dt>
-            <dd>{number(movedT)} t</dd>
+            <dt>Đồng trong quặng</dt>
+            <dd>{number(selected.containedCuT)} t Cu</dd>
           </div>
         </dl>
+      </div>
+      <div className="economics">
+        <div className="amount">
+          <span>Doanh thu</span>
+          <strong>{millionUsd(selected.revenueUsd)}</strong>
+        </div>
+        <details>
+          <summary className="amount">
+            <span>
+              Chi phí vận hành <ChevronDown size={16} />
+            </span>
+            <strong>{millionUsd(selected.operatingCostUsd)}</strong>
+          </summary>
+          <dl>
+            <div>
+              <dt>Khai thác</dt>
+              <dd>{millionUsd(selected.miningCostUsd)}</dd>
+            </div>
+            <div>
+              <dt>Tuyển quặng</dt>
+              <dd>{millionUsd(selected.processingCostUsd)}</dd>
+            </div>
+            <div>
+              <dt>Cố định</dt>
+              <dd>{millionUsd(selected.fixedCostUsd)}</dd>
+            </div>
+          </dl>
+        </details>
       </div>
     </section>
   )

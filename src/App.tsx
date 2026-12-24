@@ -1,13 +1,16 @@
 import { Route, Routes, useLocation, useSearchParams } from 'react-router'
 import { useLayoutEffect } from 'react'
 import { sampleProject } from './data/sample'
+import { calculateProject } from './domain/production'
 import { Landing } from './pages/Landing'
 import { Planner } from './pages/Planner'
+
+const project = calculateProject(sampleProject)
 
 export function App() {
   const [params, setParams] = useSearchParams()
   const { pathname } = useLocation()
-  const { schedule } = sampleProject
+  const { schedule } = project
   const selected = schedule.find((plan) => String(plan.year) === params.get('year')) ?? schedule[0]
 
   useLayoutEffect(() => {
@@ -18,7 +21,7 @@ export function App() {
     setParams({ year: String(year) }, { replace: true })
   }
 
-  const props = { project: sampleProject, selected, selectYear }
+  const props = { project, selected, selectYear }
   return (
     <Routes>
       <Route path="/" element={<Landing {...props} />} />

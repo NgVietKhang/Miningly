@@ -36,20 +36,26 @@ Hai công suất phải dương. Các khoản chi, giá và tỷ lệ chiết kh
 
 ## 2. Phép tính
 
-Với mỗi năm `t` từ 1 đến 5, gọi `O` là tấn quặng, `W` là tấn đất đá, `g` là hàm lượng và `R` là thực thu đã đổi sang tỷ lệ thập phân.
+Với mỗi năm `t` từ 1 đến 5, gọi `O` là tấn quặng, `W` là tấn đất đá. Hàm lượng `g` và thực thu `R` đều đã đổi sang tỷ lệ thập phân.
 
 | Kết quả | Công thức |
 | --- | --- |
 | Tổng lượng khai thác | `M = O + W` (t) |
-| Hệ số bóc theo khối lượng (stripping ratio) | `W / O` (t/t). Nếu O = 0, hiển thị “—” |
-| Đồng thu hồi | `Cu = O × g × R` (t Cu) |
-| Doanh thu | `Cu × giá bán` |
-| Chi phí vận hành | `M × đơn giá khai thác + O × đơn giá tuyển + chi phí cố định` |
+| Hệ số bóc theo khối lượng (stripping ratio) | `W / O` (t/t). Nếu O = 0, trả về `null` và hiển thị “—” |
+| Đồng chứa trong quặng | `C = O × g` (t Cu) |
+| Đồng thu hồi | `Cu = C × R` (t Cu) |
+| Doanh thu | `Cu × giá bán` (USD) |
+| Chi phí khai thác | `M × đơn giá khai thác` (USD) |
+| Chi phí tuyển | `O × đơn giá tuyển` (USD) |
+| Chi phí cố định | Mức cố định (USD/năm), kể cả năm không có quặng |
+| Chi phí vận hành | Khai thác + tuyển + cố định (USD), chưa gồm vốn đầu tư và đóng mỏ |
 | Dòng tiền trước thuế | `CF₀ = −vốn đầu tư`. Với năm 1–5, lấy doanh thu trừ chi phí vận hành và trừ thêm chi phí đóng mỏ ở năm 5 |
 | Giá trị hiện tại ròng | `NPV = CF₀ + Σ[t=1…5] CFₜ / (1 + r)ᵗ`, với r là tỷ lệ chiết khấu dạng thập phân |
 | Chênh lệch | `ΔNPV = NPV(B) − NPV(A)` với cùng r. Tính trước khi làm tròn |
 
-**Tính tay năm 1 của A.** Từ 1.200.000 tấn quặng, thu được 1.200.000 × 0,0065 × 0,90 = 7.020 tấn Cu. Doanh thu 56,16 triệu USD. Khai thác 4,4 triệu tấn vật liệu tốn 13,20 triệu USD, tuyển tốn 14,40 triệu USD, chi phí cố định 4 triệu USD. Dòng tiền còn 24,56 triệu USD. Giá trị hiện tại của riêng năm này là 24,56 / 1,10 ≈ 22,33 triệu USD.
+**Tính tay năm 1 của A.** Khai thác 1.200.000 tấn quặng và bóc 3.200.000 tấn đất đá, tổng cộng 4.400.000 tấn vật liệu. Hệ số bóc là 3.200.000 / 1.200.000 ≈ 2,67 t/t. Quặng chứa 1.200.000 × 0,0065 = 7.800 tấn Cu. Thu hồi 7.800 × 0,90 = 7.020 tấn Cu, bán với giá 8.000 USD/t Cu được 56,16 triệu USD. Chi phí vận hành là 13,20 triệu USD khai thác + 14,40 triệu USD tuyển + 4 triệu USD cố định = 31,60 triệu USD. Dòng tiền còn 24,56 triệu USD. Giá trị hiện tại của riêng năm này là 24,56 / 1,10 ≈ 22,33 triệu USD.
+
+**Phạm vi DAY 02.** [Hàm tính](../src/domain/production.ts) dừng ở chi phí vận hành. [Kiểm thử phương án A](../src/data/sample.test.ts) đối chiếu từng năm và tổng 5 năm với 50.900 tấn Cu chứa, 45.810 tấn Cu thu hồi, doanh thu 366,48 triệu USD và chi phí vận hành 179 triệu USD. Dòng tiền, NPV, chuyển quặng và kiểm tra công suất là phần của [DAY 03](day-03.md).
 
 ## 3. Chuyển quặng và kiểm tra công suất
 

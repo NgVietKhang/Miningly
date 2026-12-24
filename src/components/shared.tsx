@@ -1,11 +1,11 @@
 import { useId, useRef, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { Database, X } from 'lucide-react'
-import type { AnnualPlan, MineProject } from '../domain/project'
+import type { AnnualResult, CalculatedProject } from '../domain/production'
 
 export interface ProjectView {
-  project: MineProject
-  selected: AnnualPlan
+  project: CalculatedProject
+  selected: AnnualResult
   selectYear: (year: number) => void
 }
 
@@ -14,6 +14,9 @@ export const number = (value: number, decimals = 0) =>
     minimumFractionDigits: decimals,
     maximumFractionDigits: decimals,
   })
+
+export const formatStrippingRatio = (ratio: number | null) =>
+  ratio === null ? '—' : `${number(ratio, 2)} t/t`
 
 export function Brand({ year }: { year: number }) {
   return (
@@ -65,9 +68,15 @@ interface DialogProps {
 export function Dialog({ trigger, className, title, children }: DialogProps) {
   const ref = useRef<HTMLDialogElement>(null)
   const heading = useId()
+
+  function openDialog() {
+    ref.current?.showModal()
+    ref.current?.scrollTo(0, 0)
+  }
+
   return (
     <>
-      <button className={className} aria-haspopup="dialog" onClick={() => ref.current?.showModal()}>
+      <button className={className} aria-haspopup="dialog" onClick={openDialog}>
         {trigger}
       </button>
       <dialog

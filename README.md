@@ -4,7 +4,7 @@
 
 Miningly giúp sinh viên và kỹ sư mine planning thử trả lời câu hỏi đó trên cùng một màn hình. Người dùng lập lịch sản lượng theo năm, thử một phương án khác rồi so sánh công suất, dòng tiền và giá trị hiện tại ròng (NPV).
 
-**Đã hoàn thành DAY 01.** Có thể khám phá mỏ đồng An Sơn, chọn năm và mở kế hoạch gốc A ở chế độ chỉ đọc. Mỏ, địa hình minh họa và các thông số đều là giả lập. [DAY 02](docs/day-02.md) sẽ bổ sung hệ số bóc, doanh thu và chi phí. Chuyển quặng, so sánh A/B và NPV vẫn nằm trong lộ trình.
+**Đã hoàn thành DAY 02.** Planner chỉ đọc của mỏ đồng An Sơn đã hiển thị sản lượng, hệ số bóc, doanh thu và chi phí vận hành từng năm của phương án gốc A. Mỏ, địa hình và số liệu đều là giả lập. [DAY 03](docs/day-03.md) sẽ bổ sung dòng tiền, NPV, kiểm tra công suất và chuyển quặng vào mô hình tính.
 
 ![Trang chủ Miningly với mỏ lộ thiên và dữ liệu năm 1 của An Sơn](docs/landing.webp)
 
@@ -21,24 +21,28 @@ npm run dev
 
 1. Mở [trang chủ](http://localhost:5173/). Bấm dấu cộng trên hình mỏ để xem ý nghĩa của tầng khai thác, đường vận tải và đáy moong.
 2. Chọn **Xem dữ liệu → Năm 3**. Lượng quặng tăng từ 1,2 lên 2 triệu tấn so với năm 1, hàm lượng Cu giảm từ 0,65% xuống 0,60%.
-3. Bấm **Xem kế hoạch 5 năm** hoặc **Mở mỏ mẫu**. [Planner](http://localhost:5173/planner?year=3) giữ năm 3, hiển thị 10.800 tấn Cu thu hồi. Bấm **Cách tính** để kiểm tra phép nhân. So với năm 1, lượng quặng lớn hơn đã bù mức giảm hàm lượng.
-4. Chọn năm trên biểu đồ hoặc trong bảng để đổi phần chi tiết. Mỗi năm là một cột trên màn hình rộng, một dòng trên điện thoại. Tải lại trang hoặc dùng logo để quay về mà vẫn giữ năm. Đường dẫn thiếu năm hoặc năm không hợp lệ sẽ mở năm 1.
+3. Bấm **Xem kế hoạch 5 năm** hoặc **Mở mỏ mẫu**. [Planner](http://localhost:5173/planner?year=3) giữ năm 3. Mở **Chi phí vận hành** để xem 14,40 triệu USD khai thác, 24,00 triệu USD tuyển và 4,00 triệu USD cố định.
+4. Chọn **Năm 4** trên biểu đồ hoặc trong bảng. Cả hai năm đều tuyển 2 triệu tấn quặng. Năm 4 bóc ít hơn 400.000 tấn đất đá, nên hệ số bóc giảm từ 1,40 xuống 1,20 t/t và chi phí vận hành giảm từ 42,40 xuống 41,20 triệu USD. Chi phí tuyển giữ nguyên.
+5. Mở **Cách tính** để xem vì sao doanh thu tăng từ 86,40 lên 93,60 triệu USD. Hàm lượng Cu tăng từ 0,60% lên 0,65% giúp thu hồi 11.700 thay vì 10.800 tấn Cu. Xem giá bán và tỷ lệ thực thu ở **Giả định**.
+
+Bảng hiển thị mỗi năm một cột trên màn hình rộng, một dòng trên điện thoại. Dùng Tab và Enter để chọn năm hoặc mở chi tiết chi phí. Nhấn Esc để đóng hộp thoại. Tải lại trang hoặc dùng logo để quay về vẫn giữ năm đã chọn. Đường dẫn thiếu năm hoặc năm không hợp lệ sẽ mở năm 1.
 
 ### Kiểm tra và cấu trúc
 
 | Lệnh | Nội dung |
 | --- | --- |
 | `npm run lint` | ESLint cho TypeScript và React Hooks |
-| `npm test` | Vitest kiểm tra CSV, giả định JSON, đơn vị, tổng 5 năm và phép tính tay năm 1 |
+| `npm test` | Vitest kiểm tra CSV, JSON, từng năm, tổng 5 năm và các trường hợp biên |
 | `npm run build` | Kiểm tra TypeScript và tạo bản production trong `dist/` |
 | `npm run test:e2e` | Build rồi chạy Playwright trên Chromium ở cổng 4173, gồm luồng bàn phím, chạm, nhiều độ rộng và kiểm tra tự động bằng axe |
 
 Playwright dùng `CHROMIUM_PATH` nếu được đặt hoặc `/usr/bin/chromium` nếu có. Trên máy chưa có Chromium, chạy `npx playwright install chromium` trước lần kiểm thử đầu tiên. Khi triển khai trên máy chủ tĩnh, chuyển yêu cầu trực tiếp tới `/planner` về `index.html`.
 
-- `src/domain/` định nghĩa dự án, kế hoạch, giả định và hàm sản lượng độc lập với React. Quặng và đất đá tính bằng tấn hệ mét, tiền bằng USD, các trường `_pct` dùng phần trăm. Chia mỗi tỷ lệ cho 100 một lần khi tính.
+- [Hàm tính](src/domain/production.ts) độc lập với React. `production` nhận kế hoạch một năm và giả định. `calculateProject` tạo lịch mới kèm kết quả từng năm để biểu đồ, bảng và phần giải thích dùng chung. Khối lượng dùng tấn hệ mét, tiền dùng USD, các trường `_pct` dùng phần trăm. Chỉ làm tròn khi hiển thị.
 - `src/data/` đọc hai tệp trong `examples/` khi đóng gói. Bộ đọc CSV chỉ hỗ trợ định dạng số theo [đặc tả](docs/mo-hinh.md), chưa nhận bảng dán từ Excel.
 - `src/pages/` chứa hai trang, `src/components/` chứa các thành phần giao diện và `src/styles/base.css` quy định màu, kiểu chữ, khoảng cách và trạng thái tương tác.
-- Năm 1 có 4.400.000 tấn vật liệu và 7.020 tấn Cu thu hồi. [Test đối chiếu](src/data/sample.test.ts) tính riêng doanh thu 56,16 triệu USD, chi phí vận hành 31,60 triệu USD, dòng tiền trước thuế 24,56 triệu USD và giá trị hiện tại khoảng 22,33 triệu USD. Các phép tính tài chính này chưa có trong Planner.
+- [Đối chiếu phương án A](src/data/sample.test.ts) với các số chuẩn độc lập. Năm 1 khai thác 4.400.000 tấn vật liệu, hệ số bóc ≈ 2,67 t/t. Quặng chứa 7.800 tấn Cu, thu hồi 7.020 tấn, doanh thu 56,16 triệu USD và chi phí vận hành 31,60 triệu USD.
+- [Các trường hợp biên](src/domain/production.test.ts) gồm năm chỉ bóc đất đá, năm không khai thác, hàm lượng 0%, thực thu 0% hoặc 100% và số lẻ. Khi không có quặng, hệ số bóc hiển thị “—”. Chi phí cố định vẫn phát sinh. Chi phí vận hành chưa gồm vốn đầu tư và đóng mỏ.
 
 ## Trải nghiệm mục tiêu sau 15 ngày
 
@@ -79,8 +83,8 @@ Lấy cảm hứng từ **bản đồ tầng khai thác và sổ tính của k�
 | Ngày | Công việc | Đầu ra kiểm chứng được |
 | --- | --- | --- |
 | 01 | **Đã xong** · Dựng dự án, mô hình dữ liệu, landing page và bảng mẫu chỉ đọc | Đọc đủ 5 năm, đối chiếu năm 1, giữ năm từ `/` đến `/planner` và đồng bộ biểu đồ với bảng. |
-| 02 | Viết hàm tính sản lượng, hệ số bóc, doanh thu, chi phí | Kiểm thử được năm có quặng, năm chỉ bóc đất đá và năm hàm lượng bằng 0. |
-| 03 | Tính dòng tiền, NPV, giới hạn và chuyển quặng | Các [ca kiểm thử chuẩn](docs/mo-hinh.md) chạy đúng, kể cả chạm ngưỡng và vượt ngưỡng. |
+| 02 | **Đã xong** · Tính sản lượng, hệ số bóc, doanh thu và chi phí vận hành | Đối chiếu đủ 5 năm và các trường hợp biên. Xem ba khoản chi phí và phép tính theo năm đã chọn. |
+| [03](docs/day-03.md) | Tính dòng tiền, NPV, giới hạn và chuyển quặng | Các [ca kiểm thử chuẩn](docs/mo-hinh.md) chạy đúng, kể cả chạm ngưỡng và vượt ngưỡng. |
 | 04 | Hoàn thiện nhận diện chung và bố cục công cụ | Màn hình mỏ mẫu dùng kết quả từ hàm tính. Kiểm tra cả hai trang ở 390 và 1.440 px. |
 | 05 | Làm bảng 5 năm và ngăn giả định | Sửa giá đồng, quặng hoặc chi phí và thấy kết quả đổi ngay. |
 | 06 | Làm biểu đồ sản lượng và cảnh báo | Phân biệt năm quá tải mỏ với năm quá tải nhà máy, chọn cảnh báo đến đúng ô. |

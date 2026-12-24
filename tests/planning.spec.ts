@@ -32,11 +32,13 @@ test('chọn năm, vào Planner và quay lại qua logo', async ({ page, hasTouc
   await verifyWidth(page)
   await expect(page.getByRole('heading', { name: 'Năm 3' })).toBeVisible()
   await expect(page.locator('.yield')).toContainText('10.800 t Cu')
+  await expect(page.locator('.amount strong')).toHaveText(['86,40 triệu USD', '42,40 triệu USD'])
   await expect(page.getByRole('table').getByRole('button', { pressed: true })).toHaveText('Năm 3')
   await activate(page.getByRole('button', { name: /Năm 2 Tổng khai thác 5,0 triệu tấn/ }), hasTouch)
   await expect(page.getByRole('table').getByRole('button', { pressed: true })).toHaveText('Năm 2')
   await activate(page.getByRole('table').getByRole('button', { name: 'Năm 5' }), hasTouch)
   await expect(page.locator('.yield')).toContainText('4.950 t Cu')
+  await expect(page.locator('.amount strong')).toHaveText(['39,60 triệu USD', '23,20 triệu USD'])
   await page.reload()
   await expect(page.getByRole('heading', { name: 'Năm 5' })).toBeVisible()
   await activate(page.getByRole('button', { name: 'Năm tiếp theo' }), hasTouch)
@@ -44,6 +46,50 @@ test('chọn năm, vào Planner và quay lại qua logo', async ({ page, hasTouc
   await activate(page.getByRole('button', { name: 'Năm trước' }), hasTouch)
   await activate(page.getByRole('link', { name: 'Miningly · Trang chủ' }), hasTouch)
   await expect(page.getByRole('button', { pressed: true })).toHaveText('Năm 5')
+})
+
+test('đối chiếu sản lượng, doanh thu và chi phí theo năm đang chọn', async ({ page, hasTouch }) => {
+  await page.goto('/planner?year=1')
+  const year = page.getByRole('region', { name: 'Chi tiết năm' })
+  await expect(year).toContainText('2,67 t/t')
+  await expect(year).toContainText('7.800 t Cu')
+  await expect(year.locator('.amount strong')).toHaveText(['56,16 triệu USD', '31,60 triệu USD'])
+  const costs = year.locator('summary')
+  const breakdown = year.locator('details dd')
+  await expect(breakdown.first()).toBeHidden()
+  if (hasTouch) await costs.tap()
+  else await costs.press('Enter')
+  await expect(breakdown.first()).toBeVisible()
+  await expect(breakdown).toHaveText(['13,20 triệu USD', '14,40 triệu USD', '4,00 triệu USD'])
+
+  const method = page.getByRole('button', { name: 'Cách tính' })
+  await activate(method, hasTouch)
+  const dialog = page.getByRole('dialog')
+  await expect(dialog).toHaveAccessibleName('Cách tính · Năm 1')
+  await expect(dialog).toContainText('3.200.000 ÷ 1.200.000 ≈ 2,67 t/t')
+  await expect(dialog).toContainText('1.200.000 × 0,65% = 7.800 t Cu')
+  await expect(dialog).toContainText('7.020 × 8.000 = 56.160.000 USD')
+  await expect(dialog).toContainText('4.400.000 × 3 = 13.200.000 USD')
+  await expect(dialog).toContainText('1.200.000 × 12 = 14.400.000 USD')
+  const total = dialog.getByText('13.200.000 + 14.400.000 + 4.000.000 = 31.600.000 USD')
+  await page.keyboard.press('End')
+  await expect(total).toBeInViewport()
+  const close = dialog.getByRole('button', { name: 'Đóng' })
+  await expect(close).toBeInViewport()
+  await activate(close, hasTouch)
+
+  await activate(page.getByRole('button', { name: /Năm 2 Tổng khai thác/ }), hasTouch)
+  await expect(year).toContainText('1,78 t/t')
+  await expect(year.locator('.amount strong')).toHaveText(['90,72 triệu USD', '40,60 triệu USD'])
+  await expect(breakdown).toHaveText(['15,00 triệu USD', '21,60 triệu USD', '4,00 triệu USD'])
+  if (hasTouch) await costs.tap()
+  else await costs.press('Space')
+  await expect(breakdown.first()).toBeHidden()
+  await activate(method, hasTouch)
+  await expect(dialog).toHaveAccessibleName('Cách tính · Năm 2')
+  await expect(dialog.getByText('Tổng lượng khai thác')).toBeInViewport()
+  await expect(dialog).toContainText('11.340 × 8.000 = 90.720.000 USD')
+  await expect(dialog).toContainText('15.000.000 + 21.600.000 + 4.000.000 = 40.600.000 USD')
 })
 
 test('mở giải thích, kiểm tra giả định và điều hướng bằng bàn phím', async ({ page }) => {
@@ -92,21 +138,35 @@ test('không cắt chú thích hoặc tràn ngang', async ({ page }, info) => {
     tablet: [600, 760, 768, 820, 1024],
     desktop: [1100, 1280, 1440, 1920],
   }
-  for (const width of widths[info.project.name]) {
+  const sizes = widths[info.project.name]
+  await page.goto('/')
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+  const labels = await page.locator('.map-label').all()
+  expect(labels).toHaveLength(3)
+  for (const width of sizes) {
     await page.setViewportSize({ width, height: 900 })
-    await page.goto('/')
-    await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
     await verifyWidth(page)
-    const labels = await page.locator('.map-label').all()
-    expect(labels).toHaveLength(3)
     for (const label of labels) {
       const rect = (await label.boundingBox())!
       expect(rect.x).toBeGreaterThan(0)
       expect(rect.x + rect.width).toBeLessThan(width)
     }
-    await page.goto('/planner')
+  }
+
+  await page.goto('/planner')
+  await page.locator('summary').click()
+  for (const width of sizes) {
+    await page.setViewportSize({ width, height: 900 })
     await expect(page.getByRole('table')).toBeVisible()
     await verifyWidth(page)
+  }
+
+  await page.getByRole('button', { name: 'Cách tính' }).click()
+  const dialog = page.getByRole('dialog')
+  await expect(dialog).toBeVisible()
+  for (const width of sizes) {
+    await page.setViewportSize({ width, height: 900 })
+    expect(await dialog.evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(0)
   }
 })
 
