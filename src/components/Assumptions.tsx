@@ -1,21 +1,43 @@
 import { SlidersHorizontal } from 'lucide-react'
 import type { EconomicAssumptions } from '../domain/project'
-import { Dialog, number } from './shared'
+import { DraftResults, CapacityNotice } from './DraftResults'
+import { NumberField, type Editor } from './NumberField'
+import { Dialog, type ProjectView } from './shared'
 
-const fields: Record<keyof EconomicAssumptions, [string, string]> = {
-  mining_capacity_t_per_year: ['Công suất mỏ', 't/năm'],
-  plant_capacity_t_per_year: ['Công suất tuyển', 't/năm'],
-  cu_recovery_pct: ['Thực thu Cu', '%'],
-  cu_price_usd_per_t: ['Giá đồng', 'USD/t Cu'],
-  mining_cost_usd_per_t_moved: ['Khai thác', 'USD/t vật liệu'],
-  processing_cost_usd_per_t_ore: ['Tuyển quặng', 'USD/t quặng'],
-  fixed_cost_usd_per_year: ['Chi phí cố định', 'USD/năm'],
-  initial_capex_usd: ['Vốn đầu tư năm 0', 'USD'],
-  closure_cost_usd: ['Đóng mỏ cuối năm 5', 'USD'],
-  discount_rate_pct: ['Chiết khấu thực', '%/năm'],
-}
+const groups: { title: string; fields: [keyof EconomicAssumptions, string, string][] }[] = [
+  {
+    title: 'Công suất và thu hồi',
+    fields: [
+      ['mining_capacity_t_per_year', 'Công suất mỏ', 't/năm'],
+      ['plant_capacity_t_per_year', 'Công suất tuyển', 't/năm'],
+      ['cu_recovery_pct', 'Thực thu Cu', '%'],
+    ],
+  },
+  {
+    title: 'Giá và chi phí vận hành',
+    fields: [
+      ['cu_price_usd_per_t', 'Giá đồng', 'USD/t Cu'],
+      ['mining_cost_usd_per_t_moved', 'Khai thác', 'USD/t vật liệu'],
+      ['processing_cost_usd_per_t_ore', 'Tuyển quặng', 'USD/t quặng'],
+      ['fixed_cost_usd_per_year', 'Chi phí cố định', 'USD/năm'],
+    ],
+  },
+  {
+    title: 'Vốn, đóng mỏ và chiết khấu',
+    fields: [
+      ['initial_capex_usd', 'Vốn đầu tư năm 0', 'USD'],
+      ['closure_cost_usd', 'Đóng mỏ cuối năm 5', 'USD'],
+      ['discount_rate_pct', 'Chiết khấu thực', '%/năm'],
+    ],
+  },
+]
 
-export function Assumptions({ data }: { data: EconomicAssumptions }) {
+type Props = Pick<ProjectView, 'project' | 'selected'> & { editor: Editor }
+
+export function Assumptions({ project, selected, editor }: Props) {
+  const hasError = Object.values(editor.draft.edits).some(
+    (edit) => edit.year === undefined && edit.error,
+  )
   return (
     <Dialog
       title="Giả định kinh tế"
@@ -23,23 +45,33 @@ export function Assumptions({ data }: { data: EconomicAssumptions }) {
       trigger={
         <>
           <SlidersHorizontal size={16} />
-          Giả định
+          Giả định{hasError && ' (!)'}
         </>
       }
+      headerExtra={<DraftResults project={project} selected={selected} />}
     >
-      <p>Dữ liệu giả lập · Chi phí và giá bán tính theo USD cố định.</p>
-      <dl className="assumptions">
-        {Object.entries(fields).map(([key, [label, unit]]) => (
-          <div key={key}>
-            <dt>{label}</dt>
-            <dd>
-              {number(data[key as keyof EconomicAssumptions])}
-              {unit.startsWith('%') ? '' : ' '}
-              {unit}
-            </dd>
-          </div>
-        ))}
-      </dl>
+      <p>
+        Nhập số liền, dùng dấu phẩy hoặc chấm cho phần thập phân. Giá và chi phí tính theo USD cố
+        định.
+      </p>
+      {hasError && <p className="field-error">Ô có lỗi vẫn dùng giá trị hợp lệ gần nhất.</p>}
+      {groups.map(({ title, fields }) => (
+        <fieldset className="assumptions" key={title}>
+          <legend className="eyebrow">{title}</legend>
+          {fields.map(([field, label, unit]) => (
+            <label key={field}>
+              <span>
+                {label} <small>{unit}</small>
+              </span>
+              <NumberField editor={editor} target={{ field }} label={`${label} (${unit})`} />
+            </label>
+          ))}
+        </fieldset>
+      ))}
+      <CapacityNotice project={project} />
+      <p className="hint">
+        Bản nháp cập nhật ngay. Rời Planner hoặc tải lại trang sẽ trở về mẫu A.
+      </p>
     </Dialog>
   )
 }

@@ -1,3 +1,8 @@
+import { useState } from 'react'
+import { createDraft, editDraft, type Target } from '../data/draft'
+import { sampleProject } from '../data/sample'
+import { calculateProject } from '../domain/production'
+import { CapacityNotice } from '../components/DraftResults'
 import { ArrowLeft, ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react'
 import { Link } from 'react-router'
 import {
@@ -5,6 +10,7 @@ import {
   formatStrippingRatio,
   millions,
   number,
+  quantity,
   SampleLabel,
   type ProjectView,
 } from '../components/shared'
@@ -28,8 +34,11 @@ function ProjectSummary({ project }: Pick<ProjectView, 'project'>) {
         {millions(project.npvUsd)} <small>triệu USD</small>
       </strong>
       <p>
-        Trước thuế <span>Chiết khấu {number(project.assumptions.discount_rate_pct)}%/năm</span>
+        Trước thuế <span>Chiết khấu {quantity(project.assumptions.discount_rate_pct)}%/năm</span>
       </p>
+      {project.capacityViolations.length > 0 && (
+        <p className="limit-note">Vượt công suất · NPV chỉ để tham khảo</p>
+      )}
     </section>
   )
 }
@@ -109,7 +118,7 @@ function ProductionSummary({ selected }: Pick<ProjectView, 'selected'>) {
         <div>
           <h2 id="output-title">Đồng thu hồi · Năm {selected.year}</h2>
           <strong>
-            {number(selected.recoveredCuT)} <small>t Cu</small>
+            {quantity(selected.recoveredCuT)} <small>t Cu</small>
           </strong>
         </div>
       </div>
@@ -132,19 +141,31 @@ function ProductionSummary({ selected }: Pick<ProjectView, 'selected'>) {
         </div>
         <div>
           <dt>Hàm lượng Cu</dt>
-          <dd>{number(selected.cu_grade_pct, 2)}%</dd>
+          <dd>{quantity(selected.cu_grade_pct, 2)}%</dd>
         </div>
         <div>
           <dt>Đồng trong quặng</dt>
-          <dd>{number(selected.containedCuT)} t Cu</dd>
+          <dd>{quantity(selected.containedCuT)} t Cu</dd>
         </div>
       </dl>
     </section>
   )
 }
 
-export function Planner(props: ProjectView) {
-  const { project, selected } = props
+export function Planner({ year, selectYear }: Pick<ProjectView, 'selectYear'> & { year: number }) {
+  const [draft, setDraft] = useState(() => createDraft(sampleProject))
+  const project = calculateProject(draft.inputs)
+  const selected = project.schedule.find((plan) => plan.year === year) ?? project.schedule[0]
+  const props = { project, selected, selectYear }
+  const edits = Object.values(draft.edits)
+  const changed = edits.some((edit) => edit.changed)
+  const hasError = edits.some((edit) => edit.error)
+  const editor = {
+    draft,
+    onEdit(target: Target, text: string) {
+      setDraft((current) => editDraft(current, target, text))
+    },
+  }
   return (
     <div className="planner">
       <title>{`Planner · ${project.name} | Miningly`}</title>
@@ -155,14 +176,15 @@ export function Planner(props: ProjectView) {
             <Brand year={selected.year} />
             <span className="planner-tag">Planner</span>
             <Method {...props} />
-            <Assumptions data={project.assumptions} />
+            <Assumptions {...props} editor={editor} />
           </div>
           <div className="project-title">
             <h1>{project.name}</h1>
             <SampleLabel />
           </div>
           <p className="project-subtitle">
-            Mỏ lộ thiên <span>·</span> 5 năm <span>·</span> Phương án gốc A
+            Mỏ lộ thiên <span>·</span> 5 năm <span>·</span>
+            {changed ? <strong>Bản nháp đã sửa</strong> : 'Phương án gốc A'}
           </p>
         </div>
       </header>
@@ -175,7 +197,13 @@ export function Planner(props: ProjectView) {
           <ProductionChart {...props} />
         </div>
         <ProductionSummary selected={selected} />
-        <Schedule {...props} />
+        <CapacityNotice project={project} />
+        <Schedule
+          {...props}
+          editor={editor}
+          canReset={changed || hasError}
+          reset={() => setDraft(createDraft(sampleProject))}
+        />
       </main>
       <footer className="container">
         <Link className="text-link" to={`/?year=${selected.year}`}>

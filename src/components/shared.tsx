@@ -15,6 +15,13 @@ export const number = (value: number, decimals = 0) =>
     maximumFractionDigits: decimals,
   })
 
+// Keep fractional grades, rates and results visible without showing floating-point noise.
+export const quantity = (value: number, minDecimals = 0) =>
+  value.toLocaleString('vi-VN', {
+    minimumFractionDigits: minDecimals,
+    maximumFractionDigits: 8,
+  })
+
 export const millions = (value: number) => number(value / 1e6, 2)
 
 export const formatStrippingRatio = (ratio: number | null) =>
@@ -64,10 +71,11 @@ interface DialogProps {
   trigger: ReactNode
   className: string
   title: string
+  headerExtra?: ReactNode
   children: ReactNode
 }
 
-export function Dialog({ trigger, className, title, children }: DialogProps) {
+export function Dialog({ trigger, className, title, headerExtra, children }: DialogProps) {
   const ref = useRef<HTMLDialogElement>(null)
   const heading = useId()
 
@@ -94,6 +102,7 @@ export function Dialog({ trigger, className, title, children }: DialogProps) {
             <button className="close-button" aria-label="Đóng" onClick={() => ref.current?.close()}>
               <X size={21} />
             </button>
+            {headerExtra}
           </header>
           {children}
         </article>

@@ -58,11 +58,30 @@ Với mỗi năm `t` từ 1 đến 5, gọi `O` là tấn quặng, `W` là tấn
 
 **Đối chiếu 5 năm của A.** [Kiểm thử dữ liệu mẫu](../src/data/sample.test.ts) xác nhận 50.900 tấn Cu chứa, 45.810 tấn Cu thu hồi, doanh thu 366,48 triệu USD và chi phí vận hành 179 triệu USD. Cuối năm 5, dòng tiền là 39,60 − 23,20 − 8,00 = 8,40 triệu USD. Cộng cả năm 0, tổng dòng tiền chưa chiết khấu là −120 + 366,48 − 179 − 8 = 59,48 triệu USD.
 
-**Kết quả DAY 03.** [`calculateProject`](../src/domain/production.ts) nhận lịch và giả định đã kiểm tra. `yearZero` chứa khoản đầu tư ban đầu. `schedule` vẫn có đúng 5 năm vận hành, mỗi năm thêm `closureCostUsd`, `cashFlowUsd` và `presentValueUsd`. Cả `totalCashFlowUsd` và `npvUsd` đều tính từ năm 0. `compareProjects(A, lịchB)` dùng giả định của A cho cả hai lịch và trả về `a`, `b`, `deltaNpvUsd`. Planner vẫn chỉ đọc phương án A. [Vitest](../src/domain/project.test.ts) đối chiếu cả hai lịch với bảng ở mục 4.
+**Kết quả DAY 03.** [`calculateProject`](../src/domain/production.ts) nhận lịch và giả định đã kiểm tra. `yearZero` chứa khoản đầu tư ban đầu. `schedule` vẫn có đúng 5 năm vận hành, mỗi năm thêm `closureCostUsd`, `cashFlowUsd` và `presentValueUsd`. Cả `totalCashFlowUsd` và `npvUsd` đều tính từ năm 0. `compareProjects(A, lịchB)` dùng giả định của A cho cả hai lịch và trả về `a`, `b`, `deltaNpvUsd`. [Vitest](../src/domain/project.test.ts) đối chiếu cả hai lịch với bảng ở mục 4.
 
 **Hiển thị DAY 04.** [Planner](../src/pages/Planner.tsx) lấy NPV toàn dự án từ `project.npvUsd` và mức chiết khấu từ `project.assumptions.discount_rate_pct`. Khi chọn một năm, phần chi tiết đọc `cashFlowUsd` và `closureCostUsd` của đúng năm đó. [Bảng 5 năm](../src/components/Schedule.tsx) dùng cùng kết quả. Các khoản tiền trên màn hình chính được chia cho 1.000.000 và làm tròn đến hai chữ số thập phân khi hiển thị. “Cách tính” dùng USD để đối chiếu.
 
 Ví dụ, năm 3 có dòng tiền 44,00 triệu USD và năm 4 có 52,40 triệu USD. Chọn năm 5 sẽ thấy riêng 23,20 triệu USD vận hành và 8,00 triệu USD đóng mỏ, còn 8,40 triệu USD dòng tiền. NPV trước thuế vẫn là 17,81 triệu USD ở 10%/năm vì lịch khai thác và giả định của A giữ nguyên. Năm 0 được tính vào NPV nhưng không có trong bảng và biểu đồ sản lượng.
+
+### Bản nháp trong Planner từ DAY 05
+
+[Trình sửa](../src/data/draft.ts) sao chép lịch và 10 giả định từ A trong bộ nhớ. Mỗi lần nhập hợp lệ thay đúng một giá trị đầu vào rồi Planner gọi `calculateProject`. Biểu đồ, bảng, chi tiết năm, “Cách tính” và ngăn giả định đọc cùng kết quả. Đổi năm chỉ đổi phần chi tiết. Bản nháp bị xóa khi rời Planner, tải lại trang hoặc khôi phục mẫu A. URL chỉ lưu năm.
+
+- Nhập quặng và đất đá bằng số nguyên tấn, không có dấu nhóm. Các trường khác cho phép một dấu thập phân, ví dụ `0,625` hoặc `0.625` cho hàm lượng 0,625%. Khi rời ô, số hợp lệ hiển thị theo định dạng Việt Nam. Không dùng số hiển thị để tính tiếp.
+- Ô trống, số âm, chuỗi nhập dở như `0,`, ký hiệu mũ, định dạng lẫn dấu hoặc giá trị ngoài miền có báo lỗi riêng. Giới hạn số nhập ở `Number.MAX_SAFE_INTEGER` để tránh mất độ chính xác của phần nguyên. Chiết khấu có thể bằng 0 và không bị giới hạn ở 100% như hàm lượng và thực thu. Hai công suất luôn phải dương.
+- Chuỗi đang sửa và giá trị hợp lệ gần nhất của mỗi ô được giữ riêng. Nếu ô giá lỗi, các thay đổi hợp lệ khác vẫn tính theo giá hợp lệ gần nhất. Nút **Khôi phục mẫu A** xóa cả lỗi, đặt lại lịch và giả định. Có thể xem kết quả vượt công suất để học, với cảnh báo và sản lượng giữ nguyên.
+
+**Đối chiếu năm 3** với từng thay đổi độc lập từ A, tính bằng USD. Xem [kiểm thử bản nháp](../src/data/draft.test.ts) và [kiểm thử trình duyệt](../tests/editing.spec.ts).
+
+| Ca | Dòng tiền năm 3 | NPV dự án |
+| --- | --- | ---: |
+| Giá đồng 8.500 USD/t Cu | 10.800 × 8.500 − 42.400.000 = 49.400.000 | 35.278.624,16 |
+| Quặng năm 3 còn 1.900.000 t | 10.260 × 8.000 − 40.900.000 = 41.180.000 | 15.693.548,01 |
+| Đơn giá tuyển 13 USD/t quặng | 86.400.000 − (14.400.000 + 26.000.000 + 4.000.000) = 42.000.000 | 11.744.165,51 |
+| Chiết khấu 0% | 44.000.000, giữ nguyên dòng tiền cả 5 năm | 59.480.000,00 |
+
+Giá đồng và đơn giá tuyển áp dụng cho cả 5 năm. Khi chỉ sửa quặng năm 3, đồng thu hồi là 1.900.000 × 0,60% × 90% = 10.260 t Cu. Riêng dòng tiền năm 3 thay đổi nên NPV giảm 2.820.000 / 1,1³ USD. Nhập tay không tự phân bổ phần quặng giảm sang năm khác.
 
 ## 3. Chuyển quặng và kiểm tra công suất
 

@@ -45,9 +45,13 @@ test('bảng chỉ gồm 5 năm vận hành, chi phí đóng mỏ tách riêng �
   await expect(method).toBeFocused()
   const assumptions = page.getByRole('button', { name: 'Giả định' })
   await activate(assumptions, hasTouch)
-  await expect(dialog).toContainText('120.000.000 USD')
-  await expect(dialog).toContainText('8.000.000 USD')
-  await expect(dialog).toContainText('10%/năm')
+  await expect(dialog.getByRole('textbox', { name: 'Vốn đầu tư năm 0 (USD)' })).toHaveValue(
+    '120.000.000',
+  )
+  await expect(dialog.getByRole('textbox', { name: 'Đóng mỏ cuối năm 5 (USD)' })).toHaveValue(
+    '8.000.000',
+  )
+  await expect(dialog.getByRole('textbox', { name: 'Chiết khấu thực (%/năm)' })).toHaveValue('10')
   await page.keyboard.press('Escape')
   await expect(assumptions).toBeFocused()
   await expect(page.locator('details')).toHaveAttribute('open')
@@ -199,9 +203,11 @@ test('mở giải thích, kiểm tra giả định và điều hướng bằng b
   await page.keyboard.press('Escape')
   await expect(page.getByRole('button', { name: 'Cách tính' })).toBeFocused()
   await page.getByRole('button', { name: 'Giả định' }).click()
-  await expect(dialog.getByRole('definition')).toHaveCount(10)
-  await expect(dialog).toContainText('5.000.000 t/năm')
-  await expect(dialog).toContainText('8.000 USD/t Cu')
+  await expect(dialog.getByRole('textbox')).toHaveCount(10)
+  await expect(dialog.getByRole('textbox', { name: 'Công suất mỏ (t/năm)' })).toHaveValue(
+    '5.000.000',
+  )
+  await expect(dialog.getByRole('textbox', { name: 'Giá đồng (USD/t Cu)' })).toHaveValue('8.000')
   await dialog.getByRole('button', { name: 'Đóng' }).click()
   const chartYear = page.getByRole('button', { name: /Năm 3 Tổng khai thác/ })
   await chartYear.press('Enter')

@@ -1,22 +1,22 @@
 import { BookOpen } from 'lucide-react'
-import { Dialog, formatStrippingRatio, number, type ProjectView } from './shared'
+import { Dialog, formatStrippingRatio, number, quantity, type ProjectView } from './shared'
 
 export function Method({ project, selected }: Pick<ProjectView, 'selected' | 'project'>) {
   const { assumptions } = project
-  const ore = number(selected.ore_t)
-  const waste = number(selected.waste_t)
-  const grade = number(selected.cu_grade_pct, 2)
-  const moved = number(selected.movedT)
-  const recovered = number(selected.recoveredCuT)
-  const recovery = number(assumptions.cu_recovery_pct)
-  const price = number(assumptions.cu_price_usd_per_t)
-  const miningRate = number(assumptions.mining_cost_usd_per_t_moved)
-  const processingRate = number(assumptions.processing_cost_usd_per_t_ore)
-  const mining = number(selected.miningCostUsd)
-  const processing = number(selected.processingCostUsd)
-  const fixed = number(selected.fixedCostUsd)
-  const revenue = number(selected.revenueUsd)
-  const operating = number(selected.operatingCostUsd)
+  const ore = quantity(selected.ore_t)
+  const waste = quantity(selected.waste_t)
+  const grade = quantity(selected.cu_grade_pct, 2)
+  const moved = quantity(selected.movedT)
+  const recovered = quantity(selected.recoveredCuT)
+  const recovery = quantity(assumptions.cu_recovery_pct)
+  const price = quantity(assumptions.cu_price_usd_per_t)
+  const miningRate = quantity(assumptions.mining_cost_usd_per_t_moved)
+  const processingRate = quantity(assumptions.processing_cost_usd_per_t_ore)
+  const mining = quantity(selected.miningCostUsd)
+  const processing = quantity(selected.processingCostUsd)
+  const fixed = quantity(selected.fixedCostUsd)
+  const revenue = quantity(selected.revenueUsd)
+  const operating = quantity(selected.operatingCostUsd)
 
   return (
     <Dialog
@@ -30,6 +30,9 @@ export function Method({ project, selected }: Pick<ProjectView, 'selected' | 'pr
       }
     >
       <p>{project.name} · Dữ liệu giả lập · Tấn hệ mét (t) và USD.</p>
+      {project.capacityViolations.length > 0 && (
+        <p className="limit-note">Vượt công suất. Kết quả tài chính chỉ để tham khảo.</p>
+      )}
       <div className="method-columns">
         <div>
           <h3>Tổng lượng khai thác</h3>
@@ -56,7 +59,7 @@ export function Method({ project, selected }: Pick<ProjectView, 'selected' | 'pr
             lượng đồng này.
           </p>
           <p className="formula">
-            {ore} × {grade}% = <b>{number(selected.containedCuT)} t Cu</b>
+            {ore} × {grade}% = <b>{quantity(selected.containedCuT)} t Cu</b>
             <br />
             {ore} × {grade}% × {recovery}% = <b>{recovered} t Cu</b>
           </p>
@@ -101,16 +104,16 @@ export function Method({ project, selected }: Pick<ProjectView, 'selected' | 'pr
           </p>
           <p className="formula">
             {revenue} − {operating}
-            {selected.closureCostUsd > 0 && ` − ${number(selected.closureCostUsd)}`} ={' '}
-            <b>{number(selected.cashFlowUsd)} USD</b>
+            {selected.closureCostUsd > 0 && ` − ${quantity(selected.closureCostUsd)}`} ={' '}
+            <b>{quantity(selected.cashFlowUsd)} USD</b>
           </p>
         </div>
         <div>
           <h3>Giá trị hiện tại ròng (NPV) · Toàn dự án</h3>
           <p>
             Quy dòng tiền cuối mỗi năm về năm 0 với mức chiết khấu{' '}
-            <span>{number(assumptions.discount_rate_pct)}%/năm</span>. Cộng các giá trị này rồi trừ
-            vốn đầu tư ban đầu <span>{number(assumptions.initial_capex_usd)} USD</span>.
+            <span>{quantity(assumptions.discount_rate_pct)}%/năm</span>. Cộng các giá trị này rồi
+            trừ vốn đầu tư ban đầu <span>{quantity(assumptions.initial_capex_usd)} USD</span>.
           </p>
           <p className="formula">
             NPV trước thuế ≈ <b>{number(project.npvUsd, 2)} USD</b>

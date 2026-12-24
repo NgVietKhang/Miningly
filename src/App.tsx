@@ -25,7 +25,7 @@ export function App() {
   return (
     <Routes>
       <Route path="/" element={<Landing {...props} />} />
-      <Route path="/planner" element={<Planner {...props} />} />
+      <Route path="/planner" element={<Planner year={selected.year} selectYear={selectYear} />} />
       <Route
         path="*"
         element={

@@ -1,17 +1,41 @@
-import { LockKeyhole } from 'lucide-react'
+import { PencilLine, RotateCcw } from 'lucide-react'
 import type { AnnualResult } from '../domain/production'
-import { millions, number, type ProjectView } from './shared'
+import type { PlanField } from '../data/draft'
+import { DraftResults } from './DraftResults'
+import { NumberField, type Editor } from './NumberField'
+import { millions, number, quantity, type ProjectView } from './shared'
 
-export function Schedule({ project, selected, selectYear }: ProjectView) {
+const inputs: [PlanField, string, string][] = [
+  ['ore_t', 'Quặng khai thác', 't'],
+  ['waste_t', 'Đất đá bóc', 't'],
+  ['cu_grade_pct', 'Hàm lượng Cu', '%'],
+]
+
+const outputs: [string, string, (plan: AnnualResult) => string][] = [
+  ['Tổng khai thác', 't', (p) => number(p.movedT)],
+  ['Đồng thu hồi', 't Cu', (p) => quantity(p.recoveredCuT)],
+  ['Dòng tiền trước thuế', 'triệu USD', (p) => millions(p.cashFlowUsd)],
+]
+
+type Props = ProjectView & { editor: Editor; canReset: boolean; reset: () => void }
+
+export function Schedule({ project, selected, selectYear, editor, canReset, reset }: Props) {
   const { schedule } = project
-  const rows: [string, string, (plan: AnnualResult) => string][] = [
-    ['Quặng khai thác', 't', (p) => number(p.ore_t)],
-    ['Đất đá bóc', 't', (p) => number(p.waste_t)],
-    ['Hàm lượng Cu', '%', (p) => number(p.cu_grade_pct, 2)],
-    ['Tổng khai thác', 't', (p) => number(p.movedT)],
-    ['Đồng thu hồi', 't Cu', (p) => number(p.recoveredCuT)],
-    ['Dòng tiền trước thuế', 'triệu USD', (p) => millions(p.cashFlowUsd)],
-  ]
+  const errors = Object.values(editor.draft.edits).filter((edit) => edit.error)
+  const locations = new Set(errors.map(({ year }) => (year ? 'năm ' + year : 'Giả định')))
+
+  function input(year: number, field: PlanField, label: string, unit: string) {
+    return (
+      <NumberField
+        editor={editor}
+        label={`${label} năm ${year} (${unit})`}
+        target={{ year, field }}
+        onFocus={() => {
+          if (year !== selected.year) selectYear(year)
+        }}
+      />
+    )
+  }
 
   function yearButton(year: number) {
     return (
@@ -25,10 +49,22 @@ export function Schedule({ project, selected, selectYear }: ProjectView) {
     <section className="schedule" aria-labelledby="plan-title">
       <div className="table-heading">
         <h2 id="plan-title">Kế hoạch 5 năm</h2>
-        <span>
-          <LockKeyhole size={14} /> Chỉ đọc
-        </span>
+        <button className="reset" disabled={!canReset} onClick={reset}>
+          <RotateCcw size={15} /> Khôi phục mẫu A
+        </button>
       </div>
+      <div className="edit-guide">
+        <p>
+          <PencilLine size={17} />
+          <span>Nhập số không tách hàng nghìn. Bản nháp sẽ mất khi tải lại hoặc rời Planner.</span>
+        </p>
+        <DraftResults project={project} selected={selected} />
+      </div>
+      {errors.length > 0 && (
+        <p className="field-error" role="status">
+          Kiểm tra {Array.from(locations).join(', ')}. Ô có lỗi vẫn dùng giá trị hợp lệ gần nhất.
+        </p>
+      )}
       <table className="wide-table" aria-labelledby="plan-title">
         <thead>
           <tr>
@@ -41,7 +77,19 @@ export function Schedule({ project, selected, selectYear }: ProjectView) {
           </tr>
         </thead>
         <tbody>
-          {rows.map(([label, unit, value]) => (
+          {inputs.map(([field, label, unit]) => (
+            <tr key={field}>
+              <th scope="row">
+                {label} <span>({unit})</span>
+              </th>
+              {schedule.map(({ year }) => (
+                <td key={year} className={year === selected.year ? 'active' : ''}>
+                  {input(year, field, label, unit)}
+                </td>
+              ))}
+            </tr>
+          ))}
+          {outputs.map(([label, unit, value]) => (
             <tr key={label}>
               <th scope="row">
                 {label} <span>({unit})</span>
@@ -55,6 +103,17 @@ export function Schedule({ project, selected, selectYear }: ProjectView) {
           ))}
         </tbody>
       </table>
+      <fieldset className="year-inputs">
+        <legend>Chỉnh năm {selected.year}</legend>
+        {inputs.map(([field, label, unit]) => (
+          <label key={field}>
+            <span>
+              {label} ({unit})
+            </span>
+            {input(selected.year, field, label, unit)}
+          </label>
+        ))}
+      </fieldset>
       <table className="compact-table" aria-labelledby="plan-title">
         <thead>
           <tr>
