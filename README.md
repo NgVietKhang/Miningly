@@ -1,0 +1,76 @@
+# Miningly · Kế hoạch phát triển trong 15 ngày
+
+**Nếu khai thác một phần quặng sớm hơn, mỏ thu về thêm bao nhiêu giá trị và có năm nào quá tải?**
+
+Miningly giúp sinh viên và kỹ sư mine planning thử trả lời câu hỏi đó trên cùng một màn hình. Người dùng lập lịch sản lượng theo năm, thử một phương án khác rồi so sánh công suất, dòng tiền và giá trị hiện tại ròng (NPV).
+
+**Trạng thái** · Đang lên kế hoạch. Hình dưới là bản mẫu giao diện. Phạm vi đề xuất cho 15 ngày đầu là một mỏ lộ thiên, một loại quặng, 5 năm vận hành và 2 phương án. Mỏ đồng An Sơn cùng mọi thông số đều là giả lập.
+
+![Bản mẫu Miningly với thanh chuyển quặng giữa hai năm, biểu đồ công suất và so sánh NPV](docs/miningly.png)
+
+[Tải dữ liệu mẫu CSV](examples/miningly-cu-5y.csv) · [Xem giả định, công thức và ca kiểm thử](docs/mo-hinh.md) · [Quy ước làm việc](AGENTS.md)
+
+## Trải nghiệm đầu tiên
+
+1. **Mở mỏ mẫu.** Thấy ngay lịch khai thác và kết quả của phương án gốc A. Có thể bắt đầu từ dữ liệu riêng bằng cách dán 5 dòng từ Excel. Chưa cần tài khoản.
+2. **Thử một thay đổi.** Sao chép A thành B. Chuyển 400.000 tấn quặng từ năm 4 sang năm 1. Hai cột thay đổi cùng lúc, tổng quặng vẫn là 8 triệu tấn. A được giữ nguyên để đối chiếu.
+3. **Đọc kết quả.** Với mức chiết khấu 10%, NPV trước thuế tăng từ 17,81 lên 20,69 triệu USD. Chuyển sang “Dòng tiền” để thấy tiền thu sớm hơn, dù tổng dòng tiền chưa chiết khấu giữ nguyên.
+4. **Tìm giới hạn.** Tăng lên 700.000 tấn. Năm 1 phải khai thác 5,1 triệu tấn cả quặng và đất đá, vượt giới hạn 100.000 tấn. Cảnh báo dẫn về đúng năm. Người dùng có thể thử 600.000 tấn để vừa chạm ngưỡng.
+5. **Giải thích hoặc mang đi.** Bấm vào NPV để xem công thức đã thay số. Xuất bảng A/B kèm giả định và cảnh báo để tiếp tục làm trong Excel hoặc dùng khi thuyết trình.
+
+## Bản đầu cần có gì?
+
+| Khu vực | Tác vụ chính | Khi nào được coi là xong? |
+| --- | --- | --- |
+| Bắt đầu | Dùng mỏ mẫu hoặc dán bảng từ Excel | Vào thẳng ví dụ. Bảng sai hiện vị trí, nguyên nhân và cách sửa, giữ nguyên dữ liệu cũ. |
+| Bảng kế hoạch | Nhập quặng, đất đá bóc và hàm lượng Cu từng năm. Mở ngăn giả định để chỉnh giá, chi phí, thu hồi, công suất và chiết khấu. | Sửa một ô cập nhật cả sản lượng đồng, hệ số bóc, dòng tiền và NPV. Có đơn vị ở từng trường. |
+| Thử phương án | Giữ A làm gốc, sửa B, chuyển quặng giữa hai năm hoặc trả B về A | Chuyển quặng bảo toàn khối lượng và lượng đồng chứa trong quặng. Khi nhập tay làm tổng thay đổi, màn hình so sánh ghi rõ chênh lệch. |
+| So sánh | Xem sản lượng, dòng tiền theo năm, NPV và chênh lệch B − A | Phân biệt hai giới hạn của mỏ và nhà máy. Phương án vượt ngưỡng vẫn xem được nhưng luôn có cảnh báo kèm theo. |
+| Học tại chỗ | Bấm vào một kết quả để xem định nghĩa Việt – Anh, cách tính và số của chính năm đó | Giải thích được vì sao tăng sản lượng sớm có thể tăng NPV. Đóng phần giải thích để quay lại đúng ô đang sửa. |
+| Lưu và xuất | Tự lưu một dự án trong trình duyệt, xuất CSV dùng với Excel | Tải lại trang vẫn còn cả hai phương án. CSV ghi đủ đầu vào, giả định, kết quả, đơn vị và tình trạng công suất. |
+
+## Bản sắc UI
+
+Lấy cảm hứng từ **bản đồ tầng khai thác và sổ tính của kỹ sư mỏ**. Nét đồng mức nhận diện dự án nằm ở phần đầu trang. Phần làm việc dành cho con số và thao tác.
+
+- **Màu có nghĩa.** Xanh rừng đậm làm nền tiêu đề, cam đồng cho quặng, xanh xám kẻ sọc cho đất đá. Dùng đường đứt nét cho ngưỡng, ký hiệu và chữ cho cảnh báo. Vân địa hình chỉ để nhận diện, không đại diện cho địa hình thật.
+- **Một năm, một cột.** Chọn năm trên biểu đồ để nhấn đúng cột trong bảng. Giữ cùng thứ tự năm khi đổi giữa sản lượng và dòng tiền. Dùng số có độ rộng cố định để dễ nhìn ra chênh lệch.
+- **Chỉnh nhanh, kiểm tra kỹ.** Thanh trượt để thử, ô số để nhập chính xác. Trên laptop, thu gọn ngăn giả định để có thêm chỗ cho bảng. Hỗ trợ Tab, Enter, dán nhiều ô và hoàn tác lần sửa gần nhất.
+- **Trên điện thoại.** Đưa chênh lệch NPV và cảnh báo lên trước, chọn từng năm để sửa bằng bàn phím số. Biểu đồ vẫn cho thấy cả 5 năm. Tránh bắt người dùng kéo ngang toàn trang.
+- **Học ngay trên dữ liệu.** Đổi chiết khấu về 0% và thử đoán chênh lệch NPV. Mở “Cách tính” để kiểm chứng. Giữ thông tin chuyên sâu trong ngăn mở theo nhu cầu.
+
+## Lịch 15 ngày
+
+Ước tính cho một người phát triển, tính từ ngày bắt đầu viết ứng dụng. Mỗi mốc có một thao tác để kiểm tra.
+
+| Ngày | Công việc | Đầu ra kiểm chứng được |
+| --- | --- | --- |
+| 01 | Dựng dự án, cấu trúc dữ liệu và bộ mẫu | Đọc đủ 5 năm, thống nhất đơn vị và đối chiếu được năm 1 bằng tay. |
+| 02 | Viết hàm tính sản lượng, hệ số bóc, doanh thu, chi phí | Kiểm thử được năm có quặng, năm chỉ bóc đất đá và năm hàm lượng bằng 0. |
+| 03 | Tính dòng tiền, NPV, giới hạn và chuyển quặng | Các [ca kiểm thử chuẩn](docs/mo-hinh.md) chạy đúng, kể cả chạm ngưỡng và vượt ngưỡng. |
+| 04 | Dựng bố cục và nhận diện | Có màn hình mỏ mẫu dùng dữ liệu thật từ hàm tính, kiểm tra ở 390 và 1.440 px. |
+| 05 | Làm bảng 5 năm và ngăn giả định | Sửa giá đồng, quặng hoặc chi phí và thấy kết quả đổi ngay. |
+| 06 | Làm biểu đồ sản lượng và cảnh báo | Phân biệt năm quá tải mỏ với năm quá tải nhà máy, chọn cảnh báo đến đúng ô. |
+| 07 | Làm biểu đồ dòng tiền và phần giải thích NPV | Đi từ dòng tiền năm 1 đến NPV có cả vốn đầu tư năm 0. |
+| 08 | Tách A/B, thanh chuyển quặng, nhập số chính xác | Chạy trọn ví dụ 400.000 và 700.000 tấn, không sửa nhầm A. |
+| 09 | Làm bảng so sánh và hoàn tác | Đọc chênh lệch theo từng năm, biết tổng nào đã đổi và khôi phục được lần sửa trước. |
+| 10 | Dán dữ liệu Excel, kiểm tra lỗi, lưu cục bộ | Dán bảng mẫu, thử một ô sai và tải lại trang mà không mất bản hợp lệ. |
+| 11 | Xuất CSV và kiểm tra lại trong bảng tính | Có thể tính lại NPV từ dữ liệu xuất và nhận đúng kết quả trên màn hình. |
+| 12 | Viết giải thích chỉ số và bài tập mẫu | Người mới tự thử bài chiết khấu 0% với dữ liệu đang mở. |
+| 13 | Tinh chỉnh tương tác, bàn phím và mobile | Hoàn thành chỉnh B, đọc cảnh báo và xem cách tính trên cả laptop lẫn điện thoại. |
+| 14 | Thử với một sinh viên và một người quen lập kế hoạch nếu có thể | Ghi thời gian, chỗ bị kẹt và lỗi số liệu. Nếu chưa có người thử, chạy kịch bản bên dưới và ghi rõ chưa kiểm chứng với người dùng. |
+| 15 | Dự phòng sửa lỗi, kiểm tra bản build, phát hành bản demo | Mở phiên mới, chạy lại ví dụ chuẩn, kiểm tra CSV và chỉ dùng dữ liệu giả lập trên demo. |
+
+### Tiêu chí ra mắt
+
+- Người lần đầu mở mỏ mẫu có thể tạo B, tìm giới hạn năm 1 và giải thích chênh lệch NPV trong **3 phút**. Đây là mục tiêu cần đo khi thử với người dùng.
+- Các ca tính chuẩn qua kiểm thử. Trên giao diện và trong CSV, người đọc đều nhận ra phương án nào vượt ngưỡng và con số nào là giả định.
+- Dùng được bằng bàn phím trên laptop và thao tác chạm ở 360 px. Đổi tab biểu đồ, mở cách tính hoặc tải lại không làm mất phương án.
+
+### Giữ tiến độ
+
+Đề xuất dùng **React + TypeScript + Vite**, mô-đun tính toán độc lập với UI, Vitest cho phép tính và Playwright cho luồng chính. Với 5 năm dữ liệu, SVG đủ để vẽ biểu đồ. Lưu JSON có phiên bản trong trình duyệt, hiển thị trạng thái lưu và khuyến khích xuất bản sao trước khi đổi thiết bị.
+
+Nếu hết ngày 8 chưa chạy trọn ví dụ, giữ cố định cặp năm 4 → 1 cho thanh trượt, cho nhập tay các năm khác và rút phần học còn một bài NPV. Giữ kiểm tra công suất, so sánh A/B, giải thích công thức và xuất kết quả.
+
+**Sau bản đầu**, ưu tiên phân tích độ nhạy giá đồng và chi phí, rồi mở rộng số năm và mô hình tồn kho. Chỉ thêm lịch theo tuần hoặc đội xe khi có nhu cầu chi tiết hơn. Hoãn tài khoản, cộng tác trực tuyến, trợ lý AI, mô hình khối 3D và tự tối ưu trình tự khai thác.
