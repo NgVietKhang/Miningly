@@ -22,6 +22,7 @@ Chủ repo đã cho phép **tự commit, hợp nhất và push toàn bộ thay �
 ## Phong cách sản phẩm đã được người dùng nêu
 
 - Ưu tiên **mine planning** trước các nhánh khác của mining engineering.
+- Website phải có **landing page** riêng để giới thiệu Miningly và dẫn người dùng vào công cụ lập kế hoạch.
 - Bản đầu cần làm được trong **15 ngày**. Chọn một quy trình thực tế có thể dùng từ đầu đến cuối.
 - UI phải có bản sắc riêng, linh hoạt và dễ dùng. Người mới có thể học qua ví dụ. Người đã quen có thể thao tác nhanh, ít bước.
 - Tính năng cần giúp làm việc hoặc học tốt hơn. Khi đề xuất thêm một tính năng, chỉ ra tác vụ cụ thể mà nó giúp hoàn thành.

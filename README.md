@@ -4,11 +4,17 @@
 
 Miningly giúp sinh viên và kỹ sư mine planning thử trả lời câu hỏi đó trên cùng một màn hình. Người dùng lập lịch sản lượng theo năm, thử một phương án khác rồi so sánh công suất, dòng tiền và giá trị hiện tại ròng (NPV).
 
-**Trạng thái** · Đang lên kế hoạch. Hình dưới là bản mẫu giao diện. Phạm vi đề xuất cho 15 ngày đầu là một mỏ lộ thiên, một loại quặng, 5 năm vận hành và 2 phương án. Mỏ đồng An Sơn cùng mọi thông số đều là giả lập.
+**Trạng thái** · Ngày 1 đã có dữ liệu và giả định mẫu. Bước tiếp theo là khởi tạo ứng dụng và làm luồng từ landing page đến bảng kế hoạch. Hình dưới là bản mẫu màn hình công cụ. Phạm vi đề xuất cho 15 ngày đầu là một mỏ lộ thiên, một loại quặng, 5 năm vận hành và 2 phương án. Mỏ đồng An Sơn cùng mọi thông số đều là giả lập.
 
 ![Bản mẫu Miningly với thanh chuyển quặng giữa hai năm, biểu đồ công suất và so sánh NPV](docs/miningly.png)
 
-[Tải dữ liệu mẫu CSV](examples/miningly-cu-5y.csv) · [Xem giả định, công thức và ca kiểm thử](docs/mo-hinh.md) · [Quy ước làm việc](AGENTS.md)
+[Lịch khai thác CSV](examples/miningly-cu-5y.csv) · [Giả định mẫu JSON](examples/miningly-cu-assumptions.json) · [Công thức và ca kiểm thử](docs/mo-hinh.md) · [Quy ước làm việc](AGENTS.md)
+
+## Landing page và lối vào công cụ
+
+- **Trang chủ `/`** dành cho người mới. Mở đầu bằng câu hỏi thực tế “Nếu chuyển quặng từ năm 4 lên năm 1, dòng tiền sẽ thay đổi thế nào?”. Minh họa bằng đường đồng mức và các tầng khai thác của một mỏ lộ thiên. Đặt nút **Mở mỏ mẫu** ngay trong phần đầu trang.
+- **Minh họa ngay trên trang chủ.** Cho chọn một trong 5 năm để xem lượng quặng, đất đá bóc và hàm lượng Cu của năm đó từ cùng dữ liệu với bảng kế hoạch. Gắn nhãn “Dữ liệu giả lập”. Chỉ hiển thị các thao tác đã hoạt động.
+- **Công cụ `/planner`** mở trực tiếp từ nút trên hoặc đường dẫn đã lưu, không cần tài khoản. Giữ năm đã chọn khi chuyển trang. Cho phép quay về trang chủ bằng logo Miningly.
 
 ## Trải nghiệm đầu tiên
 
@@ -22,6 +28,7 @@ Miningly giúp sinh viên và kỹ sư mine planning thử trả lời câu hỏ
 
 | Khu vực | Tác vụ chính | Khi nào được coi là xong? |
 | --- | --- | --- |
+| Landing page | Tìm hiểu Miningly, xem trước dữ liệu và mở mỏ mẫu | Có thể chọn năm và vào bảng kế hoạch chỉ bằng bàn phím hoặc thao tác chạm. |
 | Bắt đầu | Dùng mỏ mẫu hoặc dán bảng từ Excel | Vào thẳng ví dụ. Bảng sai hiện vị trí, nguyên nhân và cách sửa, giữ nguyên dữ liệu cũ. |
 | Bảng kế hoạch | Nhập quặng, đất đá bóc và hàm lượng Cu từng năm. Mở ngăn giả định để chỉnh giá, chi phí, thu hồi, công suất và chiết khấu. | Sửa một ô cập nhật cả sản lượng đồng, hệ số bóc, dòng tiền và NPV. Có đơn vị ở từng trường. |
 | Thử phương án | Giữ A làm gốc, sửa B, chuyển quặng giữa hai năm hoặc trả B về A | Chuyển quặng bảo toàn khối lượng và lượng đồng chứa trong quặng. Khi nhập tay làm tổng thay đổi, màn hình so sánh ghi rõ chênh lệch. |
@@ -45,10 +52,10 @@ Lấy cảm hứng từ **bản đồ tầng khai thác và sổ tính của k�
 
 | Ngày | Công việc | Đầu ra kiểm chứng được |
 | --- | --- | --- |
-| 01 | Dựng dự án, cấu trúc dữ liệu và bộ mẫu | Đọc đủ 5 năm, thống nhất đơn vị và đối chiếu được năm 1 bằng tay. |
+| 01 | Dựng dự án, mô hình dữ liệu, landing page và bảng mẫu chỉ đọc | Đọc đủ 5 năm, đối chiếu năm 1 bằng tay. Chọn năm ở `/` rồi mở đúng năm đó trong `/planner`. |
 | 02 | Viết hàm tính sản lượng, hệ số bóc, doanh thu, chi phí | Kiểm thử được năm có quặng, năm chỉ bóc đất đá và năm hàm lượng bằng 0. |
 | 03 | Tính dòng tiền, NPV, giới hạn và chuyển quặng | Các [ca kiểm thử chuẩn](docs/mo-hinh.md) chạy đúng, kể cả chạm ngưỡng và vượt ngưỡng. |
-| 04 | Dựng bố cục và nhận diện | Có màn hình mỏ mẫu dùng dữ liệu thật từ hàm tính, kiểm tra ở 390 và 1.440 px. |
+| 04 | Hoàn thiện nhận diện chung và bố cục công cụ | Màn hình mỏ mẫu dùng kết quả từ hàm tính. Kiểm tra cả hai trang ở 390 và 1.440 px. |
 | 05 | Làm bảng 5 năm và ngăn giả định | Sửa giá đồng, quặng hoặc chi phí và thấy kết quả đổi ngay. |
 | 06 | Làm biểu đồ sản lượng và cảnh báo | Phân biệt năm quá tải mỏ với năm quá tải nhà máy, chọn cảnh báo đến đúng ô. |
 | 07 | Làm biểu đồ dòng tiền và phần giải thích NPV | Đi từ dòng tiền năm 1 đến NPV có cả vốn đầu tư năm 0. |

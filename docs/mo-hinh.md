@@ -1,6 +1,6 @@
 # Mô hình sản lượng và dòng tiền 5 năm
 
-[Quay lại kế hoạch](../README.md) · [Bảng nhập mẫu](../examples/miningly-cu-5y.csv)
+[Quay lại kế hoạch](../README.md) · [Bảng nhập mẫu](../examples/miningly-cu-5y.csv) · [Giả định mẫu JSON](../examples/miningly-cu-assumptions.json)
 
 Mỏ đồng An Sơn là ví dụ giả lập dùng để học và sàng lọc ý tưởng. Mục tiêu là tách ảnh hưởng của **thời điểm khai thác** khỏi ảnh hưởng của tổng lượng quặng. Hai phương án dùng chung giả định kinh tế để có thể so sánh trực tiếp.
 
@@ -29,6 +29,8 @@ Bảng đầu vào có một dòng cho mỗi năm vận hành từ 1 đến 5. N
 | Vốn đầu tư ban đầu | 120 triệu USD tại năm 0 |
 | Chi phí đóng mỏ | 8 triệu USD cuối năm 5 |
 | Tỷ lệ chiết khấu thực | 10%/năm |
+
+Trong tệp JSON, hậu tố `_pct` biểu thị phần trăm, ví dụ `90` nghĩa là 90%. Các khoản tiền dùng USD, khối lượng dùng tấn. Dùng chung tệp này cho ví dụ trên trang chủ và công cụ để tránh lệch giả định.
 
 Hai công suất phải dương. Các khoản chi, giá và tỷ lệ chiết khấu nhập số không âm, thực thu trong khoảng 0–100%. Đây là giới hạn nhập cho mô hình học tập. Lưu số đầy đủ, chỉ làm tròn để hiển thị.
 

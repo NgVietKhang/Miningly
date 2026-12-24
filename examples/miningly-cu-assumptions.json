@@ -1,0 +1,12 @@
+{
+  "mining_capacity_t_per_year": 5000000,
+  "plant_capacity_t_per_year": 2000000,
+  "cu_recovery_pct": 90,
+  "cu_price_usd_per_t": 8000,
+  "mining_cost_usd_per_t_moved": 3,
+  "processing_cost_usd_per_t_ore": 12,
+  "fixed_cost_usd_per_year": 4000000,
+  "initial_capex_usd": 120000000,
+  "closure_cost_usd": 8000000,
+  "discount_rate_pct": 10
+}
