@@ -60,6 +60,10 @@ Với mỗi năm `t` từ 1 đến 5, gọi `O` là tấn quặng, `W` là tấn
 
 **Kết quả DAY 03.** [`calculateProject`](../src/domain/production.ts) nhận lịch và giả định đã kiểm tra. `yearZero` chứa khoản đầu tư ban đầu. `schedule` vẫn có đúng 5 năm vận hành, mỗi năm thêm `closureCostUsd`, `cashFlowUsd` và `presentValueUsd`. Cả `totalCashFlowUsd` và `npvUsd` đều tính từ năm 0. `compareProjects(A, lịchB)` dùng giả định của A cho cả hai lịch và trả về `a`, `b`, `deltaNpvUsd`. Planner vẫn chỉ đọc phương án A. [Vitest](../src/domain/project.test.ts) đối chiếu cả hai lịch với bảng ở mục 4.
 
+**Hiển thị DAY 04.** [Planner](../src/pages/Planner.tsx) lấy NPV toàn dự án từ `project.npvUsd` và mức chiết khấu từ `project.assumptions.discount_rate_pct`. Khi chọn một năm, phần chi tiết đọc `cashFlowUsd` và `closureCostUsd` của đúng năm đó. [Bảng 5 năm](../src/components/Schedule.tsx) dùng cùng kết quả. Các khoản tiền trên màn hình chính được chia cho 1.000.000 và làm tròn đến hai chữ số thập phân khi hiển thị. “Cách tính” dùng USD để đối chiếu.
+
+Ví dụ, năm 3 có dòng tiền 44,00 triệu USD và năm 4 có 52,40 triệu USD. Chọn năm 5 sẽ thấy riêng 23,20 triệu USD vận hành và 8,00 triệu USD đóng mỏ, còn 8,40 triệu USD dòng tiền. NPV trước thuế vẫn là 17,81 triệu USD ở 10%/năm vì lịch khai thác và giả định của A giữ nguyên. Năm 0 được tính vào NPV nhưng không có trong bảng và biểu đồ sản lượng.
+
 ## 3. Chuyển quặng và kiểm tra công suất
 
 - Sao chép A sang B. Với mỗi lần dùng thanh trượt, tính lại từ trạng thái trước thao tác để tránh cộng dồn mỗi lần kéo. Nhập tay vào B không làm thay đổi A. Sửa giả định chung cập nhật cả hai.

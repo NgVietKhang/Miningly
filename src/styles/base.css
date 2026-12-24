@@ -8,6 +8,9 @@
   --cream: #fcfaf2;
   --copper: #ff9148;
   --copper-dark: #ae490c;
+  --waste: repeating-linear-gradient(130deg, #93b4a8 0 1.5px, #bcd3c9 1.5px 6px);
+  --focus: var(--copper-dark);
+  --nav-height: 82px;
   --tint: #e9efe9;
   --mono: 'IBM Plex Mono', monospace;
   --gutter: clamp(20px, 6.25vw, 116px);
@@ -60,7 +63,7 @@ button:focus-visible,
 summary:focus-visible,
 a:focus-visible,
 [tabindex]:focus-visible {
-  outline: 3px solid #ee852e;
+  outline: 3px solid var(--focus);
   outline-offset: 4px;
 }
 button:active,
@@ -70,6 +73,10 @@ button:active,
 }
 svg {
   flex-shrink: 0;
+}
+.material-icon {
+  width: clamp(48px, 4.65vw, 78px);
+  height: auto;
 }
 .lucide {
   stroke-width: 1.8;
@@ -111,6 +118,18 @@ p {
   text-decoration: underline;
 }
 
+.site-header,
+.planner-header,
+.hero,
+.site-footer {
+  --focus: var(--copper);
+  background: var(--forest);
+  color: var(--cream);
+}
+.nav-inner,
+.planner-nav {
+  min-height: var(--nav-height);
+}
 .brand,
 .primary-button,
 .outline-button,
@@ -187,7 +206,7 @@ p {
 .text-link:hover svg {
   transform: translateX(4px);
 }
-.outline-button:hover svg {
+a.outline-button:hover svg {
   transform: translate(2px, -2px);
 }
 .method-link {
@@ -255,6 +274,8 @@ body:has(dialog[open]) {
   overflow: hidden;
 }
 dialog {
+  overscroll-behavior: contain;
+  --focus: var(--copper-dark);
   border: 0;
   padding: 0;
   width: min(530px, 92vw);
@@ -280,12 +301,19 @@ dialog[open] {
   justify-content: space-between;
   gap: 16px;
   align-items: center;
+  position: sticky;
+  top: 0;
+  background: var(--paper);
+  padding-block: 12px;
+  margin-top: -12px;
+  border-bottom: 1px solid var(--line);
 }
 .dialog-content h2 {
   font-size: clamp(1.35rem, 3.5vw, 1.7rem);
 }
 .dialog-content h3 {
   margin-top: 24px;
+  text-wrap: balance;
 }
 .dialog-content p,
 .dialog-content .eyebrow {
@@ -299,17 +327,7 @@ dialog[open] {
   border-radius: 6px;
   font-size: 14px;
 }
-.method-link + dialog {
-  overscroll-behavior: contain;
-}
-.method-link + dialog header {
-  position: sticky;
-  top: 0;
-  background: var(--paper);
-  padding-block: 12px;
-  margin-top: -12px;
-  border-bottom: 1px solid var(--line);
-}
+
 .method-columns b,
 .method-columns span {
   white-space: nowrap;
@@ -324,7 +342,7 @@ dialog[open] {
   .method-columns {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 40px;
+    column-gap: 40px;
   }
 }
 .dialog-content .hint {
@@ -367,8 +385,14 @@ dialog[open] {
     gap: 16px;
   }
 }
+@media (max-width: 940px) {
+  :root {
+    --nav-height: 72px;
+  }
+}
 @media (max-width: 760px) {
   :root {
+    --nav-height: 68px;
     --gutter: max(18px, 5.2vw);
   }
   .brand {

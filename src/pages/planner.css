@@ -1,6 +1,4 @@
 .planner-header {
-  background: var(--forest);
-  color: var(--cream);
   position: relative;
   overflow: hidden;
   isolation: isolate;
@@ -32,7 +30,6 @@
   align-items: center;
 }
 .planner-nav {
-  min-height: 72px;
   gap: 28px;
   font-size: 14px;
   font-weight: 600;
@@ -40,7 +37,6 @@
 .planner-nav .outline-button {
   background: var(--forest);
   gap: 10px;
-  min-height: 40px;
 }
 .planner-nav .outline-button:hover {
   background: #195447;
@@ -62,7 +58,7 @@
 }
 .project-title {
   gap: 20px;
-  margin-top: 18px;
+  margin-top: 8px;
 }
 .project-title h1 {
   font-size: clamp(32px, 3vw, 50px);
@@ -84,21 +80,58 @@
   color: var(--copper);
 }
 
-.planner h2 {
+:is(.summary-heading, .chart-heading, .table-heading) h2 {
   font-size: clamp(22px, 1.75vw, 30px);
 }
 .overview {
   display: grid;
-  grid-template-columns: 30% 1fr;
+  grid-template-columns: minmax(340px, 32%) 1fr;
   border-bottom: 1px solid var(--line);
 }
-.year-summary,
+.financials,
 .production-chart {
   padding-block: 32px;
 }
-.year-summary {
-  padding-right: clamp(32px, 3.4vw, 64px);
+.financials {
+  padding-right: clamp(28px, 3vw, 56px);
   border-right: 1px solid var(--line);
+}
+.project-summary {
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 20px;
+  margin-bottom: 18px;
+}
+.project-summary strong,
+.yield strong {
+  display: block;
+  font-weight: 750;
+  letter-spacing: -0.04em;
+  line-height: 1.2;
+}
+.project-summary strong {
+  margin-block: 6px;
+  font-size: clamp(46px, 4vw, 64px);
+}
+.project-summary small,
+.cash-flow small,
+.yield small {
+  font-size: 16px;
+  font-weight: 550;
+  letter-spacing: 0;
+  color: var(--muted);
+}
+.project-summary small {
+  font-size: 19px;
+}
+.project-summary p {
+  font-size: 15px;
+  font-weight: 550;
+  color: var(--muted);
+}
+.project-summary p span::before {
+  content: '·';
+  color: var(--copper-dark);
+  margin-inline: 5px;
 }
 .summary-heading,
 .chart-heading,
@@ -111,8 +144,8 @@
   gap: 8px;
 }
 .year-arrows button {
-  width: 36px;
-  height: 36px;
+  width: 40px;
+  height: 40px;
   border: 1px solid var(--line);
   display: grid;
   place-items: center;
@@ -122,33 +155,6 @@
 .year-arrows button:hover {
   background: var(--tint);
 }
-.output {
-  animation: arrive 0.25s ease-out;
-}
-.yield {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  margin: 14px 0 8px;
-  padding-bottom: 14px;
-  border-bottom: 1px solid var(--line);
-}
-.yield span {
-  font-size: 14px;
-  font-weight: 550;
-  color: var(--muted);
-}
-.yield strong {
-  font-size: clamp(40px, 3.5vw, 64px);
-  line-height: 1.25;
-  letter-spacing: -0.04em;
-}
-.yield small {
-  color: var(--muted);
-  font-size: 42%;
-  font-weight: 550;
-  letter-spacing: 0;
-}
 .planner dl > div {
   display: flex;
   justify-content: space-between;
@@ -156,30 +162,43 @@
   padding: 10px 0;
   font-size: 15px;
 }
-.year-summary dl > div {
-  padding: 6px 0;
-}
 .economics {
   margin-top: 10px;
-  padding-top: 6px;
-  border-top: 1px solid var(--line);
   font-size: 15px;
 }
+.cash-flow,
 .amount,
 .amount span {
   display: flex;
   align-items: center;
   gap: 5px;
 }
-.amount {
+.amount,
+.cash-flow {
   justify-content: space-between;
   min-height: 36px;
   font-weight: 600;
 }
+.cash-flow {
+  border-top: 1px solid var(--line);
+  margin-top: 10px;
+  padding-top: 14px;
+  font-weight: 700;
+}
+.cash-flow strong {
+  color: var(--copper-dark);
+  font-size: clamp(24px, 2vw, 32px);
+  letter-spacing: -0.03em;
+}
+.cash-flow small {
+  font-size: max(13px, 0.5em);
+}
+.cash-flow strong,
 .amount strong {
   white-space: nowrap;
 }
 summary.amount {
+  min-height: 42px;
   cursor: pointer;
   list-style: none;
 }
@@ -252,7 +271,7 @@ details[open] .amount svg {
   border-radius: 0;
 }
 .waste {
-  background: repeating-linear-gradient(130deg, #93b4a8 0 1.5px, #bcd3c9 1.5px 6px);
+  background: var(--waste);
 }
 .ore {
   background: var(--copper);
@@ -297,6 +316,7 @@ details[open] .amount svg {
   display: flex;
 }
 .columns button {
+  scroll-margin-bottom: 44px;
   position: relative;
   flex: 1;
   display: flex;
@@ -351,6 +371,13 @@ details[open] .amount svg {
   padding: 6px 12px;
   white-space: nowrap;
 }
+.columns button:focus-visible {
+  outline: none;
+}
+.columns button:focus-visible .bar-year {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
 .columns button[aria-pressed='true'] .bar-year {
   background: var(--forest);
   color: var(--cream);
@@ -360,6 +387,39 @@ details[open] .amount svg {
   background: var(--tint);
 }
 
+.output {
+  display: grid;
+  grid-template-columns: 24% 1fr;
+  padding-block: var(--gap);
+  align-items: center;
+  border-bottom: 1px solid var(--line);
+}
+.yield {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.yield h2 {
+  color: var(--muted);
+  font-size: 15px;
+  letter-spacing: 0;
+  font-weight: 550;
+}
+.yield strong {
+  margin-top: 6px;
+  font-size: clamp(26px, 2.25vw, 40px);
+}
+.output dl {
+  display: grid;
+  grid-template-rows: repeat(2, auto);
+  grid-template-columns: repeat(3, 1fr);
+  grid-auto-flow: column;
+  column-gap: 2vw;
+}
+.output dl > div {
+  padding: 6px 0 6px 2vw;
+  border-left: 1px solid var(--line);
+}
 .schedule {
   padding-top: 28px;
 }
@@ -377,6 +437,7 @@ details[open] .amount svg {
   font-weight: 600;
 }
 .planner th span {
+  white-space: nowrap;
   color: var(--muted);
   font-weight: 500;
 }
@@ -407,6 +468,7 @@ details[open] .amount svg {
 .planner th button[aria-pressed='true'] {
   background: var(--forest);
   color: var(--cream);
+  --focus: var(--copper);
 }
 .planner th button:focus-visible {
   outline-offset: -3px;
@@ -431,15 +493,34 @@ details[open] .amount svg {
 .planner footer a:hover svg {
   transform: translateX(-4px);
 }
+@media (max-width: 1200px) {
+  .yield .material-icon {
+    display: none;
+  }
+  .output {
+    grid-template-columns: 20% 1fr;
+  }
+  .output dl {
+    column-gap: 14px;
+  }
+  .output dl > div {
+    padding-left: 14px;
+    font-size: 14px;
+  }
+}
 @media (max-width: 1100px) {
   .overview {
-    grid-template-columns: 34% 1fr;
+    grid-template-columns: minmax(310px, 34%) 1fr;
   }
-  .year-summary {
+  .financials {
     padding-right: 24px;
   }
   .production-chart {
     padding-left: 28px;
+  }
+  .project-summary p,
+  .yield h2 {
+    font-size: 14px;
   }
   .legend {
     gap: 16px;
@@ -453,17 +534,26 @@ details[open] .amount svg {
     font-size: 14px;
   }
 }
+@media (max-width: 1040px) {
+  .output {
+    grid-template-columns: 27% 1fr;
+  }
+  .output dl {
+    grid-template-rows: repeat(3, auto);
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
 @media (max-width: 900px) {
   .overview {
-    grid-template-columns: 36% 1fr;
+    grid-template-columns: minmax(286px, 36%) 1fr;
   }
-  .year-summary {
+  .financials {
     padding-right: 18px;
   }
   .production-chart {
     padding-left: 20px;
   }
-  .planner h2 {
+  :is(.summary-heading, .chart-heading, .table-heading) h2 {
     font-size: 20px;
   }
   .planner table,
@@ -473,6 +563,13 @@ details[open] .amount svg {
   .legend span,
   .chart-heading span {
     font-size: 13px;
+  }
+  .project-summary p,
+  .yield h2 {
+    font-size: 13px;
+  }
+  .project-summary small {
+    font-size: 16px;
   }
   .bar-year {
     padding: 6px;
@@ -489,7 +586,6 @@ details[open] .amount svg {
 }
 @media (max-width: 760px) {
   .planner-nav {
-    min-height: 66px;
     gap: 12px;
   }
   .planner-nav .method-link {
@@ -499,7 +595,6 @@ details[open] .amount svg {
     font-size: 13px;
   }
   .planner-nav .outline-button {
-    min-height: 37px;
     gap: 7px;
   }
   .planner-tag {
@@ -534,51 +629,59 @@ details[open] .amount svg {
     display: flex;
     flex-direction: column;
   }
-  .year-summary {
+  .financials {
     border-right: 0;
     border-bottom: 1px solid var(--line);
     padding: 18px 0;
   }
-  .year-arrows button {
-    width: 40px;
-    height: 40px;
-  }
-  .output {
+  .project-summary {
     display: grid;
-    grid-template-columns: 37% 1fr;
-    gap: 16px;
-    align-items: center;
-    margin-top: 12px;
+    grid-template-columns: auto 1fr;
+    align-items: end;
+    gap: 4px 8px;
+    padding-bottom: 16px;
+    margin-bottom: 12px;
   }
-  .yield {
-    border: 0;
-    padding: 0;
+  .project-summary strong {
     margin: 0;
+    font-size: clamp(32px, 9vw, 44px);
   }
-  .yield span {
-    font-size: 13px;
+  .project-summary small {
+    font-size: 14px;
   }
-  .yield strong {
-    font-size: clamp(26px, 7.35vw, 38px);
-    white-space: nowrap;
+  .project-summary p {
+    grid-area: 1 / 2 / 3 / 3;
+    text-align: right;
+    align-self: center;
   }
-  .yield small {
-    font-size: 46%;
+  .project-summary p span {
+    display: block;
   }
-  .output dl {
-    border-left: 1px solid var(--line);
-    padding-left: 16px;
-  }
-  .output dl > div {
-    padding: 4px 0;
-    gap: 5px;
+  .project-summary p span::before {
+    content: none;
   }
   .economics {
+    margin-top: 4px;
     font-size: 14px;
-    margin-top: 12px;
   }
-  summary.amount {
-    min-height: 42px;
+  .amount {
+    min-height: 32px;
+  }
+  .cash-flow {
+    padding-top: 8px;
+    margin-top: 6px;
+  }
+  .output {
+    padding-block: 18px;
+    grid-template-columns: 35% 1fr;
+    gap: 12px;
+  }
+  .output dl {
+    display: block;
+  }
+  .output dl > div {
+    padding-block: 4px;
+    gap: 6px;
   }
   .production-chart {
     padding: 18px 0 24px;
@@ -640,14 +743,22 @@ details[open] .amount svg {
     display: none;
   }
   .output {
-    grid-template-columns: 34% 1fr;
-    gap: 12px;
+    display: block;
   }
-  .output dl {
-    padding-left: 12px;
+  .yield > div {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    margin-bottom: 8px;
+  }
+  .yield strong {
+    margin-top: 0;
+    font-size: 23px;
   }
   .output dl > div {
-    font-size: 12px;
+    padding-left: 0;
+    border-left: 0;
   }
   .legend {
     gap: 12px;
@@ -656,7 +767,13 @@ details[open] .amount svg {
     font-size: 12px;
   }
   .planner .compact-table tr > :first-child {
-    width: 21%;
+    width: 17%;
+  }
+  .planner .compact-table tr > :nth-child(4) {
+    width: 22%;
+  }
+  .planner .compact-table tr > :last-child {
+    width: 24%;
   }
   .assumptions > div {
     font-size: 13px;
@@ -675,20 +792,13 @@ details[open] .amount svg {
   .planner-nav .outline-button svg {
     display: none;
   }
-  .output {
-    display: block;
+  .project-summary .eyebrow {
+    gap: 8px;
   }
-  .yield {
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: 4px;
+  .project-summary p {
+    font-size: 12px;
   }
-  .output dl {
-    padding: 0;
-    border: 0;
-  }
-  .output dl > div {
+  .project-summary small {
     font-size: 13px;
   }
   .project-title {

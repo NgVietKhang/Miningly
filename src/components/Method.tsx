@@ -15,6 +15,8 @@ export function Method({ project, selected }: Pick<ProjectView, 'selected' | 'pr
   const mining = number(selected.miningCostUsd)
   const processing = number(selected.processingCostUsd)
   const fixed = number(selected.fixedCostUsd)
+  const revenue = number(selected.revenueUsd)
+  const operating = number(selected.operatingCostUsd)
 
   return (
     <Dialog
@@ -65,7 +67,7 @@ export function Method({ project, selected }: Pick<ProjectView, 'selected' | 'pr
             Bán toàn bộ đồng thu hồi với giá <span>{price} USD/t Cu</span>.
           </p>
           <p className="formula">
-            {recovered} × {price} = <b>{number(selected.revenueUsd)} USD</b>
+            {recovered} × {price} = <b>{revenue} USD</b>
           </p>
           <h3>Chi phí vận hành</h3>
           <p>
@@ -87,14 +89,37 @@ export function Method({ project, selected }: Pick<ProjectView, 'selected' | 'pr
               Cố định · <b>{fixed} USD/năm</b>
             </p>
             <p className="formula">
-              {mining} + {processing} + {fixed} = <b>{number(selected.operatingCostUsd)} USD</b>
+              {mining} + {processing} + {fixed} = <b>{operating} USD</b>
             </p>
           </div>
         </div>
+        <div>
+          <h3>Dòng tiền trước thuế · Năm {selected.year}</h3>
+          <p>
+            Lấy doanh thu trừ chi phí vận hành.
+            {selected.closureCostUsd > 0 && ' Cuối năm này, trừ thêm chi phí đóng mỏ.'}
+          </p>
+          <p className="formula">
+            {revenue} − {operating}
+            {selected.closureCostUsd > 0 && ` − ${number(selected.closureCostUsd)}`} ={' '}
+            <b>{number(selected.cashFlowUsd)} USD</b>
+          </p>
+        </div>
+        <div>
+          <h3>Giá trị hiện tại ròng (NPV) · Toàn dự án</h3>
+          <p>
+            Quy dòng tiền cuối mỗi năm về năm 0 với mức chiết khấu{' '}
+            <span>{number(assumptions.discount_rate_pct)}%/năm</span>. Cộng các giá trị này rồi trừ
+            vốn đầu tư ban đầu <span>{number(assumptions.initial_capex_usd)} USD</span>.
+          </p>
+          <p className="formula">
+            NPV trước thuế ≈ <b>{number(project.npvUsd, 2)} USD</b>
+          </p>
+        </div>
       </div>
       <p className="hint">
-        Chi phí vận hành chưa bao gồm vốn đầu tư và chi phí đóng mỏ. Lịch mẫu chỉ phục vụ học tập.
-        Địa hình và trình tự khai thác đều là giả lập.
+        Chi phí vận hành chưa bao gồm vốn đầu tư và chi phí đóng mỏ. Lịch mẫu, địa hình và trình tự
+        khai thác đều là giả lập, chỉ phục vụ học tập.
       </p>
     </Dialog>
   )

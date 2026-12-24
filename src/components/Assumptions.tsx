@@ -33,7 +33,9 @@ export function Assumptions({ data }: { data: EconomicAssumptions }) {
           <div key={key}>
             <dt>{label}</dt>
             <dd>
-              {number(data[key as keyof EconomicAssumptions])} {unit}
+              {number(data[key as keyof EconomicAssumptions])}
+              {unit.startsWith('%') ? '' : ' '}
+              {unit}
             </dd>
           </div>
         ))}

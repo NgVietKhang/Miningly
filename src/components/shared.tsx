@@ -15,6 +15,8 @@ export const number = (value: number, decimals = 0) =>
     maximumFractionDigits: decimals,
   })
 
+export const millions = (value: number) => number(value / 1e6, 2)
+
 export const formatStrippingRatio = (ratio: number | null) =>
   ratio === null ? '—' : `${number(ratio, 2)} t/t`
 

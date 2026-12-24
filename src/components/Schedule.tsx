@@ -1,6 +1,6 @@
 import { LockKeyhole } from 'lucide-react'
 import type { AnnualResult } from '../domain/production'
-import { number, type ProjectView } from './shared'
+import { millions, number, type ProjectView } from './shared'
 
 export function Schedule({ project, selected, selectYear }: ProjectView) {
   const { schedule } = project
@@ -10,6 +10,7 @@ export function Schedule({ project, selected, selectYear }: ProjectView) {
     ['Hàm lượng Cu', '%', (p) => number(p.cu_grade_pct, 2)],
     ['Tổng khai thác', 't', (p) => number(p.movedT)],
     ['Đồng thu hồi', 't Cu', (p) => number(p.recoveredCuT)],
+    ['Dòng tiền trước thuế', 'triệu USD', (p) => millions(p.cashFlowUsd)],
   ]
 
   function yearButton(year: number) {
@@ -67,15 +68,19 @@ export function Schedule({ project, selected, selectYear }: ProjectView) {
             <th scope="col">
               Hàm lượng <span>(% Cu)</span>
             </th>
+            <th scope="col">
+              Dòng tiền<span className="sr-only"> trước thuế</span> <span>(triệu USD)</span>
+            </th>
           </tr>
         </thead>
         <tbody>
           {schedule.map((plan) => (
             <tr key={plan.year} className={plan.year === selected.year ? 'active' : ''}>
               <th scope="row">{yearButton(plan.year)}</th>
-              <td>{number(plan.ore_t / 1e6, 2)}</td>
-              <td>{number(plan.waste_t / 1e6, 2)}</td>
+              <td>{millions(plan.ore_t)}</td>
+              <td>{millions(plan.waste_t)}</td>
               <td>{number(plan.cu_grade_pct, 2)}</td>
+              <td>{millions(plan.cashFlowUsd)}</td>
             </tr>
           ))}
         </tbody>

@@ -37,10 +37,12 @@ function Sample(props: ProjectView) {
               <div>
                 <h3>{name}</h3>
                 <div className="reading" key={selected.year}>
-                  {number(selected[key], decimals)} <span>{unit}</span>
+                  {number(selected[key], decimals)}
+                  {unit !== '%' && ' '}
+                  <span>{unit}</span>
                 </div>
               </div>
-              <div className="spark" aria-hidden="true">
+              <div className="spark" data-metric={key} aria-hidden="true">
                 {project.schedule.map((plan) => (
                   <span
                     key={plan.year}
@@ -54,7 +56,7 @@ function Sample(props: ProjectView) {
         })}
       </div>
       <div className="sample-foot">
-        <p>Chọn năm để xem sản lượng và hàm lượng đồng trong quặng.</p>
+        <p>Chọn năm rồi mở kế hoạch để xem dòng tiền và NPV toàn dự án.</p>
         <Link className="text-link" to={`/planner?year=${selected.year}`}>
           Xem kế hoạch 5 năm <ArrowRight size={18} />
         </Link>

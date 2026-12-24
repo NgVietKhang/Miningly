@@ -4,11 +4,11 @@
 
 Miningly giúp sinh viên và kỹ sư mine planning thử trả lời câu hỏi đó trên cùng một màn hình. Người dùng lập lịch sản lượng theo năm, thử một phương án khác rồi so sánh công suất, dòng tiền và giá trị hiện tại ròng (NPV).
 
-**Đã hoàn thành DAY 03.** Mô hình đã tính dòng tiền trước thuế, NPV, kiểm tra riêng công suất mỏ và nhà máy tuyển, đồng thời hỗ trợ chuyển quặng giữa hai năm. Planner vẫn chỉ hiển thị phương án gốc A ở chế độ chỉ đọc. Có thể kiểm chứng phương án B bằng Vitest. Mỏ đồng An Sơn, địa hình và số liệu đều là giả lập. [DAY 04](docs/day-04.md) sẽ hoàn thiện nhận diện chung và bố cục Planner.
+**Đã hoàn thành DAY 04.** Planner hiển thị **NPV trước thuế của toàn dự án** và **dòng tiền của năm đang chọn** trên cùng màn hình. Chọn năm khác để xem nguyên nhân dòng tiền thay đổi. Phương án gốc A vẫn chỉ đọc. Mỏ đồng An Sơn, địa hình và số liệu đều là giả lập. [DAY 05](docs/day-05.md) sẽ mở chỉnh sửa lịch 5 năm và giả định.
 
 ![Trang chủ Miningly với mỏ lộ thiên và dữ liệu năm 1 của An Sơn](docs/landing.webp)
 
-[Planner hiện tại](docs/planner.webp) · [Bản thiết kế cho các mốc tiếp theo](docs/miningly.png) · [Lịch khai thác CSV](examples/miningly-cu-5y.csv) · [Giả định mẫu JSON](examples/miningly-cu-assumptions.json) · [Công thức và ca kiểm thử](docs/mo-hinh.md) · [Quy ước làm việc](AGENTS.md)
+[Planner trên máy tính](docs/planner.webp) · [Năm 5 trên điện thoại](docs/planner-mobile.webp) · [Bản thiết kế cho các mốc tiếp theo](docs/miningly.png) · [Lịch khai thác CSV](examples/miningly-cu-5y.csv) · [Giả định mẫu JSON](examples/miningly-cu-assumptions.json) · [Công thức và ca kiểm thử](docs/mo-hinh.md) · [Quy ước làm việc](AGENTS.md)
 
 ## Chạy thử
 
@@ -22,8 +22,17 @@ npm run dev
 1. Mở [trang chủ](http://localhost:5173/). Bấm dấu cộng trên hình mỏ để xem ý nghĩa của tầng khai thác, đường vận tải và đáy moong.
 2. Chọn **Xem dữ liệu → Năm 3**. Lượng quặng tăng từ 1,2 lên 2 triệu tấn so với năm 1, hàm lượng Cu giảm từ 0,65% xuống 0,60%.
 3. Bấm **Xem kế hoạch 5 năm** hoặc **Mở mỏ mẫu**. [Planner](http://localhost:5173/planner?year=3) giữ năm 3. Mở **Chi phí vận hành** để xem 14,40 triệu USD khai thác, 24,00 triệu USD tuyển và 4,00 triệu USD cố định.
-4. Chọn **Năm 4** trên biểu đồ hoặc trong bảng. Cả hai năm đều tuyển 2 triệu tấn quặng. Năm 4 bóc ít hơn 400.000 tấn đất đá, nên hệ số bóc giảm từ 1,40 xuống 1,20 t/t và chi phí vận hành giảm từ 42,40 xuống 41,20 triệu USD. Chi phí tuyển giữ nguyên.
-5. Mở **Cách tính** để xem vì sao doanh thu tăng từ 86,40 lên 93,60 triệu USD. Hàm lượng Cu tăng từ 0,60% lên 0,65% giúp thu hồi 11.700 thay vì 10.800 tấn Cu. Xem giá bán và tỷ lệ thực thu ở **Giả định**.
+4. Chọn **Năm 4** trên biểu đồ rồi **Năm 5** trong bảng. Đối chiếu ba năm dưới đây. Đơn vị là triệu USD, dòng tiền trước thuế tính tại cuối mỗi năm.
+
+| Năm | Doanh thu | Chi phí vận hành | Chi phí đóng mỏ | Dòng tiền |
+| --- | ---: | ---: | ---: | ---: |
+| 3 | 86,40 | 42,40 | 0,00 | **44,00** |
+| 4 | 93,60 | 41,20 | 0,00 | **52,40** |
+| 5 | 39,60 | 23,20 | 8,00 | **8,40** |
+
+Năm 3 và 4 đều tuyển 2 triệu tấn quặng. Năm 4 có hàm lượng cao hơn (0,65% so với 0,60% Cu) và bóc ít hơn 400.000 tấn đất đá. Doanh thu tăng 7,20 triệu USD và chi phí vận hành giảm 1,20 triệu USD, nên dòng tiền tăng 8,40 triệu USD. Mở **Cách tính** ở năm 5 để kiểm tra khoản đóng mỏ được trừ riêng một lần.
+
+**Vì sao NPV vẫn là 17,81 triệu USD?** Chọn năm chỉ đổi phần chi tiết. Để tính NPV của A, quy dòng tiền cả 5 năm về năm 0 với mức chiết khấu 10%/năm rồi trừ 120 triệu USD vốn đầu tư ban đầu. Xem các thông số này trong **Giả định**. Bảng và biểu đồ sản lượng chỉ có 5 năm vận hành.
 
 Bảng hiển thị mỗi năm một cột trên màn hình rộng, một dòng trên điện thoại. Dùng Tab và Enter để chọn năm hoặc mở chi tiết chi phí. Nhấn Esc để đóng hộp thoại. Tải lại trang hoặc dùng logo để quay về vẫn giữ năm đã chọn. Đường dẫn thiếu năm hoặc năm không hợp lệ sẽ mở năm 1.
 
@@ -101,8 +110,8 @@ Lấy cảm hứng từ **bản đồ tầng khai thác và sổ tính của k�
 | 01 | **Đã xong** · Dựng dự án, mô hình dữ liệu, landing page và bảng mẫu chỉ đọc | Đọc đủ 5 năm, đối chiếu năm 1, giữ năm từ `/` đến `/planner` và đồng bộ biểu đồ với bảng. |
 | 02 | **Đã xong** · Tính sản lượng, hệ số bóc, doanh thu và chi phí vận hành | Đối chiếu đủ 5 năm và các trường hợp biên. Xem ba khoản chi phí và phép tính theo năm đã chọn. |
 | [03](docs/day-03.md) | **Đã xong** · Tính dòng tiền, NPV, giới hạn và chuyển quặng | Các [ca kiểm thử chuẩn](docs/mo-hinh.md) chạy đúng, kể cả chạm ngưỡng và vượt ngưỡng. |
-| [04](docs/day-04.md) | Hoàn thiện nhận diện chung và bố cục công cụ | Màn hình mỏ mẫu dùng kết quả từ hàm tính. Kiểm tra cả hai trang ở 390 và 1.440 px. |
-| 05 | Làm bảng 5 năm và ngăn giả định | Sửa giá đồng, quặng hoặc chi phí và thấy kết quả đổi ngay. |
+| [04](docs/day-04.md) | **Đã xong** · Thống nhất nhận diện hai trang, tách NPV dự án và dòng tiền từng năm trong Planner | [Kiểm thử trình duyệt](tests/planning.spec.ts) đối chiếu 5 năm, chi phí đóng mỏ và NPV của A khi chọn năm. |
+| [05](docs/day-05.md) | Làm bảng 5 năm và ngăn giả định | Sửa giá đồng, quặng hoặc chi phí và thấy kết quả đổi ngay. |
 | 06 | Làm biểu đồ sản lượng và cảnh báo | Phân biệt năm quá tải mỏ với năm quá tải nhà máy, chọn cảnh báo đến đúng ô. |
 | 07 | Làm biểu đồ dòng tiền và phần giải thích NPV | Đi từ dòng tiền năm 1 đến NPV có cả vốn đầu tư năm 0. |
 | 08 | Tách A/B, thanh chuyển quặng, nhập số chính xác | Chạy trọn ví dụ 400.000 và 700.000 tấn, không sửa nhầm A. |

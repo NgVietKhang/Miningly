@@ -3,10 +3,12 @@ import { Link } from 'react-router'
 import {
   Brand,
   formatStrippingRatio,
+  millions,
   number,
   SampleLabel,
   type ProjectView,
 } from '../components/shared'
+import { MaterialIcon } from '../components/MaterialIcon'
 import { Contours } from '../components/Contours'
 import { Method } from '../components/Method'
 import { Schedule } from '../components/Schedule'
@@ -14,7 +16,23 @@ import { ProductionChart } from '../components/ProductionChart'
 import { Assumptions } from '../components/Assumptions'
 import './planner.css'
 
-const millionUsd = (usd: number) => `${number(usd / 1e6, 2)} triệu USD`
+const millionUsd = (usd: number) => `${millions(usd)} triệu USD`
+
+function ProjectSummary({ project }: Pick<ProjectView, 'project'>) {
+  return (
+    <section className="project-summary" aria-labelledby="npv-title">
+      <h2 id="npv-title" className="eyebrow">
+        NPV toàn dự án
+      </h2>
+      <strong>
+        {millions(project.npvUsd)} <small>triệu USD</small>
+      </strong>
+      <p>
+        Trước thuế <span>Chiết khấu {number(project.assumptions.discount_rate_pct)}%/năm</span>
+      </p>
+    </section>
+  )
+}
 
 function YearSummary({ project, selected, selectYear }: ProjectView) {
   const { schedule } = project
@@ -40,40 +58,6 @@ function YearSummary({ project, selected, selectYear }: ProjectView) {
             <ChevronRight size={19} />
           </button>
         </div>
-      </div>
-      <div className="output" key={selected.year}>
-        <div className="yield">
-          <span>Đồng thu hồi</span>
-          <strong>
-            {number(selected.recoveredCuT)} <small>t Cu</small>
-          </strong>
-        </div>
-        <dl>
-          <div>
-            <dt>Quặng khai thác</dt>
-            <dd>{number(selected.ore_t)} t</dd>
-          </div>
-          <div>
-            <dt>Đất đá bóc</dt>
-            <dd>{number(selected.waste_t)} t</dd>
-          </div>
-          <div>
-            <dt>Tổng khai thác</dt>
-            <dd>{number(selected.movedT)} t</dd>
-          </div>
-          <div>
-            <dt>Hệ số bóc</dt>
-            <dd>{formatStrippingRatio(selected.strippingRatio)}</dd>
-          </div>
-          <div>
-            <dt>Hàm lượng Cu</dt>
-            <dd>{number(selected.cu_grade_pct, 2)}%</dd>
-          </div>
-          <div>
-            <dt>Đồng trong quặng</dt>
-            <dd>{number(selected.containedCuT)} t Cu</dd>
-          </div>
-        </dl>
       </div>
       <div className="economics">
         <div className="amount">
@@ -102,7 +86,59 @@ function YearSummary({ project, selected, selectYear }: ProjectView) {
             </div>
           </dl>
         </details>
+        <div className="amount">
+          <span>Chi phí đóng mỏ</span>
+          <strong>{millionUsd(selected.closureCostUsd)}</strong>
+        </div>
+        <div className="cash-flow">
+          <span>Dòng tiền trước thuế</span>
+          <strong>
+            {millions(selected.cashFlowUsd)} <small>triệu USD</small>
+          </strong>
+        </div>
       </div>
+    </section>
+  )
+}
+
+function ProductionSummary({ selected }: Pick<ProjectView, 'selected'>) {
+  return (
+    <section className="output" aria-labelledby="output-title">
+      <div className="yield">
+        <MaterialIcon metric="cu_grade_pct" />
+        <div>
+          <h2 id="output-title">Đồng thu hồi · Năm {selected.year}</h2>
+          <strong>
+            {number(selected.recoveredCuT)} <small>t Cu</small>
+          </strong>
+        </div>
+      </div>
+      <dl>
+        <div>
+          <dt>Quặng khai thác</dt>
+          <dd>{number(selected.ore_t)} t</dd>
+        </div>
+        <div>
+          <dt>Đất đá bóc</dt>
+          <dd>{number(selected.waste_t)} t</dd>
+        </div>
+        <div>
+          <dt>Tổng khai thác</dt>
+          <dd>{number(selected.movedT)} t</dd>
+        </div>
+        <div>
+          <dt>Hệ số bóc</dt>
+          <dd>{formatStrippingRatio(selected.strippingRatio)}</dd>
+        </div>
+        <div>
+          <dt>Hàm lượng Cu</dt>
+          <dd>{number(selected.cu_grade_pct, 2)}%</dd>
+        </div>
+        <div>
+          <dt>Đồng trong quặng</dt>
+          <dd>{number(selected.containedCuT)} t Cu</dd>
+        </div>
+      </dl>
     </section>
   )
 }
@@ -132,9 +168,13 @@ export function Planner(props: ProjectView) {
       </header>
       <main className="container">
         <div className="overview">
-          <YearSummary {...props} />
+          <div className="financials">
+            <ProjectSummary project={project} />
+            <YearSummary {...props} />
+          </div>
           <ProductionChart {...props} />
         </div>
+        <ProductionSummary selected={selected} />
         <Schedule {...props} />
       </main>
       <footer className="container">
