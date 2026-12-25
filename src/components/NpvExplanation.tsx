@@ -89,7 +89,7 @@ export function NpvExplanation({ project, selected, hasError, scenario }: Props)
           {millions(last.revenueUsd)} − {millions(last.operatingCostUsd)} −{' '}
           {millions(last.closureCostUsd)} ≈ <b>{millions(last.cashFlowUsd)} triệu USD</b>
         </div>
-        <small>Dữ liệu giả lập. Các tổng được tính từ số chưa làm tròn.</small>
+        <small>Các tổng được tính từ số chưa làm tròn.</small>
       </div>
     </Dialog>
   )

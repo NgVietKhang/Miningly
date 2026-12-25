@@ -75,7 +75,7 @@ export function Assumptions({ project, selected, editor, onReview, scenario }: P
         </fieldset>
       ))}
       <p className="hint">
-        Bản nháp cập nhật ngay. Rời Planner hoặc tải lại trang sẽ trở về mẫu A.
+        Planner tính lại ngay với số hợp lệ gần nhất. Kiểm tra trạng thái lưu ở đầu trang.
       </p>
     </Dialog>
   )

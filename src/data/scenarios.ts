@@ -30,19 +30,36 @@ export interface Scenarios {
   a: Draft
   b?: Alternative
   active: 'A' | 'B'
+  imported: { A: boolean; B: boolean }
 }
 
 export function startPlanning(project: MineProject): Scenarios {
-  return { a: createDraft(project), active: 'A' }
+  return { a: createDraft(project), active: 'A', imported: { A: false, B: false } }
 }
 
 function trial(before: Schedule, { fromYear, toYear }: Route) {
   return { before, schedule: before, fromYear, toYear, text: '0', tonnes: 0 }
 }
 
-export function copyA({ a }: Scenarios): Scenarios {
+export function copyA({ a, imported }: Scenarios): Scenarios {
   const schedule = structuredClone(a.inputs.schedule)
-  return { a, active: 'B', b: { ...trial(schedule, { fromYear: 4, toYear: 1 }), edits: {} } }
+  return {
+    a,
+    imported: { A: imported.A, B: imported.A },
+    active: 'B',
+    b: { ...trial(schedule, { fromYear: 4, toYear: 1 }), edits: {} },
+  }
+}
+
+export function replaceSchedule(state: Scenarios, schedule: Schedule): Scenarios {
+  const { a, b, active } = state
+  const imported = { ...state.imported, [active]: true }
+  if (active === 'B' && b) return { ...state, imported, b: { ...trial(schedule, b), edits: {} } }
+
+  const edits = Object.fromEntries(
+    Object.entries(a.edits).filter(([, edit]) => edit.year === undefined),
+  )
+  return { ...state, imported, a: { ...a, edits, inputs: { ...a.inputs, schedule } } }
 }
 
 // Only A holds the shared assumptions, including any unfinished input.

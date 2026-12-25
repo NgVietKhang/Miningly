@@ -1,9 +1,9 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef } from 'react'
 import { ComparisonDialog } from '../components/Comparison'
-import { finish, record, undo, type History } from '../data/history'
+import { finish, record, undo } from '../data/history'
 import { fieldId, type Target } from '../data/draft'
 import {
-  startPlanning,
+  replaceSchedule,
   copyA,
   compareSchedules,
   currentDraft,
@@ -16,7 +16,8 @@ import {
   ScenarioBar,
   Transfer,
 } from '../components/Scenarios'
-import { sampleProject } from '../data/sample'
+import { usePlanner } from '../data/usePlanner'
+import { PasteSchedule } from '../components/PasteSchedule'
 import { calculateProject } from '../domain/production'
 import { CapacityNotice } from '../components/DraftResults'
 import { reviewField, yearWarning, type ReviewCapacity } from '../components/capacity'
@@ -194,7 +195,7 @@ function ProductionSummary({ selected }: Pick<ProjectView, 'selected'>) {
 }
 
 export function Planner({ year, selectYear }: Pick<ProjectView, 'selectYear'> & { year: number }) {
-  const [history, setHistory] = useState<History>(() => ({ current: startPlanning(sampleProject) }))
+  const { history, setHistory, original, reset, warning, failure } = usePlanner()
   const { current: state, last } = history
   const finishEdit = () => setHistory(finish)
   useEffect(() => {
@@ -218,7 +219,7 @@ export function Planner({ year, selectYear }: Pick<ProjectView, 'selectYear'> & 
     }
     window.addEventListener('keydown', shortcut)
     return () => window.removeEventListener('keydown', shortcut)
-  }, [last])
+  }, [last, setHistory])
   const undoButton = (
     <button
       className="undo"
@@ -233,11 +234,13 @@ export function Planner({ year, selectYear }: Pick<ProjectView, 'selectYear'> & 
   const { a, b, active } = state
   const draft = currentDraft(state)
   const comparison = b && compareSchedules(a.inputs, b)
-  const project = comparison
+  const calculated = comparison
     ? active === 'A'
       ? comparison.a
       : comparison.b
     : calculateProject(a.inputs)
+  const imported = state.imported[active]
+  const project = imported ? { ...calculated, name: 'Dự án của bạn' } : calculated
   const selected = project.schedule.find((plan) => plan.year === year) ?? project.schedule[0]
   const props = { project, selected, selectYear, scenario: active }
   const pendingField = useRef<Target | null>(null)
@@ -258,7 +261,6 @@ export function Planner({ year, selectYear }: Pick<ProjectView, 'selectYear'> & 
     input?.scrollIntoView({ block: 'center', behavior: 'instant' })
   })
   const edits = Object.values(draft.edits)
-  const changed = edits.some((edit) => edit.changed)
   const hasError = edits.some((edit) => edit.error) || (active === 'B' && !!b?.error)
   const comparisonError =
     !!b?.error ||
@@ -286,20 +288,48 @@ export function Planner({ year, selectYear }: Pick<ProjectView, 'selectYear'> & 
             <Method {...props} />
             <Assumptions {...props} editor={editor} onReview={reviewCapacity} />
           </div>
-          <div className="project-title">
-            <h1>{project.name}</h1>
-            <SampleLabel />
+          <div className="project-head">
+            <div>
+              <div className="project-title">
+                <h1>{project.name}</h1>
+                <SampleLabel
+                  label={imported ? 'Lịch từ Excel' : original ? undefined : 'Từ mẫu An Sơn'}
+                />
+              </div>
+              <p className="project-subtitle">
+                Mỏ lộ thiên <span>·</span> 5 năm <span>·</span>
+                {b ? (
+                  <strong>Phương án {active}</strong>
+                ) : !original ? (
+                  <strong>A · Bản nháp đã sửa</strong>
+                ) : (
+                  'Phương án gốc A'
+                )}
+              </p>
+            </div>
+            <div className="project-tools">
+              <PasteSchedule
+                scenario={active}
+                inputs={a.inputs}
+                apply={(schedule) =>
+                  setHistory((h) =>
+                    record(h, replaceSchedule(h.current, schedule), 'Dán lịch ' + active),
+                  )
+                }
+              />
+              <div role="status" className="save-state">
+                {warning
+                  ? warning + ' Tạm ngừng lưu. Khôi phục mẫu A để xóa bản cũ và thử lại.'
+                  : failure
+                    ? 'Chưa lưu. ' + failure
+                    : comparisonError
+                      ? 'Chỉ tự lưu số hợp lệ gần nhất.'
+                      : original
+                        ? 'Tự lưu khi chỉnh sửa'
+                        : 'Đã lưu trên trình duyệt này'}
+              </div>
+            </div>
           </div>
-          <p className="project-subtitle">
-            Mỏ lộ thiên <span>·</span> 5 năm <span>·</span>
-            {b ? (
-              <strong>Phương án {active}</strong>
-            ) : changed ? (
-              <strong>A · Bản nháp đã sửa</strong>
-            ) : (
-              'Phương án gốc A'
-            )}
-          </p>
         </div>
       </header>
       <main className="container">
@@ -349,9 +379,9 @@ export function Planner({ year, selectYear }: Pick<ProjectView, 'selectYear'> & 
           {...props}
           editor={editor}
           balance={comparison && <Balance comparison={comparison} />}
-          canReset={!!b || changed || hasError}
+          canReset={!original || hasError || !!warning || !!failure}
           undo={!b && undoButton}
-          reset={() => setHistory({ current: startPlanning(sampleProject) })}
+          reset={reset}
         />
       </main>
       <footer className="container">
@@ -359,7 +389,7 @@ export function Planner({ year, selectYear }: Pick<ProjectView, 'selectYear'> & 
           <ArrowLeft size={17} />
           Về trang chủ
         </Link>
-        <span>Số liệu giả lập chỉ dùng cho mục đích học tập.</span>
+        <span>Chỉ lưu một dự án trên trình duyệt này. Xóa dữ liệu trang sẽ mất bản lưu.</span>
       </footer>
     </div>
   )

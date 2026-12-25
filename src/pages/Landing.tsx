@@ -1,6 +1,7 @@
 import { ArrowDown, ArrowRight, ArrowUpRight, Menu, X } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { Link } from 'react-router'
+import { loadProject, isOriginal } from '../data/storage'
 import { Brand, number, SampleLabel, Years, type ProjectView } from '../components/shared'
 import { Method } from '../components/Method'
 import { MaterialIcon } from '../components/MaterialIcon'
@@ -13,7 +14,7 @@ const metrics = [
   { key: 'cu_grade_pct', name: 'Hàm lượng Cu', unit: '%', decimals: 2 },
 ] as const
 
-function Sample(props: ProjectView) {
+function Sample(props: ProjectView & { resume: boolean }) {
   const { project, selected } = props
   return (
     <section className="sample container" id="mo-mau" aria-labelledby="sample-name">
@@ -56,7 +57,11 @@ function Sample(props: ProjectView) {
         })}
       </div>
       <div className="sample-foot">
-        <p>Chọn năm rồi mở kế hoạch để xem dòng tiền và NPV toàn dự án.</p>
+        <p>
+          {props.resume
+            ? 'Trang này hiển thị mẫu An Sơn. Planner sẽ mở dự án đã lưu ở năm bạn chọn.'
+            : 'Chọn năm rồi mở kế hoạch để xem dòng tiền và NPV toàn dự án.'}
+        </p>
         <Link className="text-link" to={`/planner?year=${selected.year}`}>
           Xem kế hoạch 5 năm <ArrowRight size={18} />
         </Link>
@@ -66,6 +71,7 @@ function Sample(props: ProjectView) {
 }
 
 export function Landing(props: ProjectView) {
+  const [resume] = useState(() => !isOriginal(loadProject().current))
   const [menuOpen, setMenuOpen] = useState(false)
   const menuButton = useRef<HTMLButtonElement>(null)
   const { selected } = props
@@ -134,7 +140,7 @@ export function Landing(props: ProjectView) {
               </p>
               <div className="hero-actions">
                 <Link className="primary-button" to={planner}>
-                  Mở mỏ mẫu <ArrowRight size={21} />
+                  {resume ? 'Tiếp tục dự án' : 'Mở mỏ mẫu'} <ArrowRight size={21} />
                 </Link>
                 <a className="text-link" href="#mo-mau">
                   Xem dữ liệu <ArrowDown size={18} />
@@ -144,7 +150,7 @@ export function Landing(props: ProjectView) {
             <PitMap />
           </div>
         </section>
-        <Sample {...props} />
+        <Sample {...props} resume={resume} />
       </main>
       <footer className="site-footer">
         <div className="container">

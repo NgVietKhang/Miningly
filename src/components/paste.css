@@ -1,0 +1,249 @@
+.project-head,
+.project-tools,
+.paste-actions,
+.paste-label,
+.paste-result,
+.paste-warnings b {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.project-head {
+  padding-bottom: 26px;
+}
+.project-head .project-subtitle {
+  padding-bottom: 0;
+  flex-wrap: wrap;
+}
+.project-tools {
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  max-width: 40%;
+}
+.paste-open {
+  background: var(--forest);
+}
+.paste-open:hover {
+  background: #195447;
+}
+.save-state {
+  color: #dbebe1;
+  background: #072e28e6;
+  font-size: 13px;
+  line-height: 1.5;
+  text-align: right;
+}
+.paste-open + dialog {
+  width: min(940px, 95vw);
+  max-width: 95vw;
+  max-height: 94dvh;
+}
+.paste-open + dialog .dialog-content {
+  padding: clamp(14px, 2.4vw, 28px);
+}
+.paste-form {
+  display: grid;
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+  gap: 22px 32px;
+  margin-top: 16px;
+  font-size: 14px;
+}
+.paste-label,
+.paste-preview h3 {
+  margin: 0 0 8px;
+  font-size: 17px;
+  line-height: 42px;
+  font-weight: 750;
+}
+.paste-label button,
+.paste-actions button:first-of-type {
+  font-size: 14px;
+  min-height: 42px;
+  color: var(--copper-dark);
+  font-weight: 650;
+}
+.paste-label button:hover,
+.paste-actions button:first-of-type:hover {
+  text-decoration: underline;
+}
+.paste-form textarea {
+  display: block;
+  resize: vertical;
+  background: white;
+  border: 1px solid #84988f;
+  color: var(--ink);
+  border-radius: 6px;
+  width: 100%;
+  min-height: 110px;
+  height: 210px;
+  padding: 12px;
+  font: 500 14px/1.9 var(--mono);
+  tab-size: 8;
+}
+.paste-form textarea:focus {
+  outline: 2px solid var(--copper-dark);
+  outline-offset: 2px;
+}
+.paste-form code {
+  font-family: var(--mono);
+  color: var(--ink);
+  font-size: 13px;
+}
+.planner .paste-form table {
+  font-size: 14px;
+  text-align: right;
+}
+.paste-form tr > :first-child {
+  width: 15%;
+  text-align: left;
+}
+.paste-form tr > :last-child {
+  width: 21%;
+}
+.planner .paste-form :is(th, td) {
+  height: 35px;
+  padding: 4px 8px;
+}
+.paste-result {
+  background: var(--forest);
+  color: var(--cream);
+  padding: 12px;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.paste-result b {
+  color: #ffaf77;
+  font-size: 17px;
+}
+.paste-errors,
+.paste-warnings {
+  margin: 12px 0 0;
+  padding: 12px;
+  color: #883507;
+  background: #fff0dd;
+  border-left: 3px solid var(--copper-dark);
+  line-height: 1.65;
+}
+.paste-warnings b {
+  justify-content: flex-start;
+  gap: 6px;
+}
+.paste-errors {
+  list-style: none;
+  margin-top: 0;
+}
+.paste-errors li + li {
+  margin-top: 8px;
+}
+.paste-actions {
+  grid-column: 1/-1;
+  gap: 24px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+.paste-actions p {
+  margin: 0 auto 0 0;
+}
+.paste-actions button {
+  flex-shrink: 0;
+  min-width: 44px;
+}
+.paste-actions .primary-button {
+  min-height: 46px;
+  font-size: 15px;
+}
+.paste-actions .primary-button:disabled {
+  background: var(--tint);
+  color: var(--muted);
+  cursor: default;
+}
+@media (max-width: 850px) {
+  .paste-form {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .paste-open + dialog {
+    width: min(580px, 95vw);
+  }
+  .paste-form textarea {
+    height: 166px;
+    line-height: 1.6;
+    tab-size: 4;
+  }
+  .paste-form p {
+    font-size: 13px;
+  }
+  .paste-label,
+  .paste-preview h3 {
+    font-size: 16px;
+    line-height: 1.35;
+  }
+  .paste-form {
+    margin-top: 8px;
+  }
+}
+@media (max-width: 760px) {
+  .project-head {
+    flex-direction: column;
+    align-items: stretch;
+    padding-bottom: 16px;
+  }
+  .project-tools {
+    max-width: none;
+    flex-direction: row;
+    align-items: center;
+  }
+  .paste-open {
+    flex-shrink: 0;
+  }
+  .save-state {
+    font-size: 12px;
+    text-wrap: balance;
+  }
+}
+@media (max-width: 540px) {
+  .paste-actions {
+    flex-wrap: wrap;
+    gap: 8px 20px;
+    justify-content: flex-end;
+    padding-top: 10px;
+  }
+  .paste-actions p {
+    width: 100%;
+  }
+  .planner .paste-form :is(table, thead) {
+    font-size: 12px;
+  }
+  .planner .paste-form :is(th, td) {
+    height: 30px;
+    padding: 4px 2px;
+  }
+  .paste-result {
+    padding: 8px;
+    font-size: 13px;
+  }
+  .paste-result b {
+    font-size: 14px;
+  }
+}
+.planner .paste-label label {
+  display: block;
+  padding: 0;
+  font-weight: inherit;
+}
+@media (max-width: 540px) {
+  .paste-form textarea {
+    height: 146px;
+    font-size: 13px;
+    padding: 8px;
+  }
+  .paste-form p {
+    line-height: 1.5;
+    margin-top: 8px;
+  }
+  .paste-actions p {
+    margin-top: 0;
+  }
+}

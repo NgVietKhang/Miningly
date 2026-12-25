@@ -66,7 +66,7 @@ Ví dụ, năm 3 có dòng tiền 44,00 triệu USD và năm 4 có 52,40 triệu
 
 ### Bản nháp trong Planner từ DAY 05
 
-[Trình sửa](../src/data/draft.ts) sao chép lịch và 10 giả định từ A trong bộ nhớ. Mỗi lần nhập hợp lệ thay đúng một giá trị đầu vào rồi Planner gọi `calculateProject`. Biểu đồ, bảng, chi tiết năm, “Cách tính” và ngăn giả định đọc cùng kết quả. Đổi năm chỉ đổi phần chi tiết. Bản nháp bị xóa khi rời Planner, tải lại trang hoặc khôi phục mẫu A. URL chỉ lưu năm.
+[Trình sửa](../src/data/draft.ts) sao chép lịch và 10 giả định từ A trong bộ nhớ. Mỗi lần nhập hợp lệ thay đúng một giá trị đầu vào rồi Planner gọi `calculateProject`. Biểu đồ, bảng, chi tiết năm, “Cách tính” và ngăn giả định đọc cùng kết quả. Đổi năm chỉ đổi phần chi tiết. Từ DAY 10, khi mở lại Planner, [bản lưu](#luu-du-an) cung cấp đầu vào hợp lệ gần nhất. URL chỉ lưu năm.
 
 - Nhập quặng và đất đá bằng số nguyên tấn, không có dấu nhóm. Các trường khác cho phép một dấu thập phân, ví dụ `0,625` hoặc `0.625` cho hàm lượng 0,625%. Khi rời ô, số hợp lệ hiển thị theo định dạng Việt Nam. Không dùng số hiển thị để tính tiếp.
 - Ô trống, số âm, chuỗi nhập dở như `0,`, ký hiệu mũ, định dạng lẫn dấu hoặc giá trị ngoài miền có báo lỗi riêng. Giới hạn số nhập ở `Number.MAX_SAFE_INTEGER` để tránh mất độ chính xác của phần nguyên. Chiết khấu có thể bằng 0 và không bị giới hạn ở 100% như hàm lượng và thực thu. Hai công suất luôn phải dương.
@@ -117,13 +117,13 @@ Giá đồng và đơn giá tuyển áp dụng cho cả 5 năm. Khi chỉ sửa 
 
 ### Phương án A và B từ DAY 08
 
-[Planner](../src/pages/Planner.tsx) khởi đầu với một bản nháp A. **Tạo B từ A** sao chép 5 dòng đầu vào hợp lệ gần nhất của A. A và B có lịch, chuỗi nhập và lỗi tại ô riêng. Chọn phương án nào thì bảng sửa lịch đó. Sửa A sau khi tạo B sẽ thay đổi mốc đối chiếu, B vẫn giữ lịch của mình. Trong cả hai trường hợp, [trình quản lý phương án](../src/data/scenarios.ts) chỉ lưu một bộ 10 giả định chung, kể cả khi đang nhập dở.
+[Planner](../src/pages/Planner.tsx) khởi đầu với một bản nháp A nếu chưa có dự án đã lưu. **Tạo B từ A** sao chép 5 dòng đầu vào hợp lệ gần nhất của A. A và B có lịch, chuỗi nhập và lỗi tại ô riêng. Chọn phương án nào thì bảng sửa lịch đó. Sửa A sau khi tạo B sẽ thay đổi mốc đối chiếu, B vẫn giữ lịch của mình. Trong cả hai trường hợp, [trình quản lý phương án](../src/data/scenarios.ts) chỉ lưu một bộ 10 giả định chung, kể cả khi đang nhập dở.
 
 - **Thử chuyển trên B.** Lưu lịch trước lần thử. Mỗi số tấn mới đưa vào `transferOre` cùng lịch này. Ví dụ, kéo 400.000 rồi 600.000 tấn từ năm 4 lên năm 1 cho 1.800.000 tấn quặng ở năm 1. Trả về 0 hoặc đổi cặp năm sẽ bỏ lần chuyển đang thử. Đổi năm xem trên biểu đồ, chuyển A/B hoặc sửa giả định vẫn giữ lần chuyển.
 - **Nhập chính xác.** Chỉ nhập chữ số liền. Thanh trượt dừng ở bội số 100.000 tấn lớn nhất không vượt 800.000 tấn và lượng ở nguồn. Nếu nguồn dưới 100.000 tấn, dùng ô số. Nếu nhập `412345`, nút trượt nằm ở vạch gần nhất nhưng phép tính dùng đủ 412.345 tấn. Số trống, âm, lẻ, quá lớn hoặc vượt nguồn giữ kết quả hợp lệ gần nhất và báo lỗi cạnh ô.
 - **Sửa bảng B.** Khi một giá trị thực sự thay đổi, lịch sau khi sửa trở thành mốc mới và số tấn chuyển về 0. Ô lỗi trong lịch B cần sửa trước khi dùng lại công cụ chuyển. Hai tổng ngay trên bảng dùng `oreTotals` của lịch hiện tại. Chênh lệch tính bằng B trừ A, cùng dung sai cho tổng Cu như phép chuyển. Thay đổi đất đá có thể làm đổi NPV ngay cả khi hai tổng này bằng nhau.
 - **Đối chiếu.** `compareProjects` tính hai NPV và chênh lệch từ số gốc. Với ví dụ mục 4, lấy 20,69 trừ 17,81 cho 2,88 triệu USD theo số hiển thị. Chênh lệch tính trước khi làm tròn là 2.875.705,21 USD đến cent. Nếu một trong hai lịch vượt công suất, kết quả so sánh chỉ để tham khảo. Chọn phương án tương ứng để xem từng cảnh báo và đến ô cần kiểm tra.
-- **Đặt lại.** Trả B về A sao chép lại lịch A hiện tại, giữ giả định chung và chọn lại cặp 4 → 1 ở 0 tấn. Khôi phục mẫu A xóa B và khôi phục cả lịch lẫn giả định mẫu. Cả hai thao tác giữ năm trên URL. Chưa lưu bản nháp sau khi rời Planner hoặc tải lại trang.
+- **Đặt lại.** Trả B về A sao chép lại lịch A hiện tại, giữ giả định chung và chọn lại cặp 4 → 1 ở 0 tấn. Khôi phục mẫu A xóa B và khôi phục cả lịch lẫn giả định mẫu. Cả hai thao tác giữ năm trên URL. Khôi phục mẫu A cũng xóa bản lưu cục bộ.
 
 [Xem giao diện](scenarios.webp) · [Kiểm thử trạng thái](../src/data/scenarios.test.ts) · [Kiểm thử trình duyệt](../tests/scenarios.spec.ts)
 
@@ -154,7 +154,25 @@ Trong bảng triệu USD, cộng +11,56 và −8,69 chỉ được +2,87 vì t�
 - Từ lần thay đổi đầu tiên trong một ô đến khi rời ô là một lần nhập. Enter ở ô hợp lệ kết thúc lần nhập. Một lần kéo thanh trượt qua nhiều giá trị là một thao tác. Đổi năm nguồn hoặc đích là một thao tác riêng vì sẽ đặt lại lần chuyển.
 - Nhập sai vẫn giữ số hợp lệ gần nhất và được tính là một lần sửa. Hoàn tác khôi phục cả chuỗi nhập, lỗi có từ trước, giá trị hợp lệ, lịch, giả định và mốc chuyển. Các kết quả tính lại từ đó. Ctrl+Z hoặc ⌘Z khi gõ vẫn do trình duyệt xử lý.
 - Xem năm khác, đổi A/B, chuyển biểu đồ hoặc mở ngăn giữ mốc hoàn tác. Khi hoàn tác, năm, phương án và biểu đồ đang xem vẫn giữ nguyên. Không có bước làm lại.
-- **Trả B về A** có thể hoàn tác. **Tạo B từ A**, **Khôi phục mẫu A**, tải lại trang hoặc rời Planner xóa mốc hoàn tác.
+- **Trả B về A** và áp dụng bảng dán có thể hoàn tác. **Tạo B từ A**, **Khôi phục mẫu A**, tải lại trang hoặc rời Planner xóa mốc hoàn tác.
+
+<a id="luu-du-an"></a>
+
+### Dán từ Excel và tự lưu từ DAY 10
+
+**Đọc bảng.** [Bộ đọc](../src/data/paste.ts) nhận văn bản với bốn cột cách nhau bằng Tab, theo đúng thứ tự ở mục 1. Hàng đầu có thể là `year`, `ore_t`, `waste_t`, `cu_grade_pct`. Các dòng có thể dùng LF hoặc CRLF và có thể có một dấu xuống dòng cuối. Đếm dòng và cột từ 1, kể cả hàng tiêu đề. Dấu Tab cuối dòng là một ô trống. Kiểm tra năm nguyên 1–5, mỗi năm đúng một lần, rồi sắp xếp tăng dần. [Quy tắc nhập số](../src/data/draft.ts) cũng áp dụng cho bảng dán. Chuyển các ô trong Excel sang dạng số thuần trước khi sao chép. Ví dụ, điền `0,65` cho 0,65% Cu, bỏ ký hiệu % và dấu tách hàng nghìn.
+
+**Xem trước.** [Ngăn dán](../src/components/PasteSchedule.tsx) dùng `calculateProject` với lịch sắp áp dụng và 10 giả định chung hợp lệ gần nhất. Bảng sai hiện [vị trí và cách sửa](paste-360.webp), không cho áp dụng. Vượt công suất vẫn cho áp dụng. Ví dụ, với giả định mẫu và riêng quặng năm 1 tăng từ 1.200.000 lên 2.100.000 tấn, dòng tiền năm 1 tăng từ 24,56 lên 53,18 triệu USD. [NPV trước thuế](paste.webp) tăng thêm 28.620.000 / 1,10 USD, đạt 43.830.437,56 USD. Cả mỏ và nhà máy đều quá tải nên chỉ dùng kết quả này để tham khảo.
+
+**Áp dụng.** Chỉ thay 5 dòng của phương án đang xem và xóa lỗi thuộc lịch đó. Giữ nguyên năm, lịch kia và giả định chung, kể cả chuỗi giả định nhập dở. Dán vào B giữ cặp năm và đặt lần chuyển về 0 trên lịch mới. Dán vào A không đổi mốc chuyển B. Hoàn tác khôi phục toàn bộ lần áp dụng, kể cả lỗi và mốc chuyển trước đó. Xem trước, Hủy và Esc không thay đổi dự án hay mốc hoàn tác.
+
+**Một bản lưu cục bộ.** [Planner](../src/data/usePlanner.ts) ghi khóa `miningly.project` trong `localStorage` khi dữ liệu hợp lệ thay đổi. [JSON phiên bản 1](../src/data/storage.ts) gồm lịch A, 10 giả định, phương án đang xem, dấu nhận biết nguồn Excel cho từng phương án và, nếu đã tạo B, lịch B trước lần chuyển cùng năm nguồn, năm đích và số tấn. Khi mở lại, kiểm tra các trường và gọi `transferOre` một lần từ mốc B. Các kết quả được tính lại từ số gốc. Không lưu văn bản dán, ô sai, lịch sử hoàn tác, kết quả hay lựa chọn biểu đồ. URL chỉ chọn năm.
+
+- Thử chuyển 400.000 tấn từ năm 4 lên năm 1 rồi tải lại. Với lịch mẫu, năm 1 vẫn có 1.600.000 tấn quặng. Nhập 600.000 rồi 700.000 tấn vẫn tính từ 1.200.000 tấn ban đầu. Đối chiếu chênh lệch NPV ở 10% và 0% theo mục 4.
+- Khi dữ liệu hỏng, phiên bản chưa hỗ trợ hoặc không đọc được bộ nhớ, Planner mở mẫu A và tạm ngừng ghi. **Khôi phục mẫu A** chủ động xóa bản cũ, lịch B và mọi chỉnh sửa. Nếu ghi bị chặn hoặc hết chỗ, Planner báo chưa lưu và tiếp tục tính trong bộ nhớ. Tải lại chỉ lấy được bản đã lưu thành công.
+- Dữ liệu không gửi lên máy chủ. Chỉ dùng được trong cùng trình duyệt và cùng địa chỉ trang (giao thức, máy chủ và cổng). Các tab cùng dùng một khóa, lần ghi sau cùng sẽ thay bản trước. Nên chỉnh trong một tab và giữ bảng nguồn riêng. Xóa dữ liệu trang hoặc đóng phiên riêng tư có thể làm mất bản lưu.
+
+[Vitest bảng dán](../src/data/paste.test.ts) · [Vitest bản lưu](../src/data/storage.test.ts) · [Kiểm tra trên Chromium](../tests/paste.spec.ts)
 
 ### Quy tắc chuyển quặng
 

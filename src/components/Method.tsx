@@ -35,7 +35,7 @@ export function Method({
     >
       <p>
         {project.name}
-        {scenario && ' · Phương án ' + scenario} · Dữ liệu giả lập · Tấn hệ mét (t) và USD.
+        {scenario ? ' · Phương án ' + scenario : ' · Dữ liệu giả lập'} · Tấn hệ mét (t) và USD.
       </p>
       {project.capacityViolations.length > 0 && (
         <p className="limit-note">Vượt công suất. Kết quả tài chính chỉ để tham khảo.</p>

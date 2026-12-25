@@ -105,7 +105,7 @@ test('sửa quặng, chọn năm và quay lại, nhập sai rồi sửa ngay t�
   await expect(ore).toHaveValue('2.000.000')
 })
 
-test('dấu thập phân, nhập dở, giữ lỗi qua ngăn và năm, xoá bản nháp khi tải lại', async ({
+test('dấu thập phân, nhập dở, giữ lỗi qua ngăn và năm, giữ số hợp lệ khi tải lại', async ({
   page,
 }) => {
   const grade = input(page, /Hàm lượng Cu năm 3/)
@@ -132,8 +132,10 @@ test('dấu thập phân, nhập dở, giữ lỗi qua ngăn và năm, xoá bả
   await page.getByRole('button', { name: 'Cách tính' }).click()
   await expect(page.getByRole('dialog')).toContainText('2.000.000 × 0,625% × 87,5% = 10.937,5 t Cu')
   await page.reload()
+  await expect(grade).toHaveValue('0,625')
+  await expect(page.locator('.yield')).toContainText('10.937,5 t Cu')
+  await reset(page).click()
   await checkSample(page)
-  await expect(grade).toHaveValue('0,60')
 })
 
 test('Tab, chọn đúng năm, chạm ngưỡng và vượt hai công suất', async ({ page }) => {
@@ -178,8 +180,8 @@ test('đóng mỏ, vốn đầu tư và phạm vi bản nháp khi về trang ch�
   await expect(page.locator('.amount strong').last()).toHaveText('9,00 triệu USD')
   await page.getByRole('link', { name: 'Miningly · Trang chủ' }).click()
   await expect(page).toHaveURL('/?year=5')
-  await page.getByRole('link', { name: 'Mở mỏ mẫu' }).click()
-  await checkResults(page, '17,81', '8,40')
+  await page.getByRole('link', { name: 'Tiếp tục dự án' }).click()
+  await checkResults(page, '37,19', '7,40')
 })
 
 test('ngăn giả định có lỗi vẫn đọc được và không tràn ngang', async ({ page }, info) => {

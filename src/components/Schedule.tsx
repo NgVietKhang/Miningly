@@ -93,7 +93,7 @@ export function Schedule({
           <PencilLine size={17} />
           <span>
             {scenario === 'B' && 'Sửa bảng sẽ lấy lịch B vừa sửa làm mốc chuyển mới. '}
-            Nhập số không tách hàng nghìn. Bản nháp sẽ mất khi tải lại hoặc rời Planner.
+            Nhập số không tách hàng nghìn. Khôi phục mẫu A sẽ xóa bản lưu, B và mọi chỉnh sửa.
           </span>
         </p>
         <DraftResults project={project} selected={selected} />

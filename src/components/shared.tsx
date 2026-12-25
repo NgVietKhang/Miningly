@@ -41,11 +41,11 @@ export function Brand({ year }: { year: number }) {
   )
 }
 
-export function SampleLabel() {
+export function SampleLabel({ label = 'Dữ liệu giả lập' }: { label?: string }) {
   return (
     <span className="sample-label">
       <Database size={14} />
-      Dữ liệu giả lập
+      {label}
     </span>
   )
 }
