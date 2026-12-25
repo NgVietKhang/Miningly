@@ -34,11 +34,12 @@ const groups: { title: string; fields: [keyof EconomicAssumptions, string, strin
 ]
 
 type Props = Pick<ProjectView, 'project' | 'selected'> & {
+  scenario: string
   editor: Editor
   onReview: ReviewCapacity
 }
 
-export function Assumptions({ project, selected, editor, onReview }: Props) {
+export function Assumptions({ project, selected, editor, onReview, scenario }: Props) {
   const hasError = Object.values(editor.draft.edits).some(
     (edit) => edit.year === undefined && edit.error,
   )
@@ -55,8 +56,8 @@ export function Assumptions({ project, selected, editor, onReview }: Props) {
       headerExtra={<DraftResults project={project} selected={selected} />}
     >
       <p>
-        Nhập số liền, dùng dấu phẩy hoặc chấm cho phần thập phân. Giá và chi phí tính theo USD cố
-        định.
+        <b>Phương án {scenario} · Giả định dùng chung cho A và B.</b> Nhập số liền, dùng dấu phẩy
+        hoặc chấm cho phần thập phân. Giá và chi phí tính theo USD cố định.
       </p>
       {hasError && <p className="field-error">Ô có lỗi vẫn dùng giá trị hợp lệ gần nhất.</p>}
       {groups.map(({ title, fields }, index) => (

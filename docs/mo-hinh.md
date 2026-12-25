@@ -113,6 +113,22 @@ Giá đồng và đơn giá tuyển áp dụng cho cả 5 năm. Khi chỉ sửa 
 
 ## 3. Chuyển quặng và kiểm tra công suất
 
+<a id="phuong-an"></a>
+
+### Phương án A và B từ DAY 08
+
+[Planner](../src/pages/Planner.tsx) khởi đầu với một bản nháp A. **Tạo B từ A** sao chép 5 dòng đầu vào hợp lệ gần nhất của A. A và B có lịch, chuỗi nhập và lỗi tại ô riêng. Chọn phương án nào thì bảng sửa lịch đó. Sửa A sau khi tạo B sẽ thay đổi mốc đối chiếu, B vẫn giữ lịch của mình. Trong cả hai trường hợp, [trình quản lý phương án](../src/data/scenarios.ts) chỉ lưu một bộ 10 giả định chung, kể cả khi đang nhập dở.
+
+- **Thử chuyển trên B.** Lưu lịch trước lần thử. Mỗi số tấn mới đưa vào `transferOre` cùng lịch này. Ví dụ, kéo 400.000 rồi 600.000 tấn từ năm 4 lên năm 1 cho 1.800.000 tấn quặng ở năm 1. Trả về 0 hoặc đổi cặp năm sẽ bỏ lần chuyển đang thử. Đổi năm xem trên biểu đồ, chuyển A/B hoặc sửa giả định vẫn giữ lần chuyển.
+- **Nhập chính xác.** Chỉ nhập chữ số liền. Thanh trượt dừng ở bội số 100.000 tấn lớn nhất không vượt 800.000 tấn và lượng ở nguồn. Nếu nguồn dưới 100.000 tấn, dùng ô số. Nếu nhập `412345`, nút trượt nằm ở vạch gần nhất nhưng phép tính dùng đủ 412.345 tấn. Số trống, âm, lẻ, quá lớn hoặc vượt nguồn giữ kết quả hợp lệ gần nhất và báo lỗi cạnh ô.
+- **Sửa bảng B.** Khi một giá trị thực sự thay đổi, lịch sau khi sửa trở thành mốc mới và số tấn chuyển về 0. Ô lỗi trong lịch B cần sửa trước khi dùng lại công cụ chuyển. Hai tổng ngay trên bảng dùng `oreTotals` của lịch hiện tại. Chênh lệch tính bằng B trừ A, cùng dung sai cho tổng Cu như phép chuyển. Thay đổi đất đá có thể làm đổi NPV ngay cả khi hai tổng này bằng nhau.
+- **Đối chiếu.** `compareProjects` tính hai NPV và chênh lệch từ số gốc. Với ví dụ mục 4, lấy 20,69 trừ 17,81 cho 2,88 triệu USD theo số hiển thị. Chênh lệch tính trước khi làm tròn là 2.875.705,21 USD đến cent. Nếu một trong hai lịch vượt công suất, kết quả so sánh chỉ để tham khảo. Chọn phương án tương ứng để xem từng cảnh báo và đến ô cần kiểm tra.
+- **Đặt lại.** Trả B về A sao chép lại lịch A hiện tại, giữ giả định chung và chọn lại cặp 4 → 1 ở 0 tấn. Khôi phục mẫu A xóa B và khôi phục cả lịch lẫn giả định mẫu. Cả hai thao tác giữ năm trên URL. Chưa lưu bản nháp sau khi rời Planner hoặc tải lại trang.
+
+[Xem giao diện](scenarios.webp) · [Kiểm thử trạng thái](../src/data/scenarios.test.ts) · [Kiểm thử trình duyệt](../tests/scenarios.spec.ts)
+
+### Quy tắc chuyển quặng
+
 - Sao chép A sang B. Với mỗi lần dùng thanh trượt, tính lại từ trạng thái trước thao tác để tránh cộng dồn mỗi lần kéo. Nhập tay vào B không làm thay đổi A. Sửa giả định chung cập nhật cả hai.
 - Chọn hai năm khác nhau trong lịch 1–5. Chuyển số nguyên `x` tấn, với `0 ≤ x ≤ O_nguồn`. Quặng chuyển đi mang hàm lượng trung bình của nguồn. Giữ nguyên lịch đất đá. Hàm lượng mới ở đích là `(O_đích × g_đích + x × g_nguồn) / (O_đích + x)`. Chuyển 0 tấn giữ nguyên mọi giá trị. Nếu đích trống và nhận quặng, hàm lượng đích bằng hàm lượng nguồn. Nguồn giữ nguyên hàm lượng kể cả khi chuyển hết.
 - Sau thao tác, đối chiếu tổng tấn quặng và tổng đồng chứa `Σ(O × g)` trước và sau. Khi sửa tay trực tiếp, hiển thị chênh lệch hai tổng để người dùng biết cơ sở so sánh đã thay đổi.

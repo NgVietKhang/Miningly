@@ -1,5 +1,19 @@
 import { useLayoutEffect, useRef, useState } from 'react'
-import { createDraft, editDraft, fieldId, type Target } from '../data/draft'
+import { fieldId, type Target } from '../data/draft'
+import {
+  startPlanning,
+  copyA,
+  compareSchedules,
+  currentDraft,
+  editScenario,
+} from '../data/scenarios'
+import {
+  Balance,
+  ComparisonNotice,
+  CreateAlternative,
+  ScenarioBar,
+  Transfer,
+} from '../components/Scenarios'
 import { sampleProject } from '../data/sample'
 import { calculateProject } from '../domain/production'
 import { CapacityNotice } from '../components/DraftResults'
@@ -25,10 +39,17 @@ import { Assumptions } from '../components/Assumptions'
 import './planner.css'
 import '../components/cash-flow.css'
 import '../components/npv.css'
+import '../components/scenarios.css'
 
 const millionUsd = (usd: number) => `${millions(usd)} triệu USD`
 
-function ProjectSummary(props: Pick<ProjectView, 'project' | 'selected'> & { hasError: boolean }) {
+function ProjectSummary(
+  props: Pick<ProjectView, 'project' | 'selected'> & {
+    hasError: boolean
+    scenario: string
+    onCopy?: () => void
+  },
+) {
   const { project } = props
   return (
     <section className="project-summary" aria-labelledby="npv-title">
@@ -42,6 +63,7 @@ function ProjectSummary(props: Pick<ProjectView, 'project' | 'selected'> & { has
       {project.capacityViolations.length > 0 && (
         <p className="limit-note">Vượt công suất · NPV chỉ để tham khảo</p>
       )}
+      {props.onCopy && <CreateAlternative onCopy={props.onCopy} />}
     </section>
   )
 }
@@ -162,10 +184,17 @@ function ProductionSummary({ selected }: Pick<ProjectView, 'selected'>) {
 }
 
 export function Planner({ year, selectYear }: Pick<ProjectView, 'selectYear'> & { year: number }) {
-  const [draft, setDraft] = useState(() => createDraft(sampleProject))
-  const project = calculateProject(draft.inputs)
+  const [state, setState] = useState(() => startPlanning(sampleProject))
+  const { a, b, active } = state
+  const draft = currentDraft(state)
+  const comparison = b && compareSchedules(a.inputs, b)
+  const project = comparison
+    ? active === 'A'
+      ? comparison.a
+      : comparison.b
+    : calculateProject(a.inputs)
   const selected = project.schedule.find((plan) => plan.year === year) ?? project.schedule[0]
-  const props = { project, selected, selectYear }
+  const props = { project, selected, selectYear, scenario: active }
   const pendingField = useRef<Target | null>(null)
   const reviewCapacity: ReviewCapacity = (violation) => {
     pendingField.current = { year: violation.year, field: reviewField(violation) }
@@ -185,11 +214,15 @@ export function Planner({ year, selectYear }: Pick<ProjectView, 'selectYear'> & 
   })
   const edits = Object.values(draft.edits)
   const changed = edits.some((edit) => edit.changed)
-  const hasError = edits.some((edit) => edit.error)
+  const hasError = edits.some((edit) => edit.error) || (active === 'B' && !!b?.error)
+  const comparisonError =
+    !!b?.error ||
+    [...Object.values(a.edits), ...Object.values(b?.edits ?? {})].some((edit) => edit.error)
+  const copy = () => setState(copyA)
   const editor = {
     draft,
     onEdit(target: Target, text: string) {
-      setDraft((current) => editDraft(current, target, text))
+      setState((current) => editScenario(current, target, text))
     },
   }
   return (
@@ -210,14 +243,30 @@ export function Planner({ year, selectYear }: Pick<ProjectView, 'selectYear'> & 
           </div>
           <p className="project-subtitle">
             Mỏ lộ thiên <span>·</span> 5 năm <span>·</span>
-            {changed ? <strong>Bản nháp đã sửa</strong> : 'Phương án gốc A'}
+            {b ? (
+              <strong>Phương án {active}</strong>
+            ) : changed ? (
+              <strong>A · Bản nháp đã sửa</strong>
+            ) : (
+              'Phương án gốc A'
+            )}
           </p>
         </div>
       </header>
       <main className="container">
+        {comparison && (
+          <ScenarioBar
+            active={active}
+            comparison={comparison}
+            select={(active) => setState({ ...state, active })}
+            reset={copy}
+          />
+        )}
+        {b && active === 'B' && <Transfer b={b} update={(b) => setState({ ...state, b })} />}
+        {comparison && <ComparisonNotice comparison={comparison} hasError={comparisonError} />}
         <div className="overview">
           <div className="financials">
-            <ProjectSummary {...props} hasError={hasError} />
+            <ProjectSummary {...props} hasError={hasError} onCopy={b ? undefined : copy} />
             <YearSummary {...props} />
           </div>
           <PlannerChart {...props} onReview={reviewCapacity} />
@@ -227,8 +276,9 @@ export function Planner({ year, selectYear }: Pick<ProjectView, 'selectYear'> & 
         <Schedule
           {...props}
           editor={editor}
-          canReset={changed || hasError}
-          reset={() => setDraft(createDraft(sampleProject))}
+          balance={comparison && <Balance comparison={comparison} />}
+          canReset={!!b || changed || hasError}
+          reset={() => setState(startPlanning(sampleProject))}
         />
       </main>
       <footer className="container">

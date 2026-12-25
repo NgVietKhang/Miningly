@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { PencilLine, RotateCcw, TriangleAlert } from 'lucide-react'
 import { reviewField, yearWarning } from './capacity'
 import type { AnnualResult } from '../domain/production'
@@ -18,9 +19,24 @@ const outputs: [string, string, (plan: AnnualResult) => string][] = [
   ['Dòng tiền trước thuế', 'triệu USD', (p) => millions(p.cashFlowUsd)],
 ]
 
-type Props = ProjectView & { editor: Editor; canReset: boolean; reset: () => void }
+type Props = ProjectView & {
+  scenario: string
+  balance?: ReactNode
+  editor: Editor
+  canReset: boolean
+  reset: () => void
+}
 
-export function Schedule({ project, selected, selectYear, editor, canReset, reset }: Props) {
+export function Schedule({
+  project,
+  selected,
+  selectYear,
+  editor,
+  canReset,
+  reset,
+  scenario,
+  balance,
+}: Props) {
   const { schedule } = project
   const errors = Object.values(editor.draft.edits).filter((edit) => edit.error)
   const locations = new Set(errors.map(({ year }) => (year ? 'năm ' + year : 'Giả định')))
@@ -63,15 +79,19 @@ export function Schedule({ project, selected, selectYear, editor, canReset, rese
   return (
     <section className="schedule" aria-labelledby="plan-title">
       <div className="table-heading">
-        <h2 id="plan-title">Kế hoạch 5 năm</h2>
+        <h2 id="plan-title">Kế hoạch 5 năm · {scenario}</h2>
         <button className="reset" disabled={!canReset} onClick={reset}>
           <RotateCcw size={15} /> Khôi phục mẫu A
         </button>
       </div>
+      {balance}
       <div className="edit-guide">
         <p>
           <PencilLine size={17} />
-          <span>Nhập số không tách hàng nghìn. Bản nháp sẽ mất khi tải lại hoặc rời Planner.</span>
+          <span>
+            {scenario === 'B' && 'Sửa bảng sẽ lấy lịch B vừa sửa làm mốc chuyển mới. '}
+            Nhập số không tách hàng nghìn. Bản nháp sẽ mất khi tải lại hoặc rời Planner.
+          </span>
         </p>
         <DraftResults project={project} selected={selected} />
       </div>

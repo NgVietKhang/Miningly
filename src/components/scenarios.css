@@ -1,0 +1,236 @@
+.copy-plan {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  grid-column: 1 / -1;
+  margin-top: 14px;
+  padding: 0 14px;
+  min-height: 44px;
+  border-radius: 6px;
+  background: var(--copper);
+  font-weight: 750;
+  font-size: 14px;
+}
+.copy-plan:hover {
+  background: #ffa868;
+}
+.copy-plan span {
+  border-left: 1px solid #10362f70;
+  padding-left: 10px;
+  font-size: 13px;
+  font-weight: 550;
+}
+.scenario-bar,
+.transfer,
+.transfer fieldset,
+.transfer-route,
+.transfer-help {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.scenario-bar,
+.transfer {
+  padding-block: 16px;
+  border-bottom: 1px solid var(--line);
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.scenario-switch button {
+  padding-inline: clamp(10px, 1.4vw, 28px);
+}
+.scenario-values {
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  column-gap: clamp(14px, 2.8vw, 50px);
+  row-gap: 4px;
+  font-size: 14px;
+  color: var(--muted);
+  font-weight: 600;
+}
+.scenario-values b {
+  color: var(--ink);
+  font-size: 22px;
+  padding-left: 4px;
+  letter-spacing: -0.03em;
+}
+.scenario-values small {
+  font-size: 13px;
+}
+.scenario-values small:first-of-type {
+  grid-column: span 2;
+}
+.scenario-values span:nth-child(3) b,
+.scenario-values small:last-child,
+.balance strong {
+  color: var(--copper-dark);
+}
+.comparison-notice p {
+  margin-top: 12px;
+  font-size: 14px;
+}
+.transfer fieldset,
+.transfer-help {
+  width: 100%;
+  justify-content: space-between;
+}
+.transfer fieldset {
+  gap: clamp(16px, 3vw, 58px);
+}
+.transfer-route {
+  font-size: 16px;
+}
+.transfer-route select {
+  min-height: 42px;
+  border: 1px solid #84988f;
+  border-radius: 5px;
+  padding-inline: 8px;
+  background: white;
+  color: inherit;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+}
+.planner .transfer-input {
+  display: flex;
+  padding: 0;
+}
+.transfer-input input {
+  width: 130px;
+  font-size: 16px;
+  color: var(--copper-dark);
+  font-weight: 750;
+}
+.transfer-track {
+  flex: 1;
+  display: flex;
+  justify-content: space-between;
+  position: relative;
+  font: 500 12px var(--mono);
+  color: var(--muted);
+  padding-top: 32px;
+}
+.transfer-track input {
+  position: absolute;
+  inset: -6px 0 auto;
+  margin: 0;
+  width: 100%;
+  height: 44px;
+  accent-color: var(--forest);
+  cursor: pointer;
+}
+.transfer :is(input[type='range'], select):focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.transfer-help {
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  line-height: 1.5;
+  color: var(--muted);
+  font-size: 13px;
+}
+.transfer-help .field-error {
+  width: 100%;
+  margin: 0;
+}
+.balance {
+  font-size: 14px;
+  margin-bottom: 8px;
+}
+@media (max-width: 1100px) {
+  .scenario-values b {
+    display: block;
+    padding: 0;
+  }
+  .transfer-track {
+    font-size: 11px;
+  }
+  .transfer-route,
+  .planner .transfer-input {
+    font-size: 14px;
+    gap: 6px;
+  }
+  .transfer-input input {
+    width: 110px;
+  }
+}
+@media (max-width: 930px) {
+  .scenario-switch button {
+    font-size: 13px;
+  }
+  .scenario-values {
+    column-gap: 18px;
+    font-size: 13px;
+  }
+  .transfer-route {
+    display: grid;
+    grid-template-columns: auto auto auto;
+  }
+  .transfer-route b {
+    grid-column: 1 / -1;
+  }
+  .planner .transfer-input {
+    display: grid;
+    grid-template-columns: auto;
+  }
+}
+@media (max-width: 760px) {
+  .copy-plan {
+    justify-content: center;
+    margin-top: 8px;
+  }
+  .scenario-bar {
+    gap: 14px 6px;
+  }
+  .scenario-switch {
+    width: auto;
+  }
+  .scenario-switch button {
+    flex: auto;
+    white-space: nowrap;
+    padding-inline: 9px;
+  }
+  .scenario-values {
+    order: 1;
+    width: 100%;
+    grid-template-columns: 1fr 1fr auto;
+  }
+  .scenario-values > :is(span:nth-child(3), small:last-child) {
+    text-align: right;
+  }
+
+  .transfer fieldset {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 10px;
+  }
+  .transfer-track {
+    grid-row: 2;
+    grid-column: 1 / -1;
+  }
+  .transfer-route select {
+    padding-inline: 4px;
+    font-size: 14px;
+  }
+  .transfer-route {
+    justify-content: start;
+  }
+  .transfer-help,
+  .scenario-values small {
+    font-size: 12px;
+  }
+  .balance {
+    font-size: 13px;
+  }
+}
+@media (max-width: 375px) {
+  .transfer-route select,
+  .scenario-switch button {
+    font-size: 12px;
+    padding-inline: 4px;
+  }
+  .transfer-input input {
+    width: 100px;
+  }
+}

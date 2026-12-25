@@ -1,7 +1,11 @@
 import { BookOpen } from 'lucide-react'
 import { Dialog, formatStrippingRatio, number, quantity, type ProjectView } from './shared'
 
-export function Method({ project, selected }: Pick<ProjectView, 'selected' | 'project'>) {
+export function Method({
+  project,
+  selected,
+  scenario,
+}: Pick<ProjectView, 'selected' | 'project'> & { scenario?: string }) {
   const { assumptions } = project
   const ore = quantity(selected.ore_t)
   const waste = quantity(selected.waste_t)
@@ -29,7 +33,10 @@ export function Method({ project, selected }: Pick<ProjectView, 'selected' | 'pr
         </>
       }
     >
-      <p>{project.name} · Dữ liệu giả lập · Tấn hệ mét (t) và USD.</p>
+      <p>
+        {project.name}
+        {scenario && ' · Phương án ' + scenario} · Dữ liệu giả lập · Tấn hệ mét (t) và USD.
+      </p>
       {project.capacityViolations.length > 0 && (
         <p className="limit-note">Vượt công suất. Kết quả tài chính chỉ để tham khảo.</p>
       )}

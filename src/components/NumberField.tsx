@@ -43,7 +43,7 @@ export function NumberField({ editor, target, label, hint, onFocus }: NumberFiel
         aria-label={label}
         aria-invalid={!!edit?.error}
         aria-describedby={edit?.error || hint ? descriptionId : undefined}
-        data-changed={edit?.changed || undefined}
+        data-changed={value !== fieldValue(editor.draft.base, target) || undefined}
         value={edit && (focused || edit.error) ? edit.text : formatted}
         onFocus={() => {
           setFocused(true)

@@ -1,9 +1,9 @@
 import { CircleHelp } from 'lucide-react'
 import { Dialog, millions, number, quantity, type ProjectView } from './shared'
 
-type Props = Pick<ProjectView, 'project' | 'selected'> & { hasError: boolean }
+type Props = Pick<ProjectView, 'project' | 'selected'> & { hasError: boolean; scenario: string }
 
-export function NpvExplanation({ project, selected, hasError }: Props) {
+export function NpvExplanation({ project, selected, hasError, scenario }: Props) {
   const { yearZero, schedule, totalCashFlowUsd, npvUsd, assumptions } = project
   const last = schedule[schedule.length - 1]
   const rate = quantity(assumptions.discount_rate_pct)
@@ -30,8 +30,9 @@ export function NpvExplanation({ project, selected, hasError }: Props) {
         )}
         {hasError && <div className="field-error">Ô có lỗi vẫn dùng giá trị hợp lệ gần nhất.</div>}
         <div>
-          Giá trị hiện tại ròng (NPV) trước thuế là tổng giá trị hiện tại (PV) của các dòng tiền
-          (CF) từ năm 0 đến năm 5. Vốn đầu tư chi ngay ở năm 0 nên không cần chiết khấu.
+          <b>Phương án {scenario}.</b> Giá trị hiện tại ròng (NPV) trước thuế là tổng giá trị hiện
+          tại (PV) của các dòng tiền (CF) từ năm 0 đến năm 5. Vốn đầu tư chi ngay ở năm 0 nên không
+          cần chiết khấu.
         </div>
         <div className="npv-example">
           <b>

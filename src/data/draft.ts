@@ -35,7 +35,7 @@ export function isTonnes(field: Target['field']) {
   return field === 'ore_t' || field === 'waste_t'
 }
 
-function parseField(field: Target['field'], text: string): number | string {
+export function parseField(field: Target['field'], text: string): number | string {
   const raw = text.trim()
   if (!raw) return 'Cần nhập số.'
   if (raw.startsWith('-')) return 'Nhập số không âm.'
