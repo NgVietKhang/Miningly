@@ -127,6 +127,35 @@ Giá đồng và đơn giá tuyển áp dụng cho cả 5 năm. Khi chỉ sửa 
 
 [Xem giao diện](scenarios.webp) · [Kiểm thử trạng thái](../src/data/scenarios.test.ts) · [Kiểm thử trình duyệt](../tests/scenarios.spec.ts)
 
+<a id="so-sanh"></a>
+
+### Đối chiếu A/B và hoàn tác từ DAY 09
+
+[So sánh theo năm](comparison.webp) dùng `compareSchedules` trong [scenarios.ts](../src/data/scenarios.ts). Hàm ghép các dòng của hai kết quả `compareProjects` theo năm. Với mỗi chỉ tiêu, lấy **B trừ A**. Dấu + nghĩa là B lớn hơn A, dấu − nghĩa là B nhỏ hơn A. Quặng và đất đá tính bằng tấn, đồng chứa bằng tấn Cu. Tổng quặng và đồng chứa dùng `oreTotals` với cùng dung sai Cu như phép chuyển. Đất đá cộng riêng cho 5 năm. Năm 0 chỉ có vốn đầu tư, cùng giá trị cho A và B.
+
+Với cùng tỷ lệ chiết khấu thực `r`, mỗi năm có `ΔCFₜ = CFₜ(B) − CFₜ(A)` và `ΔPVₜ = PVₜ(B) − PVₜ(A) = ΔCFₜ / (1 + r)ᵗ`. **Tổng ΔPV từ năm 0 đến năm 5 bằng ΔNPV**. Lấy tổng CF, NPV và ΔNPV trực tiếp từ mô hình trước khi định dạng. Ngăn hiển thị tiền theo triệu USD, thêm số đến cent cho NPV. Chênh lệch tiền nhỏ hơn nửa cent hiển thị là 0. Dùng ký hiệu khoa học khi số quá lớn hoặc số nhỏ có thể mất dấu do làm tròn.
+
+**Chuyển 400.000 tấn năm 4 → 1 ở 10%/năm.** Các năm 0, 2, 3 và 5 không đổi. Chi phí đóng mỏ vẫn nằm trong CF năm 5 của cả hai lịch.
+
+| Năm | ΔQuặng (t) | ΔĐất đá (t) | ΔCu chứa (t Cu) | ΔCF (USD) | ΔPV (USD) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 1 | +400.000 | 0 | +2.600 | +12.720.000 | +11.563.636,36 |
+| 4 | −400.000 | 0 | −2.600 | −12.720.000 | −8.687.931,15 |
+| **Tổng** | **0** | **0** | **0** | **0** | **+2.875.705,21** |
+
+Trong bảng triệu USD, cộng +11,56 và −8,69 chỉ được +2,87 vì từng dòng đã làm tròn. Tính trên số gốc rồi làm tròn tổng cho **+2,88 triệu USD**. Nếu hạ chiết khấu về 0%, ΔPV từng năm bằng ΔCF và ΔNPV bằng 0. [Vitest](../src/data/comparison.test.ts) đối chiếu cả hai tỷ lệ.
+
+**Khi sửa tay**, ngăn liệt kê các tổng đã đổi. Chẳng hạn, từ B vừa chuyển 400.000 tấn, giảm đất đá năm 2 đi 200.000 tấn. Tổng quặng và Cu giữ nguyên, nhưng chi phí khai thác giảm 600.000 USD, làm tổng CF tăng 600.000 USD. Khi đó chênh lệch NPV phản ánh cả thay đổi chi phí. Giảm lượng bóc cần được kiểm tra về khả năng tiếp cận quặng.
+
+**Kiểm tra lại.** Chọn năm trong ngăn để đổi năm trên URL, bảng, cả hai biểu đồ và chi tiết. **Xem A** hoặc **Xem B** đưa đến ô quặng của lịch tương ứng. Mỗi [cảnh báo](comparison-360.webp) ghi phương án, năm, loại công suất và số tấn vượt, dẫn tới ô đất đá cho mỏ hoặc ô quặng cho tuyển. Kết quả khi vượt chỉ để tham khảo. Esc đóng ngăn và đưa tiêu điểm về nút mở.
+
+**[Hoàn tác](../src/data/history.ts)** giữ một bản trạng thái trước lần sửa gần nhất trong bộ nhớ. [Kiểm thử Chromium](../tests/comparison.spec.ts) bao gồm các thao tác sau.
+
+- Từ lần thay đổi đầu tiên trong một ô đến khi rời ô là một lần nhập. Enter ở ô hợp lệ kết thúc lần nhập. Một lần kéo thanh trượt qua nhiều giá trị là một thao tác. Đổi năm nguồn hoặc đích là một thao tác riêng vì sẽ đặt lại lần chuyển.
+- Nhập sai vẫn giữ số hợp lệ gần nhất và được tính là một lần sửa. Hoàn tác khôi phục cả chuỗi nhập, lỗi có từ trước, giá trị hợp lệ, lịch, giả định và mốc chuyển. Các kết quả tính lại từ đó. Ctrl+Z hoặc ⌘Z khi gõ vẫn do trình duyệt xử lý.
+- Xem năm khác, đổi A/B, chuyển biểu đồ hoặc mở ngăn giữ mốc hoàn tác. Khi hoàn tác, năm, phương án và biểu đồ đang xem vẫn giữ nguyên. Không có bước làm lại.
+- **Trả B về A** có thể hoàn tác. **Tạo B từ A**, **Khôi phục mẫu A**, tải lại trang hoặc rời Planner xóa mốc hoàn tác.
+
 ### Quy tắc chuyển quặng
 
 - Sao chép A sang B. Với mỗi lần dùng thanh trượt, tính lại từ trạng thái trước thao tác để tránh cộng dồn mỗi lần kéo. Nhập tay vào B không làm thay đổi A. Sửa giả định chung cập nhật cả hai.

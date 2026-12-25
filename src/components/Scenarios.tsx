@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from 'react'
+import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { ArrowRight, Copy, RotateCcw, TriangleAlert } from 'lucide-react'
 import { changeRoute, moveOre, type Alternative, type Comparison } from '../data/scenarios'
 import { cashLabel } from './cashFlow'
@@ -35,9 +35,10 @@ interface Props {
   comparison: Comparison
   select: (scenario: Scenario) => void
   reset: () => void
+  children: ReactNode
 }
 
-export function ScenarioBar({ active, comparison, select, reset }: Props) {
+export function ScenarioBar({ active, comparison, select, reset, children }: Props) {
   const { a, b, deltaNpvUsd } = comparison
   const delta = Math.abs(deltaNpvUsd) < 0.005 ? 0 : deltaNpvUsd
   return (
@@ -67,6 +68,7 @@ export function ScenarioBar({ active, comparison, select, reset }: Props) {
         <small>Triệu USD · Trước thuế</small>
         <small>{signed(delta, number(delta, 2))} USD</small>
       </div>
+      <div className="scenario-actions">{children}</div>
       <button className="reset" onClick={reset}>
         <RotateCcw size={15} /> Trả B về A
       </button>
@@ -113,10 +115,11 @@ export function CreateAlternative({ onCopy }: { onCopy: () => void }) {
 
 interface TransferProps {
   b: Alternative
-  update: (b: Alternative) => void
+  update: (b: Alternative, group?: string) => void
+  finishEdit: () => void
 }
 
-export function Transfer({ b, update }: TransferProps) {
+export function Transfer({ b, update, finishEdit }: TransferProps) {
   const [focused, setFocused] = useState(false)
   const input = useRef<HTMLInputElement>(null)
   useLayoutEffect(() => {
@@ -162,7 +165,11 @@ export function Transfer({ b, update }: TransferProps) {
             disabled={max === 0}
             value={slider}
             aria-valuetext={number(slider) + ' tấn'}
-            onChange={(event) => update(moveOre(b, event.target.value))}
+            onPointerDown={finishEdit}
+            onKeyDown={(event) => {
+              if (!event.repeat) finishEdit()
+            }}
+            onChange={(event) => update(moveOre(b, event.target.value), 'slider')}
           />
           <span>0 t</span>
           {slider !== tonnes && <span>Đã nhập {number(tonnes)} t</span>}
@@ -179,7 +186,7 @@ export function Transfer({ b, update }: TransferProps) {
             aria-describedby="transfer-hint"
             onFocus={() => setFocused(true)}
             onBlur={() => setFocused(false)}
-            onChange={(event) => update(moveOre(b, event.target.value))}
+            onChange={(event) => update(moveOre(b, event.target.value), 'tonnes')}
             onKeyDown={(event) => {
               if (event.key === 'Enter' && !error) event.currentTarget.blur()
             }}

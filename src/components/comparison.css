@@ -1,0 +1,207 @@
+.scenario-actions,
+.compare-open,
+.undo,
+.compare-review,
+.compare-review button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.scenario-actions {
+  gap: 18px;
+}
+.compare-open,
+.undo,
+.compare-review button,
+.compare-review select {
+  min-height: 42px;
+  font-size: 14px;
+  font-weight: 650;
+}
+.compare-open,
+.compare-review button {
+  background: var(--forest);
+  color: var(--cream);
+  border-radius: 6px;
+  padding-inline: 14px;
+}
+.compare-open:hover {
+  background: #195447;
+}
+.undo:disabled {
+  cursor: default;
+  color: var(--muted);
+}
+.undo:enabled:hover {
+  text-decoration: underline;
+}
+.table-heading .undo {
+  margin-left: auto;
+  margin-right: 16px;
+}
+.compare-open + dialog {
+  width: min(1150px, 96vw);
+  max-width: 96vw;
+  max-height: 94dvh;
+}
+.compare-open + dialog .dialog-content {
+  padding: clamp(14px, 2vw, 28px);
+}
+.compare-summary {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 10px 28px;
+  margin-top: 16px;
+  color: var(--cream);
+  background: var(--forest);
+  padding: 12px 20px;
+  font-size: 14px;
+  line-height: 1.55;
+}
+.compare-summary b {
+  display: block;
+  font-size: 21px;
+  color: #ffaf77;
+}
+.compare-review {
+  margin-block: 10px;
+}
+.compare-review select {
+  font-family: inherit;
+  color: var(--ink);
+  background: white;
+  border: 1px solid #84988f;
+  border-radius: 5px;
+  padding: 0 10px;
+}
+.compare-review button {
+  background: transparent;
+  color: var(--ink);
+  border: 1px solid var(--line);
+}
+.compare-review button:hover {
+  background: var(--tint);
+}
+.compare-tables {
+  display: grid;
+  gap: 24px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.compare-tables.materials {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.compare-tables caption {
+  text-align: left;
+  font-size: 16px;
+  font-weight: 750;
+  margin-bottom: 10px;
+}
+.compare-tables small {
+  float: right;
+  color: var(--muted);
+  font-weight: 550;
+}
+.compare-tables :is(th, td) {
+  height: 31px;
+  text-align: right;
+  padding: 4px 8px;
+}
+.compare-tables tr > :first-child {
+  width: 18%;
+  text-align: left;
+}
+.compare-tables tr[aria-current] {
+  background: #e5efe6;
+}
+.compare-tables tr[aria-current] th {
+  box-shadow: inset 3px 0 var(--forest);
+}
+.compare-tables tfoot,
+.compare-tables tr > :last-child {
+  font-weight: 750;
+}
+.compare-tables .difference {
+  color: #9e4009;
+  background: #fff0de;
+}
+.compare-tables tfoot {
+  background: var(--tint);
+}
+.materials :is(th, td) {
+  font-size: 13px;
+  padding-inline: 4px;
+}
+@media (max-width: 1100px) {
+  .scenario-actions {
+    order: 1;
+    width: 100%;
+  }
+  .compare-tables.materials {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 761px) and (max-width: 1100px) {
+  .materials table:last-child {
+    grid-column: 1 / -1;
+  }
+}
+@media (max-width: 760px) {
+  .scenario-actions {
+    order: 2;
+    justify-content: space-between;
+  }
+  .table-heading .undo {
+    margin-right: 0;
+    font-size: 12px;
+    gap: 4px;
+  }
+  .compare-tables,
+  .compare-tables.materials,
+  .compare-summary {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .compare-summary {
+    padding: 12px;
+    font-size: 13px;
+  }
+  .compare-review > :is(select, button) {
+    padding-inline: 8px;
+    font-size: 13px;
+  }
+  .compare-tables :is(th, td) {
+    font-size: 13px;
+    padding-inline: 4px;
+  }
+  .compare-tables caption {
+    font-size: 15px;
+  }
+}
+@media (max-width: 400px) {
+  .compare-tables :is(th, td) {
+    font-size: 12px;
+    padding-inline: 3px;
+  }
+}
+@media (max-width: 510px) {
+  .table-heading:has(.undo) {
+    gap: 0;
+  }
+  .table-heading:has(.undo) h2 {
+    width: 100%;
+  }
+  .table-heading .undo {
+    margin-left: 0;
+  }
+}
+.compare-note {
+  font-size: 13px;
+  margin-bottom: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 16px;
+}
+.compare-tables tr[aria-current] th {
+  padding-left: 9px;
+}

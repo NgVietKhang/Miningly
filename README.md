@@ -4,7 +4,7 @@
 
 Miningly giúp sinh viên và kỹ sư mine planning thử trả lời câu hỏi đó trên cùng một màn hình. Người dùng lập lịch sản lượng theo năm, thử một phương án khác rồi so sánh công suất, dòng tiền và giá trị hiện tại ròng (NPV).
 
-**Đã hoàn thành DAY 08.** Trong Planner, chọn **Tạo B từ A** rồi chuyển 400.000 tấn quặng từ năm 4 lên năm 1. NPV trước thuế tăng **2.875.705,21 USD** dù tổng dòng tiền không đổi. [Thử trên mẫu A](#thu-b) · [Xem phương án B](docs/scenarios.webp) · [Tiếp tục DAY 09](docs/day-09.md). Mỏ đồng An Sơn, địa hình và số liệu đều là giả lập.
+**Đã hoàn thành DAY 09.** Chuyển 400.000 tấn quặng từ năm 4 lên năm 1 rồi mở **So sánh theo năm** để biết vì sao NPV trước thuế tăng **2.875.705,21 USD**. Thử sửa lịch hoặc giả định và hoàn tác lần sửa gần nhất. [Làm thử](#so-sanh) · [Xem bảng A/B](docs/comparison.webp) · [Tiếp tục DAY 10](docs/day-10.md). Mỏ đồng An Sơn, địa hình và số liệu đều là giả lập.
 
 ![Trang chủ Miningly với mỏ lộ thiên và dữ liệu năm 1 của An Sơn](docs/landing.webp)
 
@@ -86,10 +86,24 @@ Có thể chọn trực tiếp số tấn vượt dưới biểu đồ bằng ch
 
 Thanh thử bước 100.000 tấn. [Ô số trên màn hình 360 px](docs/scenarios-360.webp) nhận từng tấn đến hết lượng ở nguồn, kể cả ngoài khoảng trượt. Đổi năm nguồn hoặc đích đặt lần chuyển về 0. Sửa tay lịch B giữ kết quả đang thấy và dùng lịch vừa sửa làm mốc mới. [Xem cách tính và xử lý lỗi](docs/mo-hinh.md#phuong-an).
 
+<a id="so-sanh"></a>
+
+### Vì sao NPV tăng dù tổng dòng tiền giữ nguyên?
+
+1. Từ mẫu A, chọn **Tạo B từ A**. Chuyển `400000` tấn từ năm 4 lên năm 1 rồi nhấn Enter. Chọn **So sánh theo năm** cạnh **Hoàn tác**. Đọc cột **B − A** trong [bảng trên máy tính](docs/comparison.webp) hoặc [trên tablet](docs/comparison-tablet.webp).
+2. Năm 1 thu thêm 12,72 triệu USD, năm 4 giảm đúng khoản ấy. Tổng dòng tiền mỗi bên vẫn là 59,48 triệu USD. Ở 10%/năm, quy về năm 0 được **+11.563.636,36 USD** và **−8.687.931,15 USD**. NPV tăng **2.875.705,21 USD**. Cả hai lịch có 8 triệu tấn quặng, 13 triệu tấn đất đá và 50.900 tấn Cu chứa.
+3. Trong ngăn so sánh, chọn năm 4 rồi **Xem A** để đến ô quặng năm 4 của A. Mở **Giả định**, đổi chiết khấu thành `0` và nhấn Esc. Hai NPV cùng bằng 59,48 triệu USD. Bấm **Hoàn tác** để trở về 10% mà vẫn xem A ở năm 4.
+4. Chọn B. Thử `600000` tấn rồi `700000` tấn, nhấn Enter sau mỗi lần. Năm 1 từ vừa đủ công suất mỏ sang vượt 100.000 tấn. Mở lại bảng, chọn [cảnh báo B trên màn hình 360 px](docs/comparison-360.webp) để đến ô đất đá năm 1. Hoàn tác một lần để trở về 600.000 tấn.
+5. Ở B, sửa tay quặng năm 1 từ 1.800.000 thành `1900000` tấn. Bảng báo tăng 100.000 tấn quặng và 650 tấn Cu chứa. Chênh lệch NPV lúc này còn chịu ảnh hưởng của tổng lượng thay đổi. Hoàn tác để lấy lại cả lịch và mốc chuyển.
+
+[Trên điện thoại](docs/comparison-mobile.webp), cuộn dọc trong ngăn để đối chiếu đủ năm bảng. Nhấn Esc hoặc nút đóng để quay lại. [Cách tính chênh lệch và quy tắc hoàn tác](docs/mo-hinh.md#so-sanh).
+
+**Hoàn tác một lần.** Khi chỉ có A, nút nằm ở đầu bảng kế hoạch. Khi có B, nút ở cạnh **So sánh theo năm**. Dùng Ctrl+Z hoặc ⌘Z ngoài ô nhập và ngăn đang mở. Trong ô nhập, phím tắt vẫn sửa văn bản. Có thể hoàn tác cả lần nhập sai và **Trả B về A**. **Tạo B từ A** và **Khôi phục mẫu A** xóa mốc hoàn tác.
+
 ### Kiểm chứng chuyển quặng bằng Vitest
 
 ```sh
-npm test -- src/domain/project.test.ts src/domain/transfer.test.ts src/data/scenarios.test.ts --reporter=verbose
+npm test -- src/domain/project.test.ts src/domain/transfer.test.ts src/data/scenarios.test.ts src/data/comparison.test.ts --reporter=verbose
 ```
 
 Chuyển 400.000 tấn quặng từ năm 4 lên năm 1 giúp mỏ nhận 12,72 triệu USD sớm hơn ba năm. Cả hai lịch đều có 8 triệu tấn quặng chứa 50.900 tấn Cu. Tổng dòng tiền trước thuế từ năm 0 đến năm 5 vẫn là 59,48 triệu USD.
@@ -116,6 +130,7 @@ Playwright dùng `CHROMIUM_PATH` nếu được đặt hoặc `/usr/bin/chromium
 - [Chuyển quặng](src/domain/transfer.ts) tạo lịch mới, phối trộn theo khối lượng và kiểm tra tổng quặng lẫn đồng chứa. [Kiểm thử chuyển quặng](src/domain/transfer.test.ts) bao phủ cả 20 cặp năm khác nhau. [Kiểm thử dự án](src/domain/project.test.ts) đối chiếu dòng tiền và giá trị hiện tại từng năm, NPV và hai giới hạn công suất.
 - [Bản nháp](src/data/draft.ts) tách chuỗi đang nhập và số hợp lệ cho từng ô. [Vitest](src/data/draft.test.ts) và [Playwright](tests/editing.spec.ts) đối chiếu từng thay đổi từ A và kiểm tra khôi phục.
 - [Phương án A/B](src/data/scenarios.ts) giữ hai lịch và một bộ giả định chung. [Vitest](src/data/scenarios.test.ts) và [Playwright](tests/scenarios.spec.ts) kiểm tra chuyển, sửa tay, chênh lệch NPV, cảnh báo và khôi phục trên [giao diện A/B](src/components/Scenarios.tsx).
+- [Bảng so sánh](src/components/Comparison.tsx) và [hoàn tác](src/data/history.ts) dùng dữ liệu của hai lịch. [Vitest](src/data/comparison.test.ts) đối chiếu tổng chênh lệch PV với chênh lệch NPV. [Playwright](tests/comparison.spec.ts) kiểm tra cả hai phương án, lỗi, cảnh báo, bàn phím, chạm và axe.
 - [Biểu đồ sản lượng](src/components/ProductionChart.tsx) hiển thị mức sử dụng hai công suất. [Vitest](src/data/capacity.test.ts) đối chiếu số tấn và dòng tiền. [Playwright](tests/capacity.spec.ts) kiểm tra cả chọn cảnh báo, chuyển tiêu điểm, sửa, khôi phục và khả năng tiếp cận.
 - [Biểu đồ dòng tiền](src/components/CashFlowChart.tsx) và [giải thích NPV](src/components/NpvExplanation.tsx) đọc kết quả từ cùng bản nháp. [Vitest](src/components/cashFlow.test.ts) kiểm tra dấu và trục. [Playwright](tests/cash-flow.spec.ts) đối chiếu CF, PV, NPV, thao tác phím, chạm, sửa lỗi và điều hướng khi vượt công suất.
 - `src/data/` đọc hai tệp trong `examples/` khi đóng gói. Bộ đọc CSV chỉ hỗ trợ định dạng số theo [đặc tả](docs/mo-hinh.md), chưa nhận bảng dán từ Excel.
@@ -169,8 +184,8 @@ Lấy cảm hứng từ **bản đồ tầng khai thác và sổ tính của k�
 | [06](docs/day-06.md) | **Đã xong** · Hiển thị hai giới hạn trên biểu đồ sản lượng và cảnh báo tương tác | Xem tấn còn trống, chạm hoặc vượt ngưỡng. Chọn cảnh báo mỏ đến đất đá, cảnh báo tuyển đến quặng đúng năm. |
 | [07](docs/day-07.md) | **Đã xong** · Biểu đồ dòng tiền và giải thích NPV theo bản nháp | Đối chiếu vốn năm 0, PV từng năm và NPV trước thuế ở 10% và 0%. |
 | [08](docs/day-08.md) | **Đã xong** · Sao chép A thành B, chuyển quặng và so sánh NPV | Kéo hoặc nhập chính xác, đối chiếu 400.000, 600.000 và 700.000 tấn. Kiểm tra tổng sau khi sửa tay. |
-| [09](docs/day-09.md) | Làm bảng so sánh chi tiết và hoàn tác | Đọc chênh lệch theo từng năm, biết tổng nào đã đổi và khôi phục được lần sửa trước. |
-| 10 | Dán dữ liệu Excel, kiểm tra lỗi, lưu cục bộ | Dán bảng mẫu, thử một ô sai và tải lại trang mà không mất bản hợp lệ. |
+| [09](docs/day-09.md) | **Đã xong** · So sánh A/B theo năm và hoàn tác | Đọc chênh lệch 5 chỉ tiêu, đến ô vượt công suất của từng phương án và khôi phục lần sửa gần nhất. |
+| [10](docs/day-10.md) | Dán dữ liệu Excel, kiểm tra lỗi, lưu cục bộ | Dán bảng mẫu, thử một ô sai và tải lại trang mà không mất bản hợp lệ. |
 | 11 | Xuất CSV và kiểm tra lại trong bảng tính | Có thể tính lại NPV từ dữ liệu xuất và nhận đúng kết quả trên màn hình. |
 | 12 | Viết giải thích chỉ số và bài tập mẫu | Người mới tự thử bài chiết khấu 0% với dữ liệu đang mở. |
 | 13 | Tinh chỉnh tương tác, bàn phím và mobile | Hoàn thành chỉnh B, đọc cảnh báo và xem cách tính trên cả laptop lẫn điện thoại. |
@@ -187,6 +202,6 @@ Lấy cảm hứng từ **bản đồ tầng khai thác và sổ tính của k�
 
 Dự án dùng **React + TypeScript + Vite**, mô-đun tính toán độc lập với UI, Vitest cho phép tính và Playwright cho luồng chính. Biểu đồ 5 năm dùng các nút HTML và CSS để có thể chọn cột bằng bàn phím. Lưu JSON có phiên bản trong trình duyệt, hiển thị trạng thái lưu và khuyến khích xuất bản sao trước khi đổi thiết bị.
 
-DAY 08 đã chạy trọn ví dụ và cho chọn hai năm khác nhau trong lịch. DAY 09 tập trung đối chiếu từng năm và hoàn tác. Dán Excel, lưu cục bộ và xuất CSV giữ ở DAY 10–11.
+DAY 09 đã hoàn thành so sánh theo năm và hoàn tác một lần trong bộ nhớ. DAY 10 sẽ cho dán bảng từ Excel và lưu cục bộ. Xuất CSV ở DAY 11.
 
 **Sau bản đầu**, ưu tiên phân tích độ nhạy giá đồng và chi phí, rồi mở rộng số năm và mô hình tồn kho. Chỉ thêm lịch theo tuần hoặc đội xe khi có nhu cầu chi tiết hơn. Hoãn tài khoản, cộng tác trực tuyến, trợ lý AI, mô hình khối 3D và tự tối ưu trình tự khai thác.

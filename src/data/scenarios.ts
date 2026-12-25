@@ -1,4 +1,4 @@
-import { compareProjects } from '../domain/production'
+import { compareProjects, type CalculatedProject } from '../domain/production'
 import type { MineProject } from '../domain/project'
 import { oreTotals, transferOre } from '../domain/transfer'
 import {
@@ -85,15 +85,53 @@ export function moveOre(b: Alternative, text: string): Alternative {
   return { ...b, text, tonnes, schedule: result.schedule, edits: {}, error: undefined }
 }
 
-export function compareSchedules(a: MineProject, b: Alternative) {
+function difference(a: number, b: number, delta = b - a) {
+  return { a, b, delta }
+}
+
+type Flow = CalculatedProject['yearZero']
+
+function compareFlows(a: Flow, b: Flow) {
+  return {
+    year: a.year,
+    cash: difference(a.cashFlowUsd, b.cashFlowUsd),
+    pv: difference(a.presentValueUsd, b.presentValueUsd),
+  }
+}
+
+export function compareSchedules(inputs: MineProject, alternative: Alternative) {
+  const projects = compareProjects(inputs, alternative.schedule)
+  const { a, b, deltaNpvUsd } = projects
   const base = oreTotals(a.schedule)
   const total = oreTotals(b.schedule)
   const copper = total.containedCuT - base.containedCuT
+  const deltaCuT = Math.abs(copper) <= 10 * Number.EPSILON * base.containedCuT ? 0 : copper
+  const waste = (project: CalculatedProject) =>
+    project.schedule.reduce((sum, row) => sum + row.waste_t, 0)
+  const years = a.schedule.map((row) => {
+    const other = b.schedule.find(({ year }) => year === row.year)!
+    return {
+      ...compareFlows(row, other),
+      ore: difference(row.ore_t, other.ore_t),
+      waste: difference(row.waste_t, other.waste_t),
+      copper: difference(row.containedCuT, other.containedCuT),
+    }
+  })
+  const totals = {
+    ore: difference(base.oreT, total.oreT),
+    waste: difference(waste(a), waste(b)),
+    copper: difference(base.containedCuT, total.containedCuT, deltaCuT),
+    cash: difference(a.totalCashFlowUsd, b.totalCashFlowUsd),
+    pv: difference(a.npvUsd, b.npvUsd, deltaNpvUsd),
+  }
   return {
-    ...compareProjects(a, b.schedule),
+    ...projects,
+    yearZero: compareFlows(a.yearZero, b.yearZero),
+    years,
+    totals,
     total,
-    deltaOreT: total.oreT - base.oreT,
-    deltaCuT: Math.abs(copper) <= 10 * Number.EPSILON * base.containedCuT ? 0 : copper,
+    deltaOreT: totals.ore.delta,
+    deltaCuT,
   }
 }
 

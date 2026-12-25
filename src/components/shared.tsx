@@ -1,4 +1,4 @@
-import { useId, useRef, type ReactNode } from 'react'
+import { useId, useRef, useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { Database, X } from 'lucide-react'
 import type { AnnualResult, CalculatedProject } from '../domain/production'
@@ -72,14 +72,17 @@ interface DialogProps {
   className: string
   title: string
   headerExtra?: ReactNode
+  lazy?: boolean
   children: ReactNode
 }
 
-export function Dialog({ trigger, className, title, headerExtra, children }: DialogProps) {
+export function Dialog({ trigger, className, title, headerExtra, children, lazy }: DialogProps) {
   const ref = useRef<HTMLDialogElement>(null)
   const heading = useId()
+  const [open, setOpen] = useState(false)
 
   function openDialog() {
+    if (lazy) setOpen(true)
     ref.current?.showModal()
     ref.current?.scrollTo(0, 0)
   }
@@ -92,6 +95,7 @@ export function Dialog({ trigger, className, title, headerExtra, children }: Dia
       <dialog
         ref={ref}
         aria-labelledby={heading}
+        onClose={() => setOpen(false)}
         onClick={(event) => {
           if (event.target === event.currentTarget) ref.current?.close()
         }}
@@ -104,7 +108,7 @@ export function Dialog({ trigger, className, title, headerExtra, children }: Dia
             </button>
             {headerExtra}
           </header>
-          {children}
+          {(!lazy || open) && children}
         </article>
       </dialog>
     </>

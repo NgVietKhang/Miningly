@@ -1,4 +1,6 @@
-import { useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { ComparisonDialog } from '../components/Comparison'
+import { finish, record, undo, type History } from '../data/history'
 import { fieldId, type Target } from '../data/draft'
 import {
   startPlanning,
@@ -18,7 +20,14 @@ import { sampleProject } from '../data/sample'
 import { calculateProject } from '../domain/production'
 import { CapacityNotice } from '../components/DraftResults'
 import { reviewField, yearWarning, type ReviewCapacity } from '../components/capacity'
-import { ArrowLeft, ChevronDown, ChevronLeft, ChevronRight, TriangleAlert } from 'lucide-react'
+import {
+  ArrowLeft,
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  TriangleAlert,
+  Undo2,
+} from 'lucide-react'
 import { Link } from 'react-router'
 import {
   Brand,
@@ -40,6 +49,7 @@ import './planner.css'
 import '../components/cash-flow.css'
 import '../components/npv.css'
 import '../components/scenarios.css'
+import '../components/comparison.css'
 
 const millionUsd = (usd: number) => `${millions(usd)} triệu USD`
 
@@ -184,7 +194,42 @@ function ProductionSummary({ selected }: Pick<ProjectView, 'selected'>) {
 }
 
 export function Planner({ year, selectYear }: Pick<ProjectView, 'selectYear'> & { year: number }) {
-  const [state, setState] = useState(() => startPlanning(sampleProject))
+  const [history, setHistory] = useState<History>(() => ({ current: startPlanning(sampleProject) }))
+  const { current: state, last } = history
+  const finishEdit = () => setHistory(finish)
+  useEffect(() => {
+    if (!last) return
+    function shortcut(event: KeyboardEvent) {
+      if (
+        event.defaultPrevented ||
+        event.altKey ||
+        event.shiftKey ||
+        !(event.metaKey || event.ctrlKey) ||
+        event.key.toLowerCase() !== 'z'
+      )
+        return
+      if (
+        event.target instanceof Element &&
+        event.target.closest('input, textarea, select, [contenteditable], dialog')
+      )
+        return
+      event.preventDefault()
+      setHistory(undo)
+    }
+    window.addEventListener('keydown', shortcut)
+    return () => window.removeEventListener('keydown', shortcut)
+  }, [last])
+  const undoButton = (
+    <button
+      className="undo"
+      disabled={!last}
+      onClick={() => setHistory(undo)}
+      title={last ? 'Hoàn tác · ' + last.label + ' (Ctrl/⌘ + Z)' : 'Chưa có chỉnh sửa'}
+      aria-description={last?.label}
+    >
+      <Undo2 size={16} /> Hoàn tác
+    </button>
+  )
   const { a, b, active } = state
   const draft = currentDraft(state)
   const comparison = b && compareSchedules(a.inputs, b)
@@ -218,15 +263,19 @@ export function Planner({ year, selectYear }: Pick<ProjectView, 'selectYear'> & 
   const comparisonError =
     !!b?.error ||
     [...Object.values(a.edits), ...Object.values(b?.edits ?? {})].some((edit) => edit.error)
-  const copy = () => setState(copyA)
+  const copy = () =>
+    setHistory(b ? record(history, copyA(state), 'Trả B về A') : { current: copyA(state) })
+  const select = (active: 'A' | 'B') =>
+    setHistory((h) => ({ ...h, current: { ...h.current, active } }))
   const editor = {
     draft,
     onEdit(target: Target, text: string) {
-      setState((current) => editScenario(current, target, text))
+      const label = target.year ? `Lịch ${active} · Năm ${target.year}` : 'Giả định chung'
+      setHistory((h) => record(h, editScenario(h.current, target, text), label, fieldId(target)))
     },
   }
   return (
-    <div className="planner">
+    <div className="planner" onBlurCapture={finishEdit}>
       <title>{`Planner · ${project.name} | Miningly`}</title>
       <header className="planner-header">
         <Contours />
@@ -255,14 +304,37 @@ export function Planner({ year, selectYear }: Pick<ProjectView, 'selectYear'> & 
       </header>
       <main className="container">
         {comparison && (
-          <ScenarioBar
-            active={active}
-            comparison={comparison}
-            select={(active) => setState({ ...state, active })}
-            reset={copy}
+          <ScenarioBar active={active} comparison={comparison} select={select} reset={copy}>
+            <ComparisonDialog
+              comparison={comparison}
+              year={selected.year}
+              hasError={comparisonError}
+              selectYear={selectYear}
+              review={(scenario, year, field) => {
+                pendingField.current = { year, field }
+                select(scenario)
+                selectYear(year)
+              }}
+            />
+            {undoButton}
+          </ScenarioBar>
+        )}
+        {b && active === 'B' && (
+          <Transfer
+            b={b}
+            finishEdit={finishEdit}
+            update={(b, group) =>
+              setHistory((h) =>
+                record(
+                  h,
+                  { ...h.current, b },
+                  group ? 'Chuyển quặng' : 'Đổi năm chuyển quặng',
+                  group,
+                ),
+              )
+            }
           />
         )}
-        {b && active === 'B' && <Transfer b={b} update={(b) => setState({ ...state, b })} />}
         {comparison && <ComparisonNotice comparison={comparison} hasError={comparisonError} />}
         <div className="overview">
           <div className="financials">
@@ -278,7 +350,8 @@ export function Planner({ year, selectYear }: Pick<ProjectView, 'selectYear'> & 
           editor={editor}
           balance={comparison && <Balance comparison={comparison} />}
           canReset={!!b || changed || hasError}
-          reset={() => setState(startPlanning(sampleProject))}
+          undo={!b && undoButton}
+          reset={() => setHistory({ current: startPlanning(sampleProject) })}
         />
       </main>
       <footer className="container">

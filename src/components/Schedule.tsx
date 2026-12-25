@@ -22,6 +22,7 @@ const outputs: [string, string, (plan: AnnualResult) => string][] = [
 type Props = ProjectView & {
   scenario: string
   balance?: ReactNode
+  undo?: ReactNode
   editor: Editor
   canReset: boolean
   reset: () => void
@@ -36,6 +37,7 @@ export function Schedule({
   reset,
   scenario,
   balance,
+  undo,
 }: Props) {
   const { schedule } = project
   const errors = Object.values(editor.draft.edits).filter((edit) => edit.error)
@@ -80,6 +82,7 @@ export function Schedule({
     <section className="schedule" aria-labelledby="plan-title">
       <div className="table-heading">
         <h2 id="plan-title">Kế hoạch 5 năm · {scenario}</h2>
+        {undo}
         <button className="reset" disabled={!canReset} onClick={reset}>
           <RotateCcw size={15} /> Khôi phục mẫu A
         </button>
