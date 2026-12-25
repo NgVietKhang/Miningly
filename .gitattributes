@@ -1,0 +1,2 @@
+# Preserve the exact UTF-8 BOM/CRLF download used by the Excel export test.
+examples/miningly-ab-5y-vi.csv -text whitespace=cr-at-eol

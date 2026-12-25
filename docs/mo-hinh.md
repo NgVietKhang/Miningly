@@ -174,6 +174,41 @@ Trong bảng triệu USD, cộng +11,56 và −8,69 chỉ được +2,87 vì t�
 
 [Vitest bảng dán](../src/data/paste.test.ts) · [Vitest bản lưu](../src/data/storage.test.ts) · [Kiểm tra trên Chromium](../tests/paste.spec.ts)
 
+<a id="xuat-csv"></a>
+
+### Xuất CSV và tính lại độc lập từ DAY 11
+
+[Ngăn xuất](export.webp) lấy kết quả hiện hành từ `calculateProject` hoặc `compareSchedules`. [Bộ xuất](../src/data/export.ts) chỉ ghi số và nhãn cố định, không đưa văn bản người dùng dán hoặc chuỗi nhập dở vào CSV. Tệp được tạo cục bộ từ dữ liệu đang mở kể cả khi trình duyệt chặn lưu. Khi có lỗi ở A, B, số tấn chuyển hoặc giả định chung, ngăn liệt kê nơi cần sửa và tạm ẩn nút tải. Lỗi ở lịch đang ẩn cũng cần sửa vì tệp chứa cả hai lịch. Việc tải không ghi vào lịch sử hay bộ nhớ dự án.
+
+**Định dạng.** Tên tệp ghi phạm vi `a` hoặc `ab`, kỳ `5y` và kiểu số. Đuôi `-vi.csv` dùng dấu phẩy thập phân và dấu chấm phẩy giữa các cột. Đuôi `-en.csv` dùng dấu chấm thập phân và dấu phẩy giữa các cột. Cả hai dùng nhãn tiếng Việt, UTF-8 có BOM, xuống dòng CRLF và không nhóm hàng nghìn. Trường có dấu tách cột, dấu ngoặc kép hoặc xuống dòng được bọc trong ngoặc kép, mỗi ngoặc kép bên trong được viết hai lần. Số xuất theo giá trị gốc của mô hình. Excel thường chỉ giữ 15 chữ số có nghĩa. Hãy so sánh tiền đến cent sau khi cộng, nhất là khi hàm lượng phối trộn có nhiều chữ số.
+
+**Đọc [tệp mẫu A/B](../examples/miningly-ab-5y-vi.csv).** Đặt tiêu đề ở dòng 1. Cột A–C ghi phương án hoặc giả định chung, chỉ tiêu và đơn vị. D–I lần lượt là năm 0–5. J là giá trị một giả định hoặc tổng của chỉ tiêu cộng được. K ghi nguồn ban đầu của từng lịch, kể cả sau khi sửa tay hoặc chuyển quặng. L ghi trạng thái công suất của cả phương án. Khi có vi phạm ở một trong hai lịch, phần B − A cũng kèm cảnh báo. Ô trống nghĩa là không áp dụng hoặc không xác định, chẳng hạn hệ số bóc khi không có quặng. Số 0 là một giá trị thực.
+
+| Dòng A | Dòng B | Cách kiểm tra |
+| --- | --- | --- |
+| 2–11 | Dùng chung | J2 và J3 là giới hạn mỏ và tuyển. J4 là thực thu Cu, J5–J8 là giá và chi phí. J9 là vốn ban đầu, J10 là đóng mỏ, J11 là chiết khấu theo %/năm. |
+| 12–18 | 30–36 | Quặng, đất đá, hàm lượng Cu, tổng khai thác, hệ số bóc, Cu chứa và Cu thu hồi. Năm 1, kiểm tra Cu thu hồi của A bằng `=E12*E14/100*$J$4/100`. |
+| 19–25 | 37–43 | Doanh thu, ba thành phần chi phí, chi phí vận hành, vốn và đóng mỏ. Chi phí ghi số không âm. Năm 5 của A có `=I19-I23-I25`, còn 8.400.000 USD. |
+| 26–27 | 44–45 | CF và PV trước thuế. D26 bằng −J9. J26 là tổng CF cả 6 năm. J27 là NPV. |
+| 28–29 | 46–47 | Số tấn vượt theo năm. Ở B năm 1, kiểm tra mỏ bằng `=MAX(0;E30+E31-$J$2)` và tuyển bằng `=MAX(0;E30-$J$3)`. |
+
+Tệp riêng A dừng ở dòng 29. Khi có B, dòng 48–52 lần lượt là chênh lệch quặng, đất đá, Cu chứa, CF và PV. J52 là ΔNPV. Ví dụ, chuyển 600.000 tấn cho E30 + E31 bằng 5.000.000 tấn, E46 bằng 0. Chuyển 700.000 tấn cho E46 bằng 100.000 và E47 vẫn bằng 0. Dòng tiền vẫn tính đủ 1.900.000 tấn quặng năm 1 của B.
+
+**Tính độc lập trong Excel.** Nhập vào vùng trống dưới bảng, giữ nguyên thứ tự các dòng. Nếu Excel dùng dấu phẩy giữa các đối số hàm, thay dấu chấm phẩy trong công thức bằng dấu phẩy.
+
+1. Điền dãy số 0, 1, 2, 3, 4, 5 ở D54:I54. Với A, nhập `=D26/(1+$J$11/100)^D$54` tại D55. Với B, nhập `=D44/(1+$J$11/100)^D$54` tại D56. Kéo cả hai công thức sang cột I. Năm 0 có số mũ 0 nên vốn không bị chiết khấu.
+2. Nhập `=SUM(D55:I55)` tại J55, kéo xuống J56. Tính `=J56-J55` tại J57. So với J27, J45 và J52. Có thể kiểm tra chéo A bằng `=D26+NPV($J$11/100;E26:I26)` vì hàm NPV xem giá trị đầu tiên là khoản tiền **cuối năm 1**.
+3. Đặt J11 thành 0 trong bản sao để thử. Các công thức mới cho PV bằng CF. Các ô gốc trong CSV là số tại lúc xuất, nên cần xuất lại ở 0% trong Planner nếu muốn so sánh với kết quả mới.
+
+**Kết quả đối chiếu.** Đã đọc tệp tải từ Chromium bằng bộ đọc CSV chuẩn của Python, kiểm tra đủ 12 cột và xác nhận hai kiểu dấu cho cùng dữ liệu mẫu. Dùng `Decimal` tính lại từ đầu vào, kể cả khi dán lịch có năm không quặng, sửa giá đồng và chiết khấu. Trên Chromium 360 px, sau khi trang tải xong, đã thử chặn lưu và ngắt mạng. Tệp vẫn tải được từ dữ liệu đang mở, với nguồn A từ mẫu và B từ Excel. Trong công cụ bảng tính `@oai/artifact-tool`, đã nhập tệp dấu chấm, chuyển vùng số sang kiểu số và tính hai cách từ CF như trên. Chưa thử trực tiếp trong Microsoft Excel.
+
+| Chiết khấu | A (USD) | B chuyển 400.000 tấn từ năm 4 lên 1 (USD) | B − A (USD) |
+| --- | ---: | ---: | ---: |
+| 10% | 17.812.255,75 | 20.687.960,96 | +2.875.705,21 |
+| 0% | 59.480.000,00 | 59.480.000,00 | 0,00 |
+
+[Vitest](../src/data/export.test.ts) tính lại dòng tiền từ khối lượng, hàm lượng, giá và chi phí trong CSV. [Playwright](../tests/export.spec.ts) tải và đọc tệp thật, tính PV từ CF và chiết khấu rồi so với từng năm và NPV của hai lịch. [Hướng dẫn mở trong Excel](../README.md#xuat-csv).
+
 ### Quy tắc chuyển quặng
 
 - Sao chép A sang B. Với mỗi lần dùng thanh trượt, tính lại từ trạng thái trước thao tác để tránh cộng dồn mỗi lần kéo. Nhập tay vào B không làm thay đổi A. Sửa giả định chung cập nhật cả hai.

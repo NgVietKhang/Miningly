@@ -1,0 +1,52 @@
+﻿Phương án;Chỉ tiêu;Đơn vị;Năm 0;Năm 1;Năm 2;Năm 3;Năm 4;Năm 5;Tổng / Giá trị;Nguồn lịch;Công suất toàn dự án
+Giả định chung;Công suất mỏ;t/năm;;;;;;;5000000;;
+Giả định chung;Công suất tuyển;t/năm;;;;;;;2000000;;
+Giả định chung;Thực thu Cu;%;;;;;;;90;;
+Giả định chung;Giá đồng;USD/t Cu;;;;;;;8000;;
+Giả định chung;Khai thác;USD/t vật liệu;;;;;;;3;;
+Giả định chung;Tuyển quặng;USD/t quặng;;;;;;;12;;
+Giả định chung;Chi phí cố định;USD/năm;;;;;;;4000000;;
+Giả định chung;Vốn đầu tư năm 0;USD;;;;;;;120000000;;
+Giả định chung;Đóng mỏ cuối năm 5;USD;;;;;;;8000000;;
+Giả định chung;Chiết khấu thực;%/năm;;;;;;;10;;
+A;Quặng khai thác;t;;1200000;1800000;2000000;2000000;1000000;8000000;Từ mẫu An Sơn (giả lập);Đạt công suất
+A;Đất đá bóc;t;;3200000;3200000;2800000;2400000;1400000;13000000;Từ mẫu An Sơn (giả lập);Đạt công suất
+A;Hàm lượng Cu;%;;0,65;0,7;0,6;0,65;0,55;;Từ mẫu An Sơn (giả lập);Đạt công suất
+A;Tổng khai thác;t;;4400000;5000000;4800000;4400000;2400000;21000000;Từ mẫu An Sơn (giả lập);Đạt công suất
+A;Hệ số bóc;t/t;;2,6666666666666665;1,7777777777777777;1,4;1,2;1,4;;Từ mẫu An Sơn (giả lập);Đạt công suất
+A;Đồng trong quặng;t Cu;;7800;12600;12000;13000;5500;50900;Từ mẫu An Sơn (giả lập);Đạt công suất
+A;Đồng thu hồi;t Cu;;7020;11340;10800;11700;4950;45810;Từ mẫu An Sơn (giả lập);Đạt công suất
+A;Doanh thu;USD;;56160000;90720000;86400000;93600000;39600000;366480000;Từ mẫu An Sơn (giả lập);Đạt công suất
+A;Chi phí khai thác;USD;;13200000;15000000;14400000;13200000;7200000;63000000;Từ mẫu An Sơn (giả lập);Đạt công suất
+A;Chi phí tuyển;USD;;14400000;21600000;24000000;24000000;12000000;96000000;Từ mẫu An Sơn (giả lập);Đạt công suất
+A;Chi phí cố định;USD;;4000000;4000000;4000000;4000000;4000000;20000000;Từ mẫu An Sơn (giả lập);Đạt công suất
+A;Chi phí vận hành;USD;;31600000;40600000;42400000;41200000;23200000;179000000;Từ mẫu An Sơn (giả lập);Đạt công suất
+A;Vốn đầu tư;USD;120000000;;;;;;120000000;Từ mẫu An Sơn (giả lập);Đạt công suất
+A;Chi phí đóng mỏ;USD;;0;0;0;0;8000000;8000000;Từ mẫu An Sơn (giả lập);Đạt công suất
+A;Dòng tiền trước thuế (CF);USD;-120000000;24560000;50120000;44000000;52400000;8400000;59480000;Từ mẫu An Sơn (giả lập);Đạt công suất
+A;PV từng năm, tổng là NPV trước thuế;USD;-120000000;22327272,727272727;41421487,60330578;33057851,239669412;35789905,0611297;5215739,113696902;17812255,74507451;Từ mẫu An Sơn (giả lập);Đạt công suất
+A;Vượt công suất mỏ;t;;0;0;0;0;0;0;Từ mẫu An Sơn (giả lập);Đạt công suất
+A;Vượt công suất tuyển;t;;0;0;0;0;0;0;Từ mẫu An Sơn (giả lập);Đạt công suất
+B;Quặng khai thác;t;;1600000;1800000;2000000;1600000;1000000;8000000;Từ mẫu An Sơn (giả lập);Đạt công suất
+B;Đất đá bóc;t;;3200000;3200000;2800000;2400000;1400000;13000000;Từ mẫu An Sơn (giả lập);Đạt công suất
+B;Hàm lượng Cu;%;;0,65;0,7;0,6;0,65;0,55;;Từ mẫu An Sơn (giả lập);Đạt công suất
+B;Tổng khai thác;t;;4800000;5000000;4800000;4000000;2400000;21000000;Từ mẫu An Sơn (giả lập);Đạt công suất
+B;Hệ số bóc;t/t;;2;1,7777777777777777;1,4;1,5;1,4;;Từ mẫu An Sơn (giả lập);Đạt công suất
+B;Đồng trong quặng;t Cu;;10400;12600;12000;10400;5500;50900;Từ mẫu An Sơn (giả lập);Đạt công suất
+B;Đồng thu hồi;t Cu;;9360;11340;10800;9360;4950;45810;Từ mẫu An Sơn (giả lập);Đạt công suất
+B;Doanh thu;USD;;74880000;90720000;86400000;74880000;39600000;366480000;Từ mẫu An Sơn (giả lập);Đạt công suất
+B;Chi phí khai thác;USD;;14400000;15000000;14400000;12000000;7200000;63000000;Từ mẫu An Sơn (giả lập);Đạt công suất
+B;Chi phí tuyển;USD;;19200000;21600000;24000000;19200000;12000000;96000000;Từ mẫu An Sơn (giả lập);Đạt công suất
+B;Chi phí cố định;USD;;4000000;4000000;4000000;4000000;4000000;20000000;Từ mẫu An Sơn (giả lập);Đạt công suất
+B;Chi phí vận hành;USD;;37600000;40600000;42400000;35200000;23200000;179000000;Từ mẫu An Sơn (giả lập);Đạt công suất
+B;Vốn đầu tư;USD;120000000;;;;;;120000000;Từ mẫu An Sơn (giả lập);Đạt công suất
+B;Chi phí đóng mỏ;USD;;0;0;0;0;8000000;8000000;Từ mẫu An Sơn (giả lập);Đạt công suất
+B;Dòng tiền trước thuế (CF);USD;-120000000;37280000;50120000;44000000;39680000;8400000;59480000;Từ mẫu An Sơn (giả lập);Đạt công suất
+B;PV từng năm, tổng là NPV trước thuế;USD;-120000000;33890909,090909086;41421487,60330578;33057851,239669412;27101973,908885997;5215739,113696902;20687960,956467185;Từ mẫu An Sơn (giả lập);Đạt công suất
+B;Vượt công suất mỏ;t;;0;0;0;0;0;0;Từ mẫu An Sơn (giả lập);Đạt công suất
+B;Vượt công suất tuyển;t;;0;0;0;0;0;0;Từ mẫu An Sơn (giả lập);Đạt công suất
+B − A;Quặng khai thác;t;;400000;0;0;-400000;0;0;;Đạt công suất
+B − A;Đất đá bóc;t;;0;0;0;0;0;0;;Đạt công suất
+B − A;Đồng trong quặng;t Cu;;2600;0;0;-2600;0;0;;Đạt công suất
+B − A;Dòng tiền trước thuế (CF);USD;0;12720000;0;0;-12720000;0;0;;Đạt công suất
+B − A;PV từng năm, tổng là NPV trước thuế;USD;0;11563636,36363636;0;0;-8687931,1522437;0;2875705,2113926746;;Đạt công suất

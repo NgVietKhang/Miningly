@@ -1,0 +1,117 @@
+.file-actions,
+.export-actions,
+.export-warnings b,
+.export-summary > div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.file-actions .outline-button {
+  gap: 8px;
+  white-space: nowrap;
+  background: var(--forest);
+}
+.file-actions .outline-button:hover {
+  background: #195447;
+}
+.export-form {
+  font-size: 14px;
+}
+.export-summary {
+  margin-top: 16px;
+  background: var(--tint);
+}
+.export-summary > div,
+.export-actions {
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 10px;
+  padding: 10px 14px;
+}
+.export-summary > div + div {
+  border-top: 1px solid var(--line);
+}
+.export-delta {
+  background: var(--forest);
+  color: var(--cream);
+}
+.export-delta strong {
+  color: #ffaf77;
+  font-size: 17px;
+}
+.export-warnings {
+  margin: 12px 0 0;
+  padding: 12px;
+  color: #883507;
+  background: #fff0dd;
+  border-left: 3px solid var(--copper-dark);
+  line-height: 1.65;
+  list-style-position: inside;
+}
+.planner .export-form label {
+  display: block;
+  font-weight: 700;
+  padding: 18px 0 8px;
+}
+.export-form select {
+  width: 100%;
+  background: white;
+  color: var(--ink);
+  border: 1px solid #84988f;
+  border-radius: 6px;
+  min-height: 44px;
+  padding-inline: 8px;
+  font: inherit;
+}
+.export-actions {
+  border-top: 1px solid var(--line);
+  margin-top: 16px;
+  padding: 16px 0 0;
+}
+.export-actions code {
+  font: 500 13px var(--mono);
+}
+.export-actions .primary-button {
+  min-height: 46px;
+  gap: 8px;
+  padding-inline: 18px;
+  font-size: 15px;
+}
+@media (max-width: 940px) {
+  .file-actions .outline-button {
+    padding-inline: 12px;
+    font-size: 13px;
+  }
+  .project-head .project-title {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+}
+@media (max-width: 540px) {
+  .project-head .project-tools {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+  }
+  .file-actions > button {
+    flex: 1;
+  }
+  .project-tools .save-state {
+    text-align: left;
+  }
+  .export-form {
+    font-size: 13px;
+  }
+  .export-summary > div {
+    padding: 8px 10px;
+  }
+  .export-summary strong {
+    margin-left: auto;
+  }
+  .export-actions code {
+    font-size: 12px;
+  }
+  .export-actions .primary-button {
+    padding-inline: 12px;
+  }
+}

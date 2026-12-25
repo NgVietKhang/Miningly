@@ -17,6 +17,8 @@ import {
   Transfer,
 } from '../components/Scenarios'
 import { usePlanner } from '../data/usePlanner'
+import { ExportCsv } from '../components/ExportCsv'
+import { exportIssues } from '../data/export'
 import { PasteSchedule } from '../components/PasteSchedule'
 import { calculateProject } from '../domain/production'
 import { CapacityNotice } from '../components/DraftResults'
@@ -262,9 +264,8 @@ export function Planner({ year, selectYear }: Pick<ProjectView, 'selectYear'> & 
   })
   const edits = Object.values(draft.edits)
   const hasError = edits.some((edit) => edit.error) || (active === 'B' && !!b?.error)
-  const comparisonError =
-    !!b?.error ||
-    [...Object.values(a.edits), ...Object.values(b?.edits ?? {})].some((edit) => edit.error)
+  const issues = exportIssues(state)
+  const comparisonError = issues.length > 0
   const copy = () =>
     setHistory(b ? record(history, copyA(state), 'Trả B về A') : { current: copyA(state) })
   const select = (active: 'A' | 'B') =>
@@ -308,15 +309,21 @@ export function Planner({ year, selectYear }: Pick<ProjectView, 'selectYear'> & 
               </p>
             </div>
             <div className="project-tools">
-              <PasteSchedule
-                scenario={active}
-                inputs={a.inputs}
-                apply={(schedule) =>
-                  setHistory((h) =>
-                    record(h, replaceSchedule(h.current, schedule), 'Dán lịch ' + active),
-                  )
-                }
-              />
+              <div className="file-actions">
+                <PasteSchedule
+                  scenario={active}
+                  inputs={a.inputs}
+                  apply={(schedule) =>
+                    setHistory((h) =>
+                      record(h, replaceSchedule(h.current, schedule), 'Dán lịch ' + active),
+                    )
+                  }
+                />
+                <ExportCsv
+                  report={{ a: comparison?.a ?? calculated, comparison, imported: state.imported }}
+                  issues={issues}
+                />
+              </div>
               <div role="status" className="save-state">
                 {warning
                   ? warning + ' Tạm ngừng lưu. Khôi phục mẫu A để xóa bản cũ và thử lại.'

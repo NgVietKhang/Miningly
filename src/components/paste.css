@@ -22,12 +22,6 @@
   gap: 8px;
   max-width: 40%;
 }
-.paste-open {
-  background: var(--forest);
-}
-.paste-open:hover {
-  background: #195447;
-}
 .save-state {
   color: #dbebe1;
   background: #072e28e6;
