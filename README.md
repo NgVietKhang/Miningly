@@ -4,15 +4,19 @@
 
 Miningly giúp sinh viên và kỹ sư mine planning thử trả lời câu hỏi đó trên cùng một màn hình. Người dùng lập lịch sản lượng theo năm, thử một phương án khác rồi so sánh công suất, dòng tiền và giá trị hiện tại ròng (NPV).
 
-**Đã hoàn thành DAY 14.** Chuyển 400.000 tấn từ năm 4 lên năm 1 để xem vì sao NPV tăng và còn có thể chuyển thêm bao nhiêu. Đã kiểm tra luồng bằng bàn phím và chạm giả lập. **Chưa đo mục tiêu 3 phút với người dùng mới.** Mỏ đồng An Sơn, địa hình và số liệu mẫu đều là giả lập.
+**DAY 15 · Demo cục bộ đã qua kiểm tra.** Chuyển 400.000 tấn quặng từ năm 4 lên năm 1 để thấy vì sao NPV tăng **2.875.705,21 USD** ở 10%. Thử 700.000 tấn để tìm giới hạn mỏ. Mỏ đồng An Sơn, địa hình và số liệu mẫu đều là giả lập. Chưa triển khai công khai và chưa đo mục tiêu 3 phút với người dùng mới.
 
-[Thử bằng phím hoặc chạm](#tuong-tac) · [Kịch bản 3 phút](docs/thu-nghiem-3-phut.md) · [Biên bản DAY 14](docs/kiem-chung-3-phut.md) · [Bài tập 0%](#chiet-khau) · [Xuất CSV](#xuat-csv) · [Dán bảng](#dan-excel) · [So sánh A/B](#so-sanh) · [Tiếp tục DAY 15](docs/day-15.md)
+[Mở demo và xem kết quả DAY 15](docs/phat-hanh.md) · [Thử bằng phím hoặc chạm](#tuong-tac) · [Kịch bản 3 phút](docs/thu-nghiem-3-phut.md) · [Biên bản DAY 14](docs/kiem-chung-3-phut.md) · [Bài tập 0%](#chiet-khau) · [Xuất CSV](#xuat-csv) · [Dán bảng](#dan-excel) · [So sánh A/B](#so-sanh)
 
 ![Trang chủ Miningly với mỏ lộ thiên và dữ liệu năm 1 của An Sơn](docs/landing.webp)
 
 [Biểu đồ dòng tiền](docs/cash-flow.webp) · [Giải thích NPV](docs/npv.webp) · [Bốn cảnh báo trên máy tính](docs/planner.webp) · [Ngăn giả định](docs/assumptions.webp) · [Mẫu A trên tablet](docs/planner-tablet.webp) · [Năm 1 trên điện thoại](docs/planner-mobile.webp) · [Bản thiết kế cho các mốc tiếp theo](docs/miningly.png) · [Lịch khai thác CSV](examples/miningly-cu-5y.csv) · [Giả định mẫu JSON](examples/miningly-cu-assumptions.json) · [Công thức và ca kiểm thử](docs/mo-hinh.md) · [Quy ước làm việc](AGENTS.md)
 
 ## Chạy thử
+
+**Từ gói ZIP** · Giải nén toàn bộ, mở terminal trong thư mục có `demo.mjs`, chạy `node demo.mjs` rồi mở [trang chủ](http://127.0.0.1:4173/) hoặc [Planner năm 3](http://127.0.0.1:4173/planner?year=3). [Hướng dẫn nhanh](docs/MO-DEMO.txt) · [Ảnh bản demo](docs/demo-transfer-1440.webp).
+
+**Từ mã nguồn** · Các liên kết bên dưới dùng cổng 5173 của máy chủ phát triển. Để chạy bản production tại cổng 4173 sau khi cài thư viện, dùng `npm run build` rồi `node demo.mjs`.
 
 Dùng Node.js 22.12+ thuộc nhánh 22 hoặc Node.js 24 trở lên và npm. Đã kiểm tra trên Node.js 24.
 
@@ -184,10 +188,10 @@ Nếu chuyển **600.000 tấn**, năm 1 vừa chạm công suất mỏ 5 triệ
 | --- | --- |
 | `npm run lint` | ESLint cho TypeScript và React Hooks |
 | `npm test` | Vitest kiểm tra CSV, JSON, bản nháp, từng năm, tổng 5 năm và các trường hợp biên |
-| `npm run build` | Kiểm tra TypeScript và tạo bản production trong `dist/` |
-| `npm run test:e2e` | Build rồi chạy Playwright trên Chromium ở cổng 4173, gồm luồng bàn phím, chạm, nhiều độ rộng và kiểm tra tự động bằng axe |
+| `npm run build` | Kiểm tra TypeScript và tạo bản production kèm giấy phép trong `dist/` |
+| `npm run test:e2e` | Build rồi chạy Playwright trên máy chủ demo cổng 4173, gồm đường dẫn, bàn phím, chạm, nhiều độ rộng và axe trên Chromium |
 
-Playwright dùng `CHROMIUM_PATH` nếu được đặt hoặc `/usr/bin/chromium` nếu có. Trên máy chưa có Chromium, chạy `npx playwright install chromium` trước lần kiểm thử đầu tiên. Nếu chạy đồng thời ba tiến trình Chromium bị quá thời gian, dùng `npm run test:e2e -- --workers=1 --timeout=90000` để kiểm tra tuần tự. Khi triển khai trên máy chủ tĩnh, chuyển yêu cầu trực tiếp tới `/planner` về `index.html`.
+Playwright dùng `CHROMIUM_PATH` nếu được đặt hoặc `/usr/bin/chromium` nếu có. Trên máy chưa có Chromium, chạy `npx playwright install chromium` trước lần kiểm thử đầu tiên. Nếu chạy đồng thời ba tiến trình Chromium bị quá thời gian, dùng `npm run test:e2e -- --workers=1 --timeout=90000` để kiểm tra tuần tự. Xem [cách chạy trực tiếp từ gói giải nén, cấu hình máy chủ tĩnh và quay lại bản cũ](docs/phat-hanh.md).
 
 - [Hàm tính](src/domain/production.ts) độc lập với React. `production` tính sản lượng và kinh tế vận hành một năm. `calculateProject` trả về năm 0 riêng, lịch 5 năm, tổng dòng tiền, NPV và các vi phạm công suất. `compareProjects` tính A và B với cùng giả định. Khối lượng dùng tấn hệ mét, tiền dùng USD, các trường `_pct` dùng phần trăm. Chỉ làm tròn khi hiển thị.
 - [Chuyển quặng](src/domain/transfer.ts) tạo lịch mới, phối trộn theo khối lượng và kiểm tra tổng quặng lẫn đồng chứa. [Kiểm thử chuyển quặng](src/domain/transfer.test.ts) bao phủ cả 20 cặp năm khác nhau. [Kiểm thử dự án](src/domain/project.test.ts) đối chiếu dòng tiền và giá trị hiện tại từng năm, NPV và hai giới hạn công suất.
@@ -257,18 +261,18 @@ Lấy cảm hứng từ **bản đồ tầng khai thác và sổ tính của k�
 | [12](docs/day-12.md) | **Đã xong** · Giải thích chỉ số theo năm và bài tập chiết khấu 0% | Dự đoán và đối chiếu NPV trên A hoặc A/B. Phân biệt nhận tiền sớm với tiết kiệm chi phí. |
 | [13](docs/day-13.md) | **Đã xong** · Tinh chỉnh tương tác, bàn phím và mobile | [Tìm giới hạn ngay khi chỉnh B](#tuong-tac), đến đúng ô, xoay khi nhập và quay lại so sánh. Đã thử trên Chromium với bàn phím và cảm ứng giả lập. |
 | [14](docs/day-14.md) | **Đã xong phần tự kiểm tra** · Chạy kịch bản 3 phút, sửa lỗi thao tác và đối chiếu CSV | [Biên bản và ảnh](docs/kiem-chung-3-phut.md). Chưa có người tham gia, chưa kết luận về 180 giây. |
-| [15](docs/day-15.md) | Dự phòng sửa lỗi, kiểm tra bản build, phát hành bản demo | Mở phiên mới, chạy lại ví dụ chuẩn, kiểm tra CSV và chỉ dùng dữ liệu giả lập trên demo. |
+| [15](docs/day-15.md) | **Đã xong phần demo cục bộ** · Sửa lỗi mở lại ngăn, kiểm tra build và đóng gói | [Biên bản DAY 15](docs/phat-hanh.md) · 164 ca Vitest, 171 ca Playwright trên gói giải nén, 16 CSV. Chờ đích triển khai công khai được phép. |
 
 ### Tiêu chí ra mắt
 
-- Người lần đầu mở mỏ mẫu có thể tạo B, tìm giới hạn năm 1 và giải thích chênh lệch NPV trong **3 phút**. Đây là mục tiêu cần đo khi thử với người dùng.
-- Các ca tính chuẩn qua kiểm thử. Trên giao diện và trong CSV, người đọc đều nhận ra phương án nào vượt ngưỡng và con số nào là giả định.
-- Dùng được bằng bàn phím trên laptop và thao tác chạm ở 360 px. Đổi tab biểu đồ, mở cách tính hoặc tải lại không làm mất phương án.
+- **Chưa đo với người mới.** Cần quan sát từng người tự tạo B, tìm giới hạn năm 1 và giải thích chênh lệch NPV trong **3 phút** theo [phiếu thử](docs/thu-nghiem-3-phut.md).
+- **Đạt với dữ liệu mẫu.** Đã đối chiếu công suất, CF, PV, NPV và giả định trên giao diện và trong cả hai kiểu CSV. [Ngăn xuất 360 px](docs/demo-export-360.webp) chỉ rõ B vượt công suất mỏ năm 1.
+- **Đạt trên Chromium giả lập.** Đã thử bàn phím và chạm, gồm 360 px. Đổi biểu đồ, mở cách tính và tải lại giữ phương án. Cần thử tiếp trên thiết bị thật.
 
 ### Giữ tiến độ
 
 Dự án dùng **React + TypeScript + Vite**, mô-đun tính toán độc lập với UI, Vitest cho phép tính và Playwright cho luồng chính. Biểu đồ 5 năm dùng các nút HTML và CSS để có thể chọn cột bằng bàn phím. Lưu JSON có phiên bản trong trình duyệt, hiển thị trạng thái lưu và khuyến khích xuất bản sao trước khi đổi thiết bị.
 
-DAY 14 đã kiểm tra bản build trên Chromium ở desktop, tablet và mobile 360/390 px cả hai hướng. Chưa thử trên thiết bị di động thật. Khi có người tham gia lần đầu, dùng [phiếu quan sát](docs/thu-nghiem-3-phut.md) để đo riêng từng lượt. DAY 15 tập trung vào kiểm tra phát hành demo.
+Trước khi công bố URL, kiểm tra lại đường dẫn trực tiếp, tài nguyên, lưu và xuất CSV trên đích triển khai theo [hướng dẫn DAY 15](docs/phat-hanh.md). Ưu tiên tiếp theo là thử với người mới và đo mục tiêu 180 giây trên thiết bị thật.
 
 **Sau bản đầu**, ưu tiên phân tích độ nhạy giá đồng và chi phí, rồi mở rộng số năm và mô hình tồn kho. Chỉ thêm lịch theo tuần hoặc đội xe khi có nhu cầu chi tiết hơn. Hoãn tài khoản, cộng tác trực tuyến, trợ lý AI, mô hình khối 3D và tự tối ưu trình tự khai thác.
