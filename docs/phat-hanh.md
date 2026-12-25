@@ -1,6 +1,6 @@
 # DAY 15 · Demo Miningly với mỏ An Sơn
 
-**Đã kiểm tra gói chạy cục bộ. Chưa triển khai công khai.** Bản build dùng mã nguồn `ab16500` và dữ liệu giả lập. Chưa có đích công khai được chủ repo chỉ định nên chưa có URL để nghiệm thu trên máy chủ thật.
+**Đã kiểm tra gói chạy cục bộ và bản dành cho GitHub Pages.** Gói ZIP DAY 15 dùng mã nguồn `ab16500` và dữ liệu giả lập. Bản Pages có đường dẫn riêng. Xem [lượt chạy trên GitHub](https://github.com/NgVietKhang/Miningly/actions/workflows/pages.yml) để biết trạng thái triển khai hiện tại.
 
 [Hướng dẫn nhanh](MO-DEMO.txt) · [Thao tác mẫu](../README.md#tuong-tac) · [Công thức và giới hạn](mo-hinh.md) · [Phiếu thử 3 phút](thu-nghiem-3-phut.md)
 
@@ -86,7 +86,18 @@ Khi có `MININGLY_DEMO_DIR`, Playwright chạy trực tiếp `node demo.mjs` t�
 
 SHA-256 của ZIP đã kiểm tra là `448511666280d24af4de22edeaae49d56f74bb59bfa1c1aa91b41e13faa6415d`. Gói tạo lại có thể khác mã do thời gian sửa tệp. So sánh nội dung giải nén để đối chiếu.
 
-## Triển khai và kiểm tra sau triển khai
+<a id="github-pages"></a>
+
+## GitHub Pages từ main
+
+[Workflow Pages](../.github/workflows/pages.yml) chạy khi push lên `main` hoặc chọn **Run workflow → main**. Đặt **Settings → Pages → Source → GitHub Actions** và kiểm tra tài khoản cho phép chạy Actions cũng như xuất bản Pages từ repo riêng tư. Giữ nguyên quyền riêng tư của repo. Chỉ thư mục `dist-pages/Miningly/` được đưa vào gói triển khai.
+
+- **build** chạy lint, Vitest, dựng website và chạy [Playwright cho Pages](../tests/pages.smoke.ts) trên máy chủ tĩnh. Để thử cục bộ, cài Node.js 24, Python 3 và Chromium, chạy `npm ci`, `npm run build:pages` rồi `npm run test:pages`.
+- **deploy** dùng môi trường `github-pages`. Chỉ bước triển khai cần quyền ghi Pages và cấp mã định danh OIDC. Website dùng tiền tố `/Miningly/`. Tệp `planner/index.html` cho phép mở thẳng `/Miningly/planner?year=3` kể cả khi máy chủ thêm dấu gạch chéo trước `?year=3`. Tệp `404.html` hiển thị trang báo lỗi của ứng dụng.
+- **verify** chạy lại kiểm thử từ URL do GitHub trả về. Mở trang chủ, vào thẳng Planner, tải lại năm 3, kiểm tra 44,00 triệu USD, quay lại qua logo, tạo B, chuyển 400.000 → 600.000 → 700.000 t, tải lại và kiểm tra cả hai định dạng CSV. Để chạy lại độc lập trên Bash, đặt `MININGLY_PAGES_URL` bằng URL gốc của website có cả `/Miningly/` rồi chạy `npm run test:pages`.
+- Nếu triển khai gặp lỗi, xem bước thất bại trong **Actions**. Khi không có bước nào khởi chạy, đọc **Annotations** và kiểm tra trạng thái tài khoản. Sau khi xử lý, chạy lại workflow từ `main`. Chỉ xác nhận demo công khai khi kiểm tra được từ phiên chưa đăng nhập. Để quay lại bản đã chạy ổn định, hoàn tác thay đổi gây lỗi bằng commit mới trên `main` và kiểm tra lại cả ba bước.
+
+## Triển khai tại gốc website riêng và kiểm tra sau triển khai
 
 1. Khi có đích được phép, lưu bản đang phục vụ cùng cấu hình chuyển hướng và mã commit. Đưa **nội dung bên trong** `dist/` lên thư mục gốc của một website riêng. Tài nguyên dùng đường dẫn tuyệt đối từ `/`. Không đưa repo, máy chủ cục bộ hay dữ liệu thử lên máy chủ web.
 2. Ưu tiên tệp tĩnh có thật. Với đường dẫn trang không có phần mở rộng, trả `index.html` tại chỗ, giữ đường dẫn và query. Trong `/assets/` và với tệp có đuôi bị thiếu, trả 404. Cho trình duyệt kiểm tra lại HTML mỗi lần mở. Khi thay phiên bản, giữ tài nguyên cũ tới khi các phiên đang dùng hết hạn.

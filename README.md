@@ -4,7 +4,7 @@
 
 Miningly giúp sinh viên và kỹ sư mine planning thử trả lời câu hỏi đó trên cùng một màn hình. Người dùng lập lịch sản lượng theo năm, thử một phương án khác rồi so sánh công suất, dòng tiền và giá trị hiện tại ròng (NPV).
 
-**DAY 15 · Demo cục bộ đã qua kiểm tra.** Chuyển 400.000 tấn quặng từ năm 4 lên năm 1 để thấy vì sao NPV tăng **2.875.705,21 USD** ở 10%. Thử 700.000 tấn để tìm giới hạn mỏ. Mỏ đồng An Sơn, địa hình và số liệu mẫu đều là giả lập. Chưa triển khai công khai và chưa đo mục tiêu 3 phút với người dùng mới.
+**DAY 15 · Demo cục bộ đã qua kiểm tra.** Chuyển 400.000 tấn quặng từ năm 4 lên năm 1 để thấy vì sao NPV tăng **2.875.705,21 USD** ở 10%. Thử 700.000 tấn để tìm giới hạn mỏ. Mỏ đồng An Sơn, địa hình và số liệu mẫu đều là giả lập. Bản dành cho [GitHub Pages](docs/phat-hanh.md#github-pages) đã qua kiểm tra cục bộ. Chưa xác nhận URL công khai và chưa đo mục tiêu 3 phút với người dùng mới.
 
 [Mở demo và xem kết quả DAY 15](docs/phat-hanh.md) · [Thử bằng phím hoặc chạm](#tuong-tac) · [Kịch bản 3 phút](docs/thu-nghiem-3-phut.md) · [Biên bản DAY 14](docs/kiem-chung-3-phut.md) · [Bài tập 0%](#chiet-khau) · [Xuất CSV](#xuat-csv) · [Dán bảng](#dan-excel) · [So sánh A/B](#so-sanh)
 
@@ -189,6 +189,7 @@ Nếu chuyển **600.000 tấn**, năm 1 vừa chạm công suất mỏ 5 triệ
 | `npm run lint` | ESLint cho TypeScript và React Hooks |
 | `npm test` | Vitest kiểm tra CSV, JSON, bản nháp, từng năm, tổng 5 năm và các trường hợp biên |
 | `npm run build` | Kiểm tra TypeScript và tạo bản production kèm giấy phép trong `dist/` |
+| `npm run build:pages` và `npm run test:pages` | Dựng website tại `/Miningly/`, thử mở thẳng và tải lại Planner, chuyển quặng, lưu và tải hai kiểu CSV trên máy chủ tĩnh Python 3 |
 | `npm run test:e2e` | Build rồi chạy Playwright trên máy chủ demo cổng 4173, gồm đường dẫn, bàn phím, chạm, nhiều độ rộng và axe trên Chromium |
 
 Playwright dùng `CHROMIUM_PATH` nếu được đặt hoặc `/usr/bin/chromium` nếu có. Trên máy chưa có Chromium, chạy `npx playwright install chromium` trước lần kiểm thử đầu tiên. Nếu chạy đồng thời ba tiến trình Chromium bị quá thời gian, dùng `npm run test:e2e -- --workers=1 --timeout=90000` để kiểm tra tuần tự. Xem [cách chạy trực tiếp từ gói giải nén, cấu hình máy chủ tĩnh và quay lại bản cũ](docs/phat-hanh.md).
@@ -261,7 +262,7 @@ Lấy cảm hứng từ **bản đồ tầng khai thác và sổ tính của k�
 | [12](docs/day-12.md) | **Đã xong** · Giải thích chỉ số theo năm và bài tập chiết khấu 0% | Dự đoán và đối chiếu NPV trên A hoặc A/B. Phân biệt nhận tiền sớm với tiết kiệm chi phí. |
 | [13](docs/day-13.md) | **Đã xong** · Tinh chỉnh tương tác, bàn phím và mobile | [Tìm giới hạn ngay khi chỉnh B](#tuong-tac), đến đúng ô, xoay khi nhập và quay lại so sánh. Đã thử trên Chromium với bàn phím và cảm ứng giả lập. |
 | [14](docs/day-14.md) | **Đã xong phần tự kiểm tra** · Chạy kịch bản 3 phút, sửa lỗi thao tác và đối chiếu CSV | [Biên bản và ảnh](docs/kiem-chung-3-phut.md). Chưa có người tham gia, chưa kết luận về 180 giây. |
-| [15](docs/day-15.md) | **Đã xong phần demo cục bộ** · Sửa lỗi mở lại ngăn, kiểm tra build và đóng gói | [Biên bản DAY 15](docs/phat-hanh.md) · 164 ca Vitest, 171 ca Playwright trên gói giải nén, 16 CSV. Chờ đích triển khai công khai được phép. |
+| [15](docs/day-15.md) | **Đã xong phần demo cục bộ** · Sửa lỗi mở lại ngăn, kiểm tra build và đóng gói | [Biên bản DAY 15](docs/phat-hanh.md) · 164 ca Vitest, 171 ca Playwright trên gói giải nén, 16 CSV. Đã chọn GitHub Pages từ `main`. |
 
 ### Tiêu chí ra mắt
 
