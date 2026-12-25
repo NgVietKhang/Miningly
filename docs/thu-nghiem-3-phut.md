@@ -2,7 +2,7 @@
 
 [Tiến độ](../README.md) · [Prompt DAY 14](day-14.md) · [Số chuẩn](mo-hinh.md#4-số-chuẩn-để-đối-chiếu)
 
-**Mục tiêu** là kiểm tra từng người mới có tự tạo được B, tìm ra giới hạn năm 1 và giải thích đúng chênh lệch NPV trong 180 giây. Đây là kịch bản chuẩn bị cho DAY 14. Chưa có số đo từ người dùng.
+**Mục tiêu** là kiểm tra từng người mới có tự tạo được B, tìm ra giới hạn năm 1 và giải thích đúng chênh lệch NPV trong 180 giây. DAY 14 đã tự kiểm tra luồng. Chưa có số đo từ người dùng. Chỉ đọc phần đề bài cho người thử.
 
 ## Chuẩn bị
 
@@ -37,3 +37,5 @@ Bắt đầu khi đọc xong và người thử được thao tác trên trang c
 - **Đạt** khi cả ba phần đúng, không trợ giúp và không quá 180 giây. Báo riêng từng lượt. Nếu chỉ tự kiểm tra hoặc chạy Playwright, ghi “chưa đo với người dùng”. Không suy ra tỷ lệ thành công chung từ hai lượt.
 
 Sau khi dừng đồng hồ, hỏi người thử điều gì khiến họ ngập ngừng. Có thể kiểm tra thêm đường từ cảnh báo đến ô cần sửa, quay về so sánh, hoàn tác và dự đoán ở 0%. Ghi riêng nhận xét và giả thuyết cải tiến. Đạt công suất chưa xác nhận có thể tiếp cận quặng theo trình tự khai thác.
+
+**Theo dõi sau DAY 14.** Ghi cách người thử phân biệt tổng mức chuyển với phần có thể chuyển thêm, cách xử lý dấu nhóm và lời giải thích bằng ngôn ngữ của họ. Tách gợi ý có sẵn trong giao diện khỏi trợ giúp của người quan sát. [Biên bản tự kiểm tra và các giả thuyết cần kiểm chứng](kiem-chung-3-phut.md).

@@ -254,6 +254,21 @@ Sau lần chuyển 700.000 tấn, [sửa đất đá năm 1](interaction-360.web
 
 **Đối chiếu CSV trên Chromium ở 360 px giả lập.** Với B chuyển 400.000 tấn, sau đó với B giảm thêm 200.000 tấn đất đá năm 2, đã tải CSV trước và sau khi thử bài tập 0% ở từng trạng thái. Từng cặp tệp giống nhau đến từng byte, bản lưu giữ nguyên. Sau khi hoàn tác lần giảm bóc và tải lại, CSV trùng với tệp trước khi giảm. Đọc dòng 26 và 44 bằng Python `csv`, tính lại PV bằng `Decimal` cho kết quả khớp [bảng đối chiếu](#chiet-khau) ở 10% và 0%.
 
+<a id="gioi-han-chuyen"></a>
+
+### Mức chuyển tối đa tại năm nhận từ DAY 14
+
+[Planner](../src/components/Scenarios.tsx) hiển thị **tổng số tấn có thể chuyển trong lần thử hiện tại** nếu giữ lịch bóc và muốn năm đích đạt cả hai công suất. Mức này phụ thuộc vào lượng quặng sẵn có ở nguồn trước khi thử và khoảng trống ở đích trước khi nhận quặng. Các năm khác vẫn phải kiểm tra riêng.
+
+Gọi `x` là số tấn đã chuyển hợp lệ. Mỗi tấn chuyển đến chiếm một tấn công suất mỏ và một tấn công suất tuyển. Từ `capacityUsage` của B sau khi chuyển, lấy hai số dư có dấu `m` (mỏ) và `p` (tuyển), tính bằng tấn. Số dư âm nghĩa là đã vượt. Với `S` là số tấn quặng ban đầu ở nguồn, mức chuyển tối đa là `min(S, x + floor(m), x + floor(p))`. Làm tròn xuống vì chỉ chuyển tấn nguyên. Giá trị âm cho biết năm nhận đã quá tải ngay trước khi chuyển. Khi đó Planner báo tình trạng này thay cho một mức chuyển.
+
+- [Chuyển 400.000 tấn từ năm 4 lên năm 1](transfer.webp) cho `S = 2.000.000`, `m = 200.000`, `p = 400.000`. Mức tối đa là **600.000 tấn**, tức còn chuyển thêm được 200.000 tấn. Khi thử 700.000 tấn, `m = −100.000` nên mức tối đa vẫn là 600.000 tấn. Thanh trượt vẫn cho thử tới 800.000 tấn. Mô hình giữ nguyên sản lượng vượt ngưỡng.
+- Hạ riêng công suất tuyển xuống 1.500.000,75 t/năm thì quặng năm 1 từ mốc 1.200.000 tấn chỉ tăng được 300.000 tấn nguyên. Khi sửa tay trong bảng B, lịch vừa sửa trở thành mốc mới. Mức chuyển cũng tính lại theo mốc đó.
+- Nếu nhập `412345`, thanh chỉ vạch gần nhất là 400.000 tấn. Tab đến thanh vẫn giữ 412.345 tấn. Chọn lại vạch đó mới áp dụng 400.000 tấn. Home và End cũng áp dụng đúng hai đầu thanh khi số đang nhập nằm ngoài khoảng trượt.
+- Ô số giữ quy tắc nhập liền chữ số. Khi gõ từng ký tự của `400.000`, tiền tố hợp lệ cuối cùng là `400`. Dán cả chuỗi sai trong một lần giữ giá trị hợp lệ trước khi dán. Với cách nhóm hàng nghìn bằng dấu chấm, Planner [đề nghị bỏ dấu](transfer-360.webp) nếu số sau khi bỏ dấu qua kiểm tra chuyển quặng. Chỉ khi xác nhận mới dùng số đó. Nếu bỏ qua lỗi rồi tải lại, bản lưu chỉ có số hợp lệ gần nhất.
+
+Trong [So sánh theo năm](timing.webp), khi tổng khối lượng giữ nguyên và hai thay đổi dòng tiền bù nhau, Planner nêu khoản nhận sớm hoặc muộn theo hai năm có chênh lệch. Ở 0% xem tổng dòng tiền. Khi giảm lượng bóc, kiểm tra thêm chi phí và khả năng tiếp cận quặng. [Biên bản DAY 14 và kết quả CSV](kiem-chung-3-phut.md) · [Kiểm thử trình duyệt](../tests/transfer.spec.ts).
+
 ### Quy tắc chuyển quặng
 
 - Sao chép A sang B. Với mỗi lần dùng thanh trượt, tính lại từ trạng thái trước thao tác để tránh cộng dồn mỗi lần kéo. Nhập tay vào B không làm thay đổi A. Sửa giả định chung cập nhật cả hai.

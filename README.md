@@ -4,7 +4,9 @@
 
 Miningly giúp sinh viên và kỹ sư mine planning thử trả lời câu hỏi đó trên cùng một màn hình. Người dùng lập lịch sản lượng theo năm, thử một phương án khác rồi so sánh công suất, dòng tiền và giá trị hiện tại ròng (NPV).
 
-**Đã hoàn thành DAY 13.** Khi chuyển quặng trên B, xem ngay công suất còn trống của mỏ và nhà máy ở năm nhận. Chọn số tấn vượt để đến đúng ô cần sửa. [Thử bằng phím hoặc chạm](#tuong-tac) · [Kịch bản 3 phút](docs/thu-nghiem-3-phut.md). Mỏ đồng An Sơn, địa hình và số liệu mẫu đều là giả lập. [Thử bài tập](#chiet-khau) · [Xuất CSV](#xuat-csv) · [Dán bảng](#dan-excel) · [So sánh A/B](#so-sanh) · [Tiếp tục DAY 14](docs/day-14.md).
+**Đã hoàn thành DAY 14.** Chuyển 400.000 tấn từ năm 4 lên năm 1 để xem vì sao NPV tăng và còn có thể chuyển thêm bao nhiêu. Đã kiểm tra luồng bằng bàn phím và chạm giả lập. **Chưa đo mục tiêu 3 phút với người dùng mới.** Mỏ đồng An Sơn, địa hình và số liệu mẫu đều là giả lập.
+
+[Thử bằng phím hoặc chạm](#tuong-tac) · [Kịch bản 3 phút](docs/thu-nghiem-3-phut.md) · [Biên bản DAY 14](docs/kiem-chung-3-phut.md) · [Bài tập 0%](#chiet-khau) · [Xuất CSV](#xuat-csv) · [Dán bảng](#dan-excel) · [So sánh A/B](#so-sanh) · [Tiếp tục DAY 15](docs/day-15.md)
 
 ![Trang chủ Miningly với mỏ lộ thiên và dữ liệu năm 1 của An Sơn](docs/landing.webp)
 
@@ -41,17 +43,20 @@ Năm 3 và 4 đều tuyển 2 triệu tấn quặng. Năm 4 có hàm lượng ca
 ### Tìm giới hạn của B bằng bàn phím hoặc thao tác chạm
 
 1. Trên trang chủ, chọn **Năm 3** rồi **Xem kế hoạch 5 năm**. Chọn **Tạo B từ A**. Giữ hướng năm 4 → năm 1. Khi thanh trượt ở 0, nhấn → bốn lần hoặc nhập `400000` vào **Số tấn chuyển** rồi nhấn Enter.
-2. [Ngay dưới thanh chuyển](docs/interaction-tablet.webp), năm 1 còn 200.000 tấn công suất mỏ và 400.000 tấn công suất tuyển. Phần chi tiết vẫn ở năm 3 nếu bạn bắt đầu từ năm 3. NPV tăng **2.875.705,21 USD**. Đổi sang **Dòng tiền** và mở **So sánh theo năm** để [thử chiết khấu 0%](#chiet-khau). Nhấn Esc để về nút mở.
-3. Thử `600000` tấn. [Mỏ chạm ngưỡng](docs/interaction-mobile.webp) dù tuyển còn 200.000 tấn. Thử `700000` rồi nhấn Enter. Tab đến [Mỏ vượt 100.000 t](docs/interaction.webp), nhấn Enter hoặc chạm cảnh báo. Planner chọn sẵn [Đất đá bóc năm 1 của B](docs/interaction-360.webp). Cảnh báo tuyển dẫn đến ô quặng.
+2. [Ngay dưới thanh chuyển](docs/transfer.webp), năm 1 còn 200.000 tấn công suất mỏ và 400.000 tấn công suất tuyển. Có thể chuyển thêm 200.000 tấn, tức **600.000 tấn cả lần thử**. Thanh trượt cho thử đến 800.000 tấn. Phần chi tiết vẫn ở năm 3 nếu bạn bắt đầu từ năm 3. Mở [So sánh theo năm](docs/timing.webp) để thấy B nhận 12,72 triệu USD sớm hơn ba năm, làm NPV tăng **2.875.705,21 USD** ở 10%. [Thử chiết khấu 0%](#chiet-khau) rồi nhấn Esc để về nút mở.
+3. Thử `600000` tấn. [Mỏ chạm ngưỡng](docs/transfer-mobile.webp) dù tuyển còn 200.000 tấn. Thử `700000` rồi nhấn Enter. Tab đến [Mỏ vượt 100.000 t](docs/transfer-tablet.webp), nhấn Enter hoặc [chạm cảnh báo khi xoay ngang](docs/transfer-landscape.webp). Planner chọn sẵn [Đất đá bóc năm 1 của B](docs/interaction-360.webp). Cảnh báo tuyển dẫn đến ô quặng.
 4. Nhập `3100000` thay 3.200.000 tấn đất đá rồi nhấn Enter. Mỏ vừa chạm ngưỡng. Đây là phép thử công suất, cần kiểm tra khả năng tiếp cận quặng trước khi giảm bóc. Nhấn Ctrl+Z hoặc ⌘Z để lấy lại cả lịch và lần chuyển 700.000 tấn. Trên điện thoại, dùng **Về so sánh A/B** ở đầu bảng rồi **Hoàn tác**. Để đạt cả hai giới hạn và giữ lịch bóc, thử lại 600.000 tấn.
 
 | Thao tác | Phím |
 | --- | --- |
 | Đi tới hoặc lùi một điều khiển | Tab hoặc Shift+Tab |
 | Chọn phương án, biểu đồ, năm trên trang chủ, biểu đồ hoặc bảng rộng | ← và →. Trong bảng dọc dùng ↑ và ↓. Home và End chọn đầu và cuối nhóm. |
-| Xem công suất sau khi nhập số tấn chuyển hợp lệ | Enter, sau đó Tab để đến cảnh báo nếu có. Shift+Tab trở lại ô số. |
+| Thử bằng thanh trượt | ← và → thay đổi từng 100.000 tấn. Home về 0, End chọn vạch cuối. Tab tới ô số để nhập chính xác. |
+| Xem công suất sau khi nhập số tấn chuyển hợp lệ | Enter, sau đó Tab để đến cảnh báo nếu có. Shift+Tab từ phần công suất trở lại ô số. |
 | Đóng ngăn | Esc hoặc nút Đóng. Khi [xoay ngang](docs/interaction-landscape.webp), cuộn trong ngăn để xem đủ các giả định. |
 | Hoàn tác | Ctrl+Z hoặc ⌘Z ngoài ô nhập văn bản, danh sách chọn và ngăn đang mở. Trong ô văn bản, phím này vẫn sửa nội dung ô. |
+
+**Nếu gõ `400.000` trong Số tấn chuyển**, dấu chấm làm ô báo lỗi. Xem số tấn Planner đang dùng, rồi nhập lại `400000` hoặc chọn [Bỏ dấu chấm và chuyển 400.000 t](docs/transfer-360.webp) bằng chạm hay Tab rồi Enter. Chỉ xác nhận khi đúng ý bạn. [Cách xác định giới hạn và xử lý dấu nhóm](docs/mo-hinh.md#gioi-han-chuyen).
 
 <a id="chiet-khau"></a>
 
@@ -193,6 +198,7 @@ Playwright dùng `CHROMIUM_PATH` nếu được đặt hoặc `/usr/bin/chromium
 - [Biểu đồ dòng tiền](src/components/CashFlowChart.tsx) và [giải thích NPV](src/components/NpvExplanation.tsx) đọc kết quả từ cùng bản nháp. [Vitest](src/components/cashFlow.test.ts) kiểm tra dấu và trục. [Playwright](tests/cash-flow.spec.ts) đối chiếu CF, PV, NPV, thao tác phím, chạm, sửa lỗi và điều hướng khi vượt công suất.
 - [Bộ đọc bảng dán](src/data/paste.ts) kiểm tra các ô theo quy tắc của bản nháp. [Bản lưu JSON](src/data/storage.ts) chứa đầu vào của A/B. [Vitest bảng dán](src/data/paste.test.ts), [Vitest bản lưu](src/data/storage.test.ts) và [Playwright](tests/paste.spec.ts) kiểm tra dán, hủy, khôi phục, lỗi lưu và kết quả sau khi tải lại.
 - [Tương tác](tests/interactions.spec.ts) kiểm tra luồng bàn phím, cảnh báo năm đích, xoay màn hình giữa lần nhập, con trỏ, hoàn tác và tiêu điểm khi cuộn qua nội dung dài.
+- [Kiểm thử DAY 14](tests/transfer.spec.ts) kiểm tra chọn lại vạch trượt, xác nhận sửa dấu nhóm, mức chuyển tối đa khi thay nguồn hoặc công suất và lời giải thích khi nhận tiền sớm hay muộn.
 - [Bài tập chiết khấu](src/components/DiscountExercise.tsx) dùng [kết quả hiện hành](src/data/discount.ts) để so sánh NPV trước và sau khi đưa chiết khấu về 0%. [Vitest](src/data/discount.test.ts) và [Playwright](tests/discount.spec.ts) kiểm tra dự đoán, phép tính, CSV, bản lưu, cảnh báo và hoàn tác.
 - [Bộ xuất CSV](src/data/export.ts) dùng cùng kết quả với Planner. [Vitest](src/data/export.test.ts) tính lại từ đầu vào trong CSV. [Playwright](tests/export.spec.ts) tải tệp thật từ [ngăn xuất](docs/export-tablet.webp), kiểm tra dấu thập phân, PV, NPV, cảnh báo, lỗi và trạng thái dự án.
 - `src/pages/` chứa hai trang, `src/components/` chứa các thành phần giao diện và `src/styles/base.css` quy định màu, kiểu chữ, khoảng cách và trạng thái tương tác.
@@ -250,8 +256,8 @@ Lấy cảm hứng từ **bản đồ tầng khai thác và sổ tính của k�
 | [11](docs/day-11.md) | **Đã xong** · Xuất CSV cho Excel | Tính lại PV và NPV từ tệp tải xuống, đối chiếu hai công suất, kiểm tra ở 10% và 0%. |
 | [12](docs/day-12.md) | **Đã xong** · Giải thích chỉ số theo năm và bài tập chiết khấu 0% | Dự đoán và đối chiếu NPV trên A hoặc A/B. Phân biệt nhận tiền sớm với tiết kiệm chi phí. |
 | [13](docs/day-13.md) | **Đã xong** · Tinh chỉnh tương tác, bàn phím và mobile | [Tìm giới hạn ngay khi chỉnh B](#tuong-tac), đến đúng ô, xoay khi nhập và quay lại so sánh. Đã thử trên Chromium với bàn phím và cảm ứng giả lập. |
-| [14](docs/day-14.md) | Thử với một sinh viên và một người quen lập kế hoạch nếu có thể | Ghi thời gian, chỗ bị kẹt và lỗi số liệu. Nếu chưa có người thử, chạy [kịch bản 3 phút](docs/thu-nghiem-3-phut.md) và ghi rõ chưa kiểm chứng với người dùng. |
-| 15 | Dự phòng sửa lỗi, kiểm tra bản build, phát hành bản demo | Mở phiên mới, chạy lại ví dụ chuẩn, kiểm tra CSV và chỉ dùng dữ liệu giả lập trên demo. |
+| [14](docs/day-14.md) | **Đã xong phần tự kiểm tra** · Chạy kịch bản 3 phút, sửa lỗi thao tác và đối chiếu CSV | [Biên bản và ảnh](docs/kiem-chung-3-phut.md). Chưa có người tham gia, chưa kết luận về 180 giây. |
+| [15](docs/day-15.md) | Dự phòng sửa lỗi, kiểm tra bản build, phát hành bản demo | Mở phiên mới, chạy lại ví dụ chuẩn, kiểm tra CSV và chỉ dùng dữ liệu giả lập trên demo. |
 
 ### Tiêu chí ra mắt
 
@@ -263,6 +269,6 @@ Lấy cảm hứng từ **bản đồ tầng khai thác và sổ tính của k�
 
 Dự án dùng **React + TypeScript + Vite**, mô-đun tính toán độc lập với UI, Vitest cho phép tính và Playwright cho luồng chính. Biểu đồ 5 năm dùng các nút HTML và CSS để có thể chọn cột bằng bàn phím. Lưu JSON có phiên bản trong trình duyệt, hiển thị trạng thái lưu và khuyến khích xuất bản sao trước khi đổi thiết bị.
 
-DAY 13 đã kiểm tra bản build trên Chromium ở 1.440, 768, 390 và 360 px, cả màn hình ngang 800 × 360, chiều cao thu hẹp và phóng to 200% giả lập. Chưa thử trên điện thoại thật. DAY 14 dùng [phiếu quan sát](docs/thu-nghiem-3-phut.md) để đo mục tiêu 3 phút với người mới.
+DAY 14 đã kiểm tra bản build trên Chromium ở desktop, tablet và mobile 360/390 px cả hai hướng. Chưa thử trên thiết bị di động thật. Khi có người tham gia lần đầu, dùng [phiếu quan sát](docs/thu-nghiem-3-phut.md) để đo riêng từng lượt. DAY 15 tập trung vào kiểm tra phát hành demo.
 
 **Sau bản đầu**, ưu tiên phân tích độ nhạy giá đồng và chi phí, rồi mở rộng số năm và mô hình tồn kho. Chỉ thêm lịch theo tuần hoặc đội xe khi có nhu cầu chi tiết hơn. Hoãn tài khoản, cộng tác trực tuyến, trợ lý AI, mô hình khối 3D và tự tối ưu trình tự khai thác.
