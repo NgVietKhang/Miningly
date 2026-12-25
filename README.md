@@ -1,10 +1,16 @@
-# Miningly · Kế hoạch phát triển trong 15 ngày
+# Miningly · Mine Planning & Optimization
+
+[Roadmap sau DAY 15](docs/roadmap/README.md) · [Tiến độ](docs/roadmap/STATUS.md) · [Prompt cho từng phiên](docs/roadmap/PROMPTS.md) · [Technical brief](docs/roadmap/EXPERIMENT.md)
+
+Hướng phát triển mới là website hoàn toàn bằng tiếng Anh và một nghiên cứu có thể kiểm tra lại về thời điểm khai thác quặng. Phần bên dưới mô tả bản DAY 15 bằng tiếng Việt. Các ưu tiên sản phẩm mới nằm trong roadmap. Kết quả tính thử cho nghiên cứu chưa phải tính năng của bản DAY 15.
+
+## Bản đầu trong 15 ngày
 
 **Nếu khai thác một phần quặng sớm hơn, mỏ thu về thêm bao nhiêu giá trị và có năm nào quá tải?**
 
 Miningly giúp sinh viên và kỹ sư mine planning thử trả lời câu hỏi đó trên cùng một màn hình. Người dùng lập lịch sản lượng theo năm, thử một phương án khác rồi so sánh công suất, dòng tiền và giá trị hiện tại ròng (NPV).
 
-**DAY 15 · Demo cục bộ đã qua kiểm tra.** Chuyển 400.000 tấn quặng từ năm 4 lên năm 1 để thấy vì sao NPV tăng **2.875.705,21 USD** ở 10%. Thử 700.000 tấn để tìm giới hạn mỏ. Mỏ đồng An Sơn, địa hình và số liệu mẫu đều là giả lập. Bản dành cho [GitHub Pages](docs/phat-hanh.md#github-pages) đã qua kiểm tra cục bộ. Chưa xác nhận URL công khai và chưa đo mục tiêu 3 phút với người dùng mới.
+**DAY 15 · Demo cục bộ đã qua kiểm tra.** Chuyển 400.000 tấn quặng từ năm 4 lên năm 1 để thấy vì sao NPV tăng **2.875.705,21 USD** ở 10%. Thử 700.000 tấn để tìm giới hạn mỏ. Mỏ đồng An Sơn, địa hình và số liệu mẫu đều là giả lập. Khi lập roadmap đã mở được [trang chủ](https://ngvietkhang.github.io/Miningly/) và [Planner năm 3](https://ngvietkhang.github.io/Miningly/planner/?year=3) trên GitHub Pages. Chưa đo mục tiêu 3 phút với người dùng mới.
 
 [Mở demo và xem kết quả DAY 15](docs/phat-hanh.md) · [Thử bằng phím hoặc chạm](#tuong-tac) · [Kịch bản 3 phút](docs/thu-nghiem-3-phut.md) · [Biên bản DAY 14](docs/kiem-chung-3-phut.md) · [Bài tập 0%](#chiet-khau) · [Xuất CSV](#xuat-csv) · [Dán bảng](#dan-excel) · [So sánh A/B](#so-sanh)
 
@@ -274,6 +280,6 @@ Lấy cảm hứng từ **bản đồ tầng khai thác và sổ tính của k�
 
 Dự án dùng **React + TypeScript + Vite**, mô-đun tính toán độc lập với UI, Vitest cho phép tính và Playwright cho luồng chính. Biểu đồ 5 năm dùng các nút HTML và CSS để có thể chọn cột bằng bàn phím. Lưu JSON có phiên bản trong trình duyệt, hiển thị trạng thái lưu và khuyến khích xuất bản sao trước khi đổi thiết bị.
 
-Trước khi công bố URL, kiểm tra lại đường dẫn trực tiếp, tài nguyên, lưu và xuất CSV trên đích triển khai theo [hướng dẫn DAY 15](docs/phat-hanh.md). Ưu tiên tiếp theo là thử với người mới và đo mục tiêu 180 giây trên thiết bị thật.
+Trước mỗi lần bàn giao, kiểm tra đường dẫn trực tiếp, tài nguyên, lưu và xuất CSV trên đích triển khai theo [hướng dẫn DAY 15](docs/phat-hanh.md). Giữ mục tiêu 180 giây là giả thuyết cho tới khi đo với người mới.
 
-**Sau bản đầu**, ưu tiên phân tích độ nhạy giá đồng và chi phí, rồi mở rộng số năm và mô hình tồn kho. Chỉ thêm lịch theo tuần hoặc đội xe khi có nhu cầu chi tiết hơn. Hoãn tài khoản, cộng tác trực tuyến, trợ lý AI, mô hình khối 3D và tự tối ưu trình tự khai thác.
+**Sau bản đầu**, theo [kế hoạch Mine Planning & Optimization](docs/roadmap/README.md). Đọc [tiến độ](docs/roadmap/STATUS.md) để tiếp tục đúng phiên.

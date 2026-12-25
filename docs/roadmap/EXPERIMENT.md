@@ -1,0 +1,106 @@
+# Miningly | Two mine planning experiments
+
+[Roadmap](README.md) · [Phase briefs](PHASES.md) · [Session prompts](PROMPTS.md)
+
+**Design notes and reference calculations.** These are synthetic classroom problems. The Day 15 application already supports manual transfers and project valuation. The search, sensitivity view and precedence lab below are proposed extensions. Values are targets for independent verification. They do not describe results at an operating mine.
+
+## Study 1 · Which year's ore should move first?
+
+**Question.** Year 1 has room for more material. If the planner can change the timing of one parcel, which move maximizes pre-tax NPV within annual mining and processing limits? Does a change in the discount rate change the preferred source year?
+
+**Decision.** Leave the baseline schedule A unchanged, or transfer an integer number of tonnes from one source year to one other year. Examine all 20 ordered pairs. Allow later as well as earlier delivery. A negative contribution margin can make deferral attractive. Never discard ore.
+
+### Inputs and scope
+
+Use the [five-year schedule](../../examples/miningly-cu-5y.csv) and [economic assumptions](../../examples/miningly-cu-assumptions.json). These files define the synthetic An Son Copper Mine. Use [the existing valuation](../../src/domain/production.ts) to reconcile candidates in the application.
+
+- Mining capacity is 5,000,000 t of material per year. Plant capacity is 2,000,000 t of ore per year. Year 1 moves 1,200,000 t of ore and 3,200,000 t of waste. Mining has 600,000 t of headroom and the plant has 800,000 t.
+- The source parcel has the source year's average grade. Blend by contained metal in the receiving year. Process all ore in the year of extraction. Keep annual waste tonnage, recovery, prices and unit costs fixed within each run.
+- Use constant USD, 90% recovery, USD 8,000 per tonne of recovered copper, USD 3 per tonne moved and USD 12 per tonne of ore processed. Pay USD 4 million in each operating year, USD 120 million at time zero and USD 8 million at the end of Year 5 for closure. Discount annual operating cash flows at year-end.
+- Capacity compliance alone does not establish ore access. The model omits bench precedence, slope geometry, ramp access, fleet scheduling, stockpiles, blending limits, tax and price forecasts. Moving ore between years is a screening assumption that requires a separate access check.
+
+### Optimization and a check independent of the UI
+
+For a capacity-compliant baseline, let O and W denote tonnes of ore and waste, M and P denote mining and processing limits, s and t denote source and target, and x denote tonnes moved. The latest valid input, raw editable text and saved schedule are different states. Block search when input is invalid. If A violates a limit, identify the year and limit and let the user fix it first. This version does not optimize repairs.
+
+```text
+0 ≤ x ≤ U(s,t) = floor(min(O_s, M − W_t − O_t, P − O_t)),  s ≠ t
+d_y = (1 + r)^(-y)
+m_s = (grade_pct_s / 100) × (recovery_pct / 100) × price − miningCost − processingCost
+ΔNPV(s,t,x) = x × m_s × (d_t − d_s)
+NPV(B) = NPV(A) + ΔNPV
+```
+
+Use r as a fraction. Use unit costs in USD/t. Only the marginal cash flows of the parcel change. Fixed costs, waste movement, capital and closure cancel in the difference. Because the objective is linear in x for each pair, one of the endpoints maximizes it. Evaluate zero once and every positive upper endpoint. An endpoint that loses money is useful evidence, never a recommendation over an unchanged compliant A. A partially filled move such as 400,000 t remains available for manual comparison. The slider step is irrelevant to the search.
+
+Rebuild every tested endpoint using [transferOre](../../src/domain/transfer.ts), recalculate all five years, verify both limits and check mass and contained Cu. Reject unsafe numeric inputs or failed invariants explicitly. Keep raw precision. For a reproducible display, compare every candidate against the highest raw value using an absolute tolerance of USD 0.005, highlight ties and prefer no move when tied with A. Otherwise order tied candidates by fewer tonnes, earlier source, then earlier target. Do not derive a delta from rounded NPVs.
+
+### Reference results
+
+At 10%, baseline A has a pre-tax NPV of **USD 17,812,255.75**. Each pure transfer keeps 8,000,000 t of ore, 50,900 t of contained Cu, 45,810 t recovered Cu and USD 59,480,000 in undiscounted project cash flow including Year 0.
+
+| Change at 10% | Year 1 mining slack | Plant slack | NPV (USD) | ΔNPV vs A (USD) |
+| --- | ---: | ---: | ---: | ---: |
+| A unchanged | 600,000 t | 800,000 t | 17,812,255.75 | 0.00 |
+| 400,000 t from Y4 to Y1 | 200,000 t | 400,000 t | 20,687,960.96 | +2,875,705.21 |
+| 600,000 t from Y4 to Y1 | 0 t | 200,000 t | 22,125,813.56 | +4,313,557.82 |
+| 600,000 t from Y5 to Y1 | 0 t | 200,000 t | 22,065,638.83 | +4,253,383.09 |
+| 700,000 t from Y4 to Y1 | −100,000 t | 100,000 t | 22,844,739.87 | +5,032,484.12 |
+
+The last row is an intentionally rejected manual trial. For the 400,000 t move, USD 12.72 million arrives three years earlier. The 600,000 t move shifts USD 19.08 million. The extra NPV comes from timing. Total project cash flow is unchanged.
+
+### What changes the choice?
+
+Hold the copper price at USD 8,000/t unless specified. Recompute A and every endpoint under the same assumptions for each row. Use the two fixed routes for explanation and a separate search over all 20 routes for the winning decision.
+
+| Discount rate | USD/t Cu | ΔNPV for 600,000 t Y4 → Y1 | ΔNPV for 600,000 t Y5 → Y1 | Best single decision |
+| ---: | ---: | ---: | ---: | --- |
+| 0% | 8,000 | USD 0.00 | USD 0.00 | Tie, retain A |
+| 5% | 8,000 | USD 2,474,265.35 | USD 2,492,296.64 | Y5 → Y1 |
+| 10% | 8,000 | USD 4,313,557.82 | USD 4,253,383.09 | Y4 → Y1 |
+| 10% | 7,200 | USD 3,678,732.33 | USD 3,568,692.15 | Y4 → Y1 |
+| 10% | 9,500 | USD 5,503,855.61 | USD 5,537,178.60 | Y5 → Y1 |
+
+Year 4 ore grades 0.65% Cu and contributes USD 31.80/t. Year 5 ore grades 0.55% Cu and contributes USD 24.60/t. The extra year of acceleration favors Y5 at 5%. At 10%, the higher margin favors Y4 by **USD 60,174.73**. At USD 7,200/t Cu the best move still leaves project NPV negative at **−USD 6,455,201.40**. Improvement alone cannot justify investment.
+
+A useful check at the original price is to set the two gains equal. For q = 1 + r and r > 0, divide the equality by q − 1 to obtain `q³ + q² + q = 24.6 / 7.2`. The positive crossover rate is approximately **6.6452%**. Test both 6.64% and 6.65%. The tie at zero is separate. Never hard-code this threshold into other schedules.
+
+### Evidence required before publication
+
+1. Independently recompute from the CSV and JSON with a separate implementation. Report assumptions, inputs, code revision, expected values, actual values, tolerance and a reproducible command. A copy of the application result is insufficient.
+2. On tiny compliant schedules, exhaustively enumerate every integer tonne for each pair and compare against the endpoint method. Include blended grades, zero ore, fractional spare capacity, negative margins, a binding plant, both limits binding, ties at zero and an invalid baseline.
+3. Prove the selected transfer matches B, its CSV, a reload and the mechanism for undo before reload. Keep the user's project unchanged during previews.
+4. Report the search space in plain English. Use **“Best single transfer under annual capacity limits.”** Avoid claiming an optimal mine schedule. Distinguish the baseline, the manual 400,000 t scenario, the winner, the runner-up and the rejected 700,000 t trial.
+
+## Study 2 · What if the ore is still covered?
+
+**Separate experiment.** Test how stripping precedence can change the schedule. Use a three-period synthetic teaching case. The five-year Planner remains unchanged. No geometry is inferred from its illustration. Do not compare totals across the two cases.
+
+### A small counterexample
+
+Assign every indivisible package to exactly one of Years 1–3. A predecessor must be extracted in a strictly earlier year. Each year allows 600,000 t moved and 300,000 t processed. Ore goes straight to the plant. Use the same unit costs, recovery and copper price as the base case above. Use 10% discounting and the end of each year. For this experiment compare **PV of operating contribution** only. Exclude capital, fixed overhead and closure from both strategies.
+
+| Package | Material | Tonnes | Cu grade | Required earlier package | Undiscounted contribution |
+| --- | --- | ---: | ---: | --- | ---: |
+| L | Exposed ore | 300,000 | 0.45% | None | USD 5,220,000 |
+| WH | Waste above H | 300,000 | — | None | −USD 900,000 |
+| WM | Waste above M | 200,000 | — | None | −USD 600,000 |
+| H | Higher-grade ore | 300,000 | 0.90% | WH | USD 14,940,000 |
+| M | Medium-grade ore | 300,000 | 0.60% | WM | USD 8,460,000 |
+
+For binary x(b,t) equal to 1 if package b is mined in year t, maximize the sum of discounted package contributions. Require one assignment per package, annual mine and plant tonnage limits, and `year(predecessor) < year(successor)` for every arc. There is no partial extraction or same-year precedence.
+
+**Reference policy.** Extract available ore in descending grade order, then strip one available waste package that fits, preferring the smallest tonnage. Break ties by package ID. If a schedule cannot finish, report it as incomplete. Use the same independent feasibility checker for both strategies.
+
+| Strategy | Y1 | Y2 | Y3 | PV at 10% |
+| --- | --- | --- | --- | ---: |
+| Least waste first | L + WM | M + WH | H | USD 21,672,577.01 |
+| Best feasible assignment | L + WH | H + WM | M | USD 22,134,635.61 |
+
+Only **2 of 243** assignments meet the stated constraints. Spending an extra USD 300,000 on stripping in Year 1 unlocks H for Year 2. The discounted gain over the rule is **USD 462,058.60**. At 0% both contributions sum to USD 27,120,000. With a 250,000 t plant limit no assignment is possible because ore packages cannot be split.
+
+### Checks and limits
+
+- Enumerate all 3⁵ assignments for this fixed example. Cross-check by hand using the two possible first-year waste decisions. Show the feasibility count, rejected reasons and the two annual contribution series. Test a cycle and a missing predecessor separately from valid but infeasible inputs.
+- A deliberately relaxed run can remove only precedence, keeping every other input fixed. Report it as an upper bound and identify inaccessible ore. Never treat it as a mineable plan.
+- This miniature case illustrates the value of access constraints. It provides no evidence about real slope stability, reserve classification or industrial solver performance. A larger benchmark requires a separately documented data licence, reference solution and computational budget.
