@@ -1,3 +1,4 @@
+import type { ExerciseProps } from '../components/DiscountExercise'
 import { useEffect, useLayoutEffect, useRef } from 'react'
 import { ComparisonDialog } from '../components/Comparison'
 import { finish, record, undo } from '../data/history'
@@ -60,6 +61,7 @@ function ProjectSummary(
   props: Pick<ProjectView, 'project' | 'selected'> & {
     hasError: boolean
     scenario: string
+    exercise: ExerciseProps
     onCopy?: () => void
   },
 ) {
@@ -286,7 +288,7 @@ export function Planner({ year, selectYear }: Pick<ProjectView, 'selectYear'> & 
           <div className="planner-nav">
             <Brand year={selected.year} />
             <span className="planner-tag">Planner</span>
-            <Method {...props} />
+            <Method {...props} hasError={hasError} />
             <Assumptions {...props} editor={editor} onReview={reviewCapacity} />
           </div>
           <div className="project-head">
@@ -345,7 +347,7 @@ export function Planner({ year, selectYear }: Pick<ProjectView, 'selectYear'> & 
             <ComparisonDialog
               comparison={comparison}
               year={selected.year}
-              hasError={comparisonError}
+              issues={issues}
               selectYear={selectYear}
               review={(scenario, year, field) => {
                 pendingField.current = { year, field }
@@ -375,7 +377,12 @@ export function Planner({ year, selectYear }: Pick<ProjectView, 'selectYear'> & 
         {comparison && <ComparisonNotice comparison={comparison} hasError={comparisonError} />}
         <div className="overview">
           <div className="financials">
-            <ProjectSummary {...props} hasError={hasError} onCopy={b ? undefined : copy} />
+            <ProjectSummary
+              {...props}
+              exercise={{ a: comparison?.a ?? calculated, comparison, issues }}
+              hasError={hasError}
+              onCopy={b ? undefined : copy}
+            />
             <YearSummary {...props} />
           </div>
           <PlannerChart {...props} onReview={reviewCapacity} />

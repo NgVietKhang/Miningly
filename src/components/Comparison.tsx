@@ -1,3 +1,5 @@
+import { atCent } from '../data/discount'
+import { DiscountExercise } from './DiscountExercise'
 import { ArrowDownRight, TableProperties, TriangleAlert } from 'lucide-react'
 import type { Comparison, Scenarios } from '../data/scenarios'
 import type { PlanField } from '../data/draft'
@@ -9,7 +11,7 @@ type Metric = keyof Comparison['totals']
 interface Props {
   comparison: Comparison
   year: number
-  hasError: boolean
+  issues: string[]
   selectYear: (year: number) => void
   review: (scenario: Scenario, year: number, field: PlanField) => void
 }
@@ -39,7 +41,7 @@ function MetricTable({
   const money = metric === 'cash' || metric === 'pv'
   function cells({ a, b, delta }: Comparison['totals'][Metric]) {
     // Match the NPV strip at cent precision, including roundoff from blending.
-    const change = money && Math.abs(delta) < 0.005 ? 0 : delta
+    const change = money ? atCent(delta) : delta
     return (
       <>
         <td>{format(a, money, false)}</td>
@@ -117,9 +119,10 @@ function explanation({ totals, years, a }: Comparison) {
   return 'Tổng quặng, đất đá và đồng chứa không đổi. Chênh lệch NPV đến từ thời điểm phát sinh dòng tiền. Cùng một khoản thu, nhận càng sớm thì PV càng cao.'
 }
 
-export function ComparisonDialog({ comparison, year, selectYear, review, hasError }: Props) {
+export function ComparisonDialog({ comparison, year, selectYear, review, issues }: Props) {
   const { a, b, deltaNpvUsd, years } = comparison
-  const delta = Math.abs(deltaNpvUsd) < 0.005 ? 0 : deltaNpvUsd
+  const selected = years.find((row) => row.year === year)!
+  const delta = atCent(deltaNpvUsd)
   const warnings = (['A', 'B'] as const).flatMap((scenario) =>
     (scenario === 'A' ? a : b).capacityViolations.map((v) => ({ scenario, v })),
   )
@@ -149,7 +152,7 @@ export function ComparisonDialog({ comparison, year, selectYear, review, hasErro
           Chiết khấu {quantity(a.assumptions.discount_rate_pct)}%/năm. {explanation(comparison)}
         </div>
       </div>
-      {hasError && (
+      {issues.length > 0 && (
         <p className="field-error">So sánh dùng giá trị hợp lệ gần nhất của ô có lỗi.</p>
       )}
       {warnings.length > 0 && (
@@ -174,6 +177,7 @@ export function ComparisonDialog({ comparison, year, selectYear, review, hasErro
           </ul>
         </div>
       )}
+      <DiscountExercise a={a} comparison={comparison} issues={issues} />
       <div className="compare-review">
         <select
           aria-label="Năm đối chiếu"
@@ -198,6 +202,12 @@ export function ComparisonDialog({ comparison, year, selectYear, review, hasErro
             Xem {scenario} <ArrowDownRight size={15} />
           </button>
         ))}
+      </div>
+      <div className="compare-equation">
+        <b>Năm {year} · B − A</b> là phần tăng (+) hoặc giảm (−) so với A. Dòng tiền chênh lệch{' '}
+        {format(atCent(selected.cash.delta), true, true)} triệu USD. Chia cho (1 +{' '}
+        {quantity(a.assumptions.discount_rate_pct)}%)<sup>{year}</sup> được chênh lệch PV{' '}
+        {format(atCent(selected.pv.delta), true, true)} triệu USD.
       </div>
       <div className="compare-tables">
         {table('cash')}

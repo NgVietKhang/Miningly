@@ -1,16 +1,9 @@
 import { ArrowDownRight, Check, TriangleAlert } from 'lucide-react'
 import { capacityUsage } from '../domain/production'
-import { reviewAction, yearWarning, type ReviewCapacity } from './capacity'
+import { utilization, reviewAction, yearWarning, type ReviewCapacity } from './capacity'
 import { number, quantity, type ProjectView } from './shared'
 
 type Props = ProjectView & { onReview: ReviewCapacity }
-
-function utilization(percent: number) {
-  const rounded = number(percent, 1)
-  if (rounded === '0,0' && percent > 0) return '<0,1%'
-  if (rounded === '100,0' && percent !== 100) return percent < 100 ? '<100%' : '>100%'
-  return `${rounded.replace(/,0$/, '')}%`
-}
 
 function CapacityReadings({ project, selected, onReview }: Props) {
   const usage = capacityUsage(selected, project.assumptions)

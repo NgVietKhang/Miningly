@@ -51,6 +51,17 @@ describe('Xuất CSV cho Excel', () => {
     expect(row('B', 'Hàm lượng Cu')[1]).toBe(state.b.schedule[0].cu_grade_pct)
     expect(row('B', 'Đồng trong quặng')[6]).toBeCloseTo(50900, 8)
   })
+  it('đối chiếu bài tập giảm 200.000 t đất đá trong CSV ở 0%', () => {
+    const reduced = editScenario(transfer(400000), { year: 2, field: 'waste_t' }, '3000000')
+    const state = editScenario(reduced, { field: 'discount_rate_pct' }, '0')
+    const csv = readFileSync('examples/miningly-ab-5y-zero-vi.csv', 'utf8')
+    expect(projectCsv(report(state), ',')).toBe(csv)
+    const row = read(csv)
+    expect(row('B − A', 'Đất đá bóc')[2]).toBe(-200000)
+    expect(row('B − A', 'PV từng năm, tổng là NPV trước thuế')).toEqual([
+      0, 12720000, 600000, 0, -12720000, 0, 600000,
+    ])
+  })
   it.each([10, 0])('tính lại CF, PV và NPV chỉ từ các ô CSV ở %i%%', (discount) => {
     const state = editScenario(transfer(400000), { field: 'discount_rate_pct' }, String(discount))
     const row = read(projectCsv(report(state), ','))

@@ -209,6 +209,34 @@ Tệp riêng A dừng ở dòng 29. Khi có B, dòng 48–52 lần lượt là c
 
 [Vitest](../src/data/export.test.ts) tính lại dòng tiền từ khối lượng, hàm lượng, giá và chi phí trong CSV. [Playwright](../tests/export.spec.ts) tải và đọc tệp thật, tính PV từ CF và chiết khấu rồi so với từng năm và NPV của hai lịch. [Hướng dẫn mở trong Excel](../README.md#xuat-csv).
 
+<a id="chiet-khau"></a>
+
+### Dự đoán rồi thử chiết khấu 0% từ DAY 12
+
+**Đọc một năm.** [Cách tính](method.webp) dùng kết quả của năm và phương án đang xem. Với năm 1 của A, hệ số bóc (stripping ratio) là 2,67 t đất đá/t quặng. Hai giới hạn có cùng đơn vị t/năm nhưng khối lượng dùng để tính khác nhau. Mỏ dùng 4.400.000 / 5.000.000 = 88%, nhà máy dùng 1.200.000 / 2.000.000 = 60%. Trong 7.800 t Cu chứa, 7.020 t Cu thu hồi tạo doanh thu. CF cuối năm là 24.560.000 USD. Ở 10%, PV của CF đó là 22.327.272,73 USD. Mở **Giải thích NPV** để xem các PV còn lại, kể cả vốn năm 0.
+
+**Thử trên lịch hiện tại.** [Bài tập](../src/components/DiscountExercise.tsx) nằm trong ngăn NPV và ngăn so sánh. Chọn dự đoán rồi bấm **Thử chiết khấu 0%**. [Phép đối chiếu](../src/data/discount.ts) dùng kết quả đã tính từ số gốc. Vì `(1 + 0)ᵗ = 1`, mỗi PV bằng CF và NPV ở 0% bằng `totalCashFlowUsd`, đã gồm vốn năm 0 và đóng mỏ cuối năm 5.
+
+- **Chỉ có A** thì so NPV ở 0% với NPV tại mức tham chiếu. Nếu các dòng tiền vận hành đều âm, đưa chiết khấu về 0% có thể làm NPV giảm. Ví dụ, chỉ đặt lượng quặng cả 5 năm về 0, giữ lịch bóc mẫu. Tổng CF bằng −120 − 13 × 3 − 5 × 4 − 8 = **−187 triệu USD**.
+- **Có cả A và B** thì dự đoán dấu của `ΔNPV ở 0% = tổng CF(B) − tổng CF(A)`. B cao hơn, bằng hoặc thấp hơn A tùy hai tổng. Xét chênh lệch trên số gốc trước khi định dạng, coi chênh lệch nhỏ hơn nửa cent là 0 như trong bảng so sánh.
+- **Mức tham chiếu** là chiết khấu đang dùng. Nếu đã bằng 0%, chỉ trong bài tập, gọi lại `calculateProject` ở 10% cho từng lịch để có mốc minh họa. Giữ nguyên mọi đầu vào khác. Mở, gấp, thử, làm lại hoặc đóng ngăn đều giữ dự án, bản lưu, mốc chuyển và hoàn tác. Nút **Quay lại** ẩn đáp án để dự đoán lại. Khi đóng ngăn, tiêu điểm về nút mở và dự đoán được xóa.
+- **Ô nhập dở** vẫn dùng số hợp lệ gần nhất. Bài tập báo cả lỗi và vi phạm công suất của lịch đang ẩn khi so sánh. Sản lượng vượt ngưỡng được giữ nguyên, kết quả chỉ để tham khảo. Khi có lỗi nhập, phải sửa trước khi xuất CSV.
+
+**Hai lần thử trên An Sơn.** Các số dưới đây tính bằng USD trước thuế. Cả hai lần đều chuyển 400.000 t từ năm 4 lên năm 1 của B. Lần thứ hai sửa tiếp đất đá bóc năm 2 của B từ 3.200.000 xuống 3.000.000 t.
+
+| Lịch B | Chiết khấu | NPV A | NPV B | B − A |
+| --- | ---: | ---: | ---: | ---: |
+| Chỉ chuyển quặng | 10% | 17.812.255,75 | 20.687.960,96 | +2.875.705,21 |
+| Chỉ chuyển quặng | 0% | 59.480.000,00 | 59.480.000,00 | 0,00 |
+| Chuyển quặng rồi giảm bóc | 10% | 17.812.255,75 | 21.183.828,73 | +3.371.572,98 |
+| Chuyển quặng rồi giảm bóc | 0% | 59.480.000,00 | 60.080.000,00 | +600.000,00 |
+
+[Chỉ chuyển quặng](discount.webp) làm dòng tiền tăng 12.720.000 USD ở năm 1 và giảm cùng khoản ở năm 4. Với 10%, phần tăng có PV lớn hơn phần giảm vì nhận tiền sớm hơn ba năm. Ở 0%, hai khoản triệt tiêu. [Giảm bóc](discount-mobile.webp) còn tiết kiệm 200.000 × 3 = 600.000 USD năm 2. Phần này đóng góp thêm `600.000 / 1,10² ≈ 495.867,77 USD` ở 10% và đủ 600.000 USD ở 0%. Phải kiểm tra lại trình tự tầng và khả năng tiếp cận quặng trước khi xem xét giảm bóc.
+
+**Kiểm chứng bằng CSV.** Sau khi chỉ xem thử, CSV vẫn ghi mức trong Giả định. Để đối chiếu lần hai, đã tải tệp trên Chromium ở 10%, đổi chiết khấu trong Giả định về 0% rồi tải lại trang và [xuất tệp mẫu ở 0%](../examples/miningly-ab-5y-zero-vi.csv). Trong tệp này, F49 là −200.000 t, F51 là +600.000 USD, J52 là +600.000 USD. Đã dùng Python `csv` và `Decimal` tính độc lập CF, PV, NPV và mức vượt hai công suất từ đầu vào của cả hai tệp.
+
+[Vitest bài tập](../src/data/discount.test.ts) · [Đối chiếu tệp mẫu](../src/data/export.test.ts) · [Playwright](../tests/discount.spec.ts) · [Tự thử từng bước](../README.md#chiet-khau)
+
 ### Quy tắc chuyển quặng
 
 - Sao chép A sang B. Với mỗi lần dùng thanh trượt, tính lại từ trạng thái trước thao tác để tránh cộng dồn mỗi lần kéo. Nhập tay vào B không làm thay đổi A. Sửa giả định chung cập nhật cả hai.

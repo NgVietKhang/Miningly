@@ -4,7 +4,7 @@
 
 Miningly giúp sinh viên và kỹ sư mine planning thử trả lời câu hỏi đó trên cùng một màn hình. Người dùng lập lịch sản lượng theo năm, thử một phương án khác rồi so sánh công suất, dòng tiền và giá trị hiện tại ròng (NPV).
 
-**Đã hoàn thành DAY 11.** Xuất CSV từ Planner để kiểm tra lịch A hoặc cả A/B trong Excel. Tính lại NPV từ dòng tiền và đối chiếu từng năm với công suất mỏ và tuyển. Mỏ đồng An Sơn, địa hình và số liệu mẫu đều là giả lập. [Thử xuất CSV](#xuat-csv) · [Dán bảng](#dan-excel) · [So sánh A/B](#so-sanh) · [Tiếp tục DAY 12](docs/day-12.md).
+**Đã hoàn thành DAY 12.** Mở **Cách tính** để xem công thức theo năm đang chọn. Bấm số NPV hoặc chọn **So sánh theo năm** để dự đoán và thử chiết khấu 0% trên lịch đang mở. Mỏ đồng An Sơn, địa hình và số liệu mẫu đều là giả lập. [Thử bài tập](#chiet-khau) · [Xuất CSV](#xuat-csv) · [Dán bảng](#dan-excel) · [So sánh A/B](#so-sanh) · [Tiếp tục DAY 13](docs/day-13.md).
 
 ![Trang chủ Miningly với mỏ lộ thiên và dữ liệu năm 1 của An Sơn](docs/landing.webp)
 
@@ -35,6 +35,19 @@ Các ví dụ dưới đây bắt đầu từ mẫu An Sơn. Nếu đã có dự
 Năm 3 và 4 đều tuyển 2 triệu tấn quặng. Năm 4 có hàm lượng cao hơn (0,65% so với 0,60% Cu) và bóc ít hơn 400.000 tấn đất đá. Doanh thu tăng 7,20 triệu USD và chi phí vận hành giảm 1,20 triệu USD, nên dòng tiền tăng 8,40 triệu USD. Mở **Cách tính** ở năm 5 để kiểm tra khoản đóng mỏ được trừ riêng một lần.
 
 **Vì sao NPV vẫn là 17,81 triệu USD?** Chọn năm chỉ đổi phần chi tiết. Để tính NPV của A, quy dòng tiền cả 5 năm về năm 0 với mức chiết khấu 10%/năm rồi trừ 120 triệu USD vốn đầu tư ban đầu. Xem các thông số này trong **Giả định**. Bảng và biểu đồ sản lượng chỉ có 5 năm vận hành.
+
+<a id="chiet-khau"></a>
+
+### Bài tập · Chiết khấu 0%
+
+**Nếu mỗi đồng thu về sau bốn năm cũng đáng giá như một đồng hôm nay, chuyển quặng lên sớm còn có lợi không?**
+
+1. Mở [năm 1 của mẫu A](http://localhost:5173/planner?year=1). Chọn **Cách tính**. Mỗi tấn quặng cần bóc khoảng **2,67 t đất đá**. Mỏ dùng 88% công suất vì phải di chuyển cả hai loại vật liệu. Nhà máy chỉ tuyển quặng nên dùng 60%. Đóng ngăn bằng Esc.
+2. Bấm số **NPV toàn dự án** rồi mở **Bài tập · Chiết khấu 0%**. Khi chỉ có A, dự đoán NPV tăng, giảm hay không đổi so với mức hiện tại. Bấm **Thử chiết khấu 0%**. NPV của A tăng từ 17,81 lên **59,48 triệu USD** vì không còn chiết khấu các khoản thu ròng cuối năm.
+3. Đóng ngăn, chọn **Tạo B từ A**, chuyển `400000` tấn từ năm 4 lên năm 1 rồi nhấn Enter. Mở **Bài tập · Chiết khấu 0%** trong **So sánh theo năm** hoặc **Giải thích NPV**. Chạm vào [lựa chọn trên màn hình 360 px](docs/discount-360.webp) rồi bấm nút thử. Với bàn phím, dùng Tab để đến nhóm dự đoán, chọn bằng phím mũi tên rồi nhấn Tab và Enter. [So sánh trên máy tính](docs/discount.webp) và [trên tablet](docs/discount-tablet.webp) cho thấy hai NPV bằng nhau ở 0%. B nhận 12,72 triệu USD sớm hơn ba năm nhưng tổng dòng tiền không đổi.
+4. Chọn **Quay lại mức 10%** để thử dự đoán khác, sau đó đóng ngăn. Vẫn ở B, chọn năm 2 và đổi **Đất đá bóc** từ 3.200.000 thành `3000000` tấn. Mở lại bài tập. [Lần này B cao hơn 600.000 USD ngay cả ở 0%](docs/discount-mobile.webp) vì tiết kiệm 200.000 × 3 USD chi phí khai thác. Cần kiểm tra mỏ có tiếp cận được quặng khi giảm bóc hay không. Bấm **Hoàn tác** sau khi đóng để trở về lần chuyển 400.000 tấn.
+
+Bài tập chỉ xem thử. Mức chiết khấu trong **Giả định**, bản lưu và CSV giữ nguyên. Nếu dự án đã ở 0%, bài tập lấy 10% làm mốc minh họa. Để xuất ở 0%, tự đổi **Chiết khấu thực** trong **Giả định** trước khi tải. [Đối chiếu bằng CSV mẫu giảm lượng bóc](examples/miningly-ab-5y-zero-vi.csv) · [Công thức và giới hạn](docs/mo-hinh.md#chiet-khau).
 
 <a id="dan-excel"></a>
 
@@ -162,6 +175,7 @@ Playwright dùng `CHROMIUM_PATH` nếu được đặt hoặc `/usr/bin/chromium
 - [Biểu đồ sản lượng](src/components/ProductionChart.tsx) hiển thị mức sử dụng hai công suất. [Vitest](src/data/capacity.test.ts) đối chiếu số tấn và dòng tiền. [Playwright](tests/capacity.spec.ts) kiểm tra cả chọn cảnh báo, chuyển tiêu điểm, sửa, khôi phục và khả năng tiếp cận.
 - [Biểu đồ dòng tiền](src/components/CashFlowChart.tsx) và [giải thích NPV](src/components/NpvExplanation.tsx) đọc kết quả từ cùng bản nháp. [Vitest](src/components/cashFlow.test.ts) kiểm tra dấu và trục. [Playwright](tests/cash-flow.spec.ts) đối chiếu CF, PV, NPV, thao tác phím, chạm, sửa lỗi và điều hướng khi vượt công suất.
 - [Bộ đọc bảng dán](src/data/paste.ts) kiểm tra các ô theo quy tắc của bản nháp. [Bản lưu JSON](src/data/storage.ts) chứa đầu vào của A/B. [Vitest bảng dán](src/data/paste.test.ts), [Vitest bản lưu](src/data/storage.test.ts) và [Playwright](tests/paste.spec.ts) kiểm tra dán, hủy, khôi phục, lỗi lưu và kết quả sau khi tải lại.
+- [Bài tập chiết khấu](src/components/DiscountExercise.tsx) dùng [kết quả hiện hành](src/data/discount.ts) để so sánh NPV trước và sau khi đưa chiết khấu về 0%. [Vitest](src/data/discount.test.ts) và [Playwright](tests/discount.spec.ts) kiểm tra dự đoán, phép tính, CSV, bản lưu, cảnh báo và hoàn tác.
 - [Bộ xuất CSV](src/data/export.ts) dùng cùng kết quả với Planner. [Vitest](src/data/export.test.ts) tính lại từ đầu vào trong CSV. [Playwright](tests/export.spec.ts) tải tệp thật từ [ngăn xuất](docs/export-tablet.webp), kiểm tra dấu thập phân, PV, NPV, cảnh báo, lỗi và trạng thái dự án.
 - `src/pages/` chứa hai trang, `src/components/` chứa các thành phần giao diện và `src/styles/base.css` quy định màu, kiểu chữ, khoảng cách và trạng thái tương tác.
 - [Đối chiếu phương án A](src/data/sample.test.ts) với các số chuẩn độc lập. Năm 1 khai thác 4.400.000 tấn vật liệu, hệ số bóc ≈ 2,67 t/t. Quặng chứa 7.800 tấn Cu, thu hồi 7.020 tấn, doanh thu 56,16 triệu USD và chi phí vận hành 31,60 triệu USD.
@@ -216,8 +230,8 @@ Lấy cảm hứng từ **bản đồ tầng khai thác và sổ tính của k�
 | [09](docs/day-09.md) | **Đã xong** · So sánh A/B theo năm và hoàn tác | Đọc chênh lệch 5 chỉ tiêu, đến ô vượt công suất của từng phương án và khôi phục lần sửa gần nhất. |
 | [10](docs/day-10.md) | **Đã xong** · Dán từ Excel, kiểm tra, xem trước và tự lưu cục bộ | Thay lịch A hoặc B, hoàn tác một lần và mở lại cả hai phương án cùng mốc chuyển. |
 | [11](docs/day-11.md) | **Đã xong** · Xuất CSV cho Excel | Tính lại PV và NPV từ tệp tải xuống, đối chiếu hai công suất, kiểm tra ở 10% và 0%. |
-| [12](docs/day-12.md) | Viết giải thích chỉ số và bài tập mẫu | Người mới tự thử bài chiết khấu 0% với dữ liệu đang mở. |
-| 13 | Tinh chỉnh tương tác, bàn phím và mobile | Hoàn thành chỉnh B, đọc cảnh báo và xem cách tính trên cả laptop lẫn điện thoại. |
+| [12](docs/day-12.md) | **Đã xong** · Giải thích chỉ số theo năm và bài tập chiết khấu 0% | Dự đoán và đối chiếu NPV trên A hoặc A/B. Phân biệt nhận tiền sớm với tiết kiệm chi phí. |
+| [13](docs/day-13.md) | Tinh chỉnh tương tác, bàn phím và mobile | Hoàn thành chỉnh B, đọc cảnh báo và xem cách tính trên cả laptop lẫn điện thoại. |
 | 14 | Thử với một sinh viên và một người quen lập kế hoạch nếu có thể | Ghi thời gian, chỗ bị kẹt và lỗi số liệu. Nếu chưa có người thử, chạy kịch bản bên dưới và ghi rõ chưa kiểm chứng với người dùng. |
 | 15 | Dự phòng sửa lỗi, kiểm tra bản build, phát hành bản demo | Mở phiên mới, chạy lại ví dụ chuẩn, kiểm tra CSV và chỉ dùng dữ liệu giả lập trên demo. |
 
@@ -231,6 +245,6 @@ Lấy cảm hứng từ **bản đồ tầng khai thác và sổ tính của k�
 
 Dự án dùng **React + TypeScript + Vite**, mô-đun tính toán độc lập với UI, Vitest cho phép tính và Playwright cho luồng chính. Biểu đồ 5 năm dùng các nút HTML và CSS để có thể chọn cột bằng bàn phím. Lưu JSON có phiên bản trong trình duyệt, hiển thị trạng thái lưu và khuyến khích xuất bản sao trước khi đổi thiết bị.
 
-DAY 11 đã hoàn thành xuất CSV và kiểm tra độc lập trong bảng tính. DAY 12 sẽ giải thích chỉ số và hướng dẫn bài tập chiết khấu 0% trên dữ liệu đang mở.
+DAY 12 đã hoàn thành bài tập trên lịch hiện hành. DAY 13 tập trung vào thao tác bàn phím và cảm ứng từ lúc chỉnh B đến khi kiểm tra cảnh báo và giải thích kết quả.
 
 **Sau bản đầu**, ưu tiên phân tích độ nhạy giá đồng và chi phí, rồi mở rộng số năm và mô hình tồn kho. Chỉ thêm lịch theo tuần hoặc đội xe khi có nhu cầu chi tiết hơn. Hoãn tài khoản, cộng tác trực tuyến, trợ lý AI, mô hình khối 3D và tự tối ưu trình tự khai thác.

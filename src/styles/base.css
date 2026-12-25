@@ -440,3 +440,14 @@ dialog[open] {
     transition: none !important;
   }
 }
+.method-columns h3 {
+  margin-top: 18px;
+  font-size: 16px;
+}
+.method-columns p {
+  margin-top: 8px;
+  font-size: 14px;
+}
+.method-columns .formula {
+  padding: 10px 12px;
+}

@@ -1,14 +1,20 @@
+import { DiscountExercise, type ExerciseProps } from './DiscountExercise'
 import { CircleHelp } from 'lucide-react'
 import { Dialog, millions, number, quantity, type ProjectView } from './shared'
 
-type Props = Pick<ProjectView, 'project' | 'selected'> & { hasError: boolean; scenario: string }
+type Props = Pick<ProjectView, 'project' | 'selected'> & {
+  hasError: boolean
+  scenario: string
+  exercise: ExerciseProps
+}
 
-export function NpvExplanation({ project, selected, hasError, scenario }: Props) {
+export function NpvExplanation({ project, selected, hasError, scenario, exercise }: Props) {
   const { yearZero, schedule, totalCashFlowUsd, npvUsd, assumptions } = project
   const last = schedule[schedule.length - 1]
   const rate = quantity(assumptions.discount_rate_pct)
   return (
     <Dialog
+      lazy
       className="npv-open"
       title="Giải thích NPV"
       trigger={
@@ -30,10 +36,11 @@ export function NpvExplanation({ project, selected, hasError, scenario }: Props)
         )}
         {hasError && <div className="field-error">Ô có lỗi vẫn dùng giá trị hợp lệ gần nhất.</div>}
         <div>
-          <b>Phương án {scenario}.</b> Giá trị hiện tại ròng (NPV) trước thuế là tổng giá trị hiện
-          tại (PV) của các dòng tiền (CF) từ năm 0 đến năm 5. Vốn đầu tư chi ngay ở năm 0 nên không
-          cần chiết khấu.
+          <b>Phương án {scenario}.</b> Giá trị hiện tại ròng (net present value, NPV) trước thuế là
+          tổng giá trị hiện tại (PV) của các dòng tiền (CF) từ năm 0 đến năm 5. Vốn đầu tư chi ngay
+          ở năm 0 nên không cần chiết khấu.
         </div>
+        <DiscountExercise {...exercise} />
         <div className="npv-example">
           <b>
             Năm {selected.year} · Chiết khấu {rate}%/năm
