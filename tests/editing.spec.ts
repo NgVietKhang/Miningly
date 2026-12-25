@@ -1,4 +1,4 @@
-import { AxeBuilder } from '@axe-core/playwright'
+import { checkAccessibility } from './accessibility'
 import { expect, test, type Page } from '@playwright/test'
 
 const input = (page: Page, name: RegExp) => page.getByRole('textbox', { name })
@@ -191,8 +191,5 @@ test('ngăn giả định có lỗi vẫn đọc được và không tràn ngang
   const dialog = page.getByRole('dialog')
   await expect(dialog.getByRole('alert')).toBeVisible()
   expect(await dialog.evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(0)
-  const { violations } = await new AxeBuilder({ page })
-    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
-    .analyze()
-  expect(violations.map(({ id, nodes }) => [id, nodes.map((n) => n.target)])).toEqual([])
+  await checkAccessibility(page)
 })

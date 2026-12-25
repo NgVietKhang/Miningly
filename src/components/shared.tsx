@@ -1,5 +1,5 @@
 import { navigateChoices } from './choices'
-import { useId, useRef, useState, type MouseEvent, type ReactNode } from 'react'
+import { Fragment, useId, useRef, useState, type MouseEvent, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { Database, X } from 'lucide-react'
 import type { AnnualResult, CalculatedProject } from '../domain/production'
@@ -80,12 +80,12 @@ interface DialogProps {
 export function Dialog({ trigger, className, title, headerExtra, children, lazy }: DialogProps) {
   const ref = useRef<HTMLDialogElement>(null)
   const heading = useId()
-  const [open, setOpen] = useState(false)
+  const [session, setSession] = useState(0)
 
   function openDialog(event: MouseEvent<HTMLButtonElement>) {
     // Also give showModal a return target on browsers that don't focus tapped buttons.
     event.currentTarget.focus({ preventScroll: true })
-    if (lazy) setOpen(true)
+    if (lazy) setSession((previous) => previous + 1)
     ref.current?.showModal()
     ref.current?.scrollTo(0, 0)
   }
@@ -98,7 +98,10 @@ export function Dialog({ trigger, className, title, headerExtra, children, lazy 
       <dialog
         ref={ref}
         aria-labelledby={heading}
-        onClose={() => setOpen(false)}
+        onClose={(event) => {
+          // A queued close event can arrive after the next showModal().
+          if (!event.currentTarget.open) setSession(0)
+        }}
         onClick={(event) => {
           if (event.target === event.currentTarget) ref.current?.close()
         }}
@@ -117,7 +120,7 @@ export function Dialog({ trigger, className, title, headerExtra, children, lazy 
             </div>
             {headerExtra}
           </header>
-          {(!lazy || open) && children}
+          {!lazy ? children : session > 0 && <Fragment key={session}>{children}</Fragment>}
         </article>
       </dialog>
     </>

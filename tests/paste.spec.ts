@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs'
-import { AxeBuilder } from '@axe-core/playwright'
+import { checkAccessibility } from './accessibility'
 import { test, expect, type Page } from '@playwright/test'
 
 const table = readFileSync('examples/miningly-cu-5y.csv', 'utf8').replaceAll(',', '\t')
@@ -85,10 +85,7 @@ test('áp dụng B với giới hạn đã sửa, giữ A, hoàn tác khôi ph�
   await expect(dialog).toContainText('43.830.437,56 USD')
   expect(await dialog.evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(0)
   await page.evaluate(() => document.fonts.ready)
-  const { violations } = await new AxeBuilder({ page })
-    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
-    .analyze()
-  expect(violations.map(({ id, nodes }) => [id, nodes.map((n) => n.target)])).toEqual([])
+  await checkAccessibility(page)
   expect(await saved(page)).toBe(before)
   await button(page, 'Áp dụng cho B').click()
   await expect(tonnes(page)).toHaveValue('0')

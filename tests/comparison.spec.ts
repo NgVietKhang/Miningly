@@ -1,4 +1,4 @@
-import { AxeBuilder } from '@axe-core/playwright'
+import { checkAccessibility } from './accessibility'
 import { expect, test, type Page } from '@playwright/test'
 
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true })
@@ -125,10 +125,7 @@ test('chạm ngưỡng, vượt mỏ, kiểm tra lại B từ A và hoàn tác m
   const guide = dialog(page)
   await expect(guide).toContainText('Kết quả chỉ để tham khảo')
   expect(await guide.evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(0)
-  const { violations } = await new AxeBuilder({ page })
-    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
-    .analyze()
-  expect(violations.map((v) => [v.id, v.nodes.map((n) => n.target)])).toEqual([])
+  await checkAccessibility(page)
   const warning = guide.getByRole('button', { name: /B · Năm 1 · Mỏ vượt 100.000 t/ })
   if (hasTouch) await warning.tap()
   else await warning.press('Enter')

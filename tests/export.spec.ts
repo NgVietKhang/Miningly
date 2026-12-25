@@ -1,5 +1,5 @@
 import { readFile } from 'node:fs/promises'
-import { AxeBuilder } from '@axe-core/playwright'
+import { checkAccessibility } from './accessibility'
 import { expect, test, type Page } from '@playwright/test'
 
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true })
@@ -134,10 +134,7 @@ test('chạm rồi vượt ngưỡng, cảnh báo cả khi xem A, kiểm tra axe
   await expect(dialog).toContainText('B · Năm 1 · Mỏ vượt 100.000 t')
   expect(await dialog.evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(0)
   await page.evaluate(() => document.fonts.ready)
-  const { violations } = await new AxeBuilder({ page })
-    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
-    .analyze()
-  expect(violations.map((v) => [v.id, v.nodes.map((n) => n.target)])).toEqual([])
+  await checkAccessibility(page)
   const csv = await download(page, file, hasTouch)
   expect(csv).toContain('B;Quặng khai thác;t;;1900000;')
   expect(csv).toContain('B;Vượt công suất mỏ;t;;100000;0;0;0;0;100000;')
@@ -169,4 +166,24 @@ test('lỗi ở phương án ẩn và giả định chặn tải, Esc giữ chu�
   await open(page).click()
   await expect(dialog).not.toContainText('Giả định chung')
   await expect(button(page, 'Tải CSV')).toHaveCount(0)
+})
+
+test('mở lại ngay trước khi nhận sự kiện đóng vẫn có biểu mẫu CSV mới', async ({ page }) => {
+  await page.goto('/planner?year=3')
+  await open(page).click()
+  const decimal = page.getByRole('dialog').getByRole('combobox')
+  await decimal.selectOption('.')
+  // Close and reopen in one task so the old close event is still pending.
+  await open(page).evaluate(async (trigger) => {
+    const dialog = document.querySelector<HTMLDialogElement>('dialog[open]')!
+    const closed = new Promise<void>((resolve) =>
+      dialog.addEventListener('close', () => resolve(), { once: true }),
+    )
+    dialog.close()
+    if (!(trigger instanceof HTMLButtonElement)) throw new Error('Thiếu nút mở')
+    trigger.click()
+    await closed
+  })
+  await expect(decimal).toHaveValue(',')
+  await download(page, 'miningly-a-5y-vi.csv')
 })

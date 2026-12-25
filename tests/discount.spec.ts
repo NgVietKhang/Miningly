@@ -1,5 +1,5 @@
 import { readFile } from 'node:fs/promises'
-import { AxeBuilder } from '@axe-core/playwright'
+import { checkAccessibility } from './accessibility'
 import { expect, test, type Page } from '@playwright/test'
 
 const button = (page: Page, name: RegExp | string) => page.getByRole('button', { name })
@@ -15,10 +15,7 @@ async function transfer(page: Page, amount: string) {
 async function checkDialog(page: Page) {
   const dialog = page.getByRole('dialog')
   expect(await dialog.evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(0)
-  const { violations } = await new AxeBuilder({ page })
-    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
-    .analyze()
-  expect(violations.map(({ id, nodes }) => [id, nodes.map((n) => n.target)])).toEqual([])
+  await checkAccessibility(page)
 }
 
 test('dự đoán B − A, xem thử rồi quay lại, giữ CSV, bản lưu và hoàn tác', async ({

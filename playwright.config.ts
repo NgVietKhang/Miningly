@@ -2,6 +2,7 @@ import { existsSync } from 'node:fs'
 import { defineConfig } from '@playwright/test'
 
 const baseURL = 'http://127.0.0.1:4173'
+const demoDir = process.env.MININGLY_DEMO_DIR
 const chromium =
   process.env.CHROMIUM_PATH ?? (existsSync('/usr/bin/chromium') ? '/usr/bin/chromium' : undefined)
 
@@ -28,8 +29,9 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command:
-      'npm run build && npm run preview -- --host 127.0.0.1 --port 4173 --strictPort --bypass-lock',
+    cwd: demoDir,
+    command: demoDir ? 'node demo.mjs' : 'npm run build && node demo.mjs',
+    env: { PORT: '4173' },
     url: baseURL,
   },
 })

@@ -1,4 +1,4 @@
-import { AxeBuilder } from '@axe-core/playwright'
+import { checkAccessibility } from './accessibility'
 import { test, expect, type Page } from '@playwright/test'
 
 const option = (page: Page, name: string) => page.getByRole('button', { name, exact: true })
@@ -124,10 +124,7 @@ test('nhập chính xác, sửa lỗi, chạm ngưỡng và theo cảnh báo tr�
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
     page.viewportSize()!.width,
   )
-  const { violations } = await new AxeBuilder({ page })
-    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
-    .analyze()
-  expect(violations.map(({ id, nodes }) => [id, nodes.map((n) => n.target)])).toEqual([])
+  await checkAccessibility(page)
   await page.locator('main .capacity-notice button').click()
   await expect(page.getByRole('textbox', { name: /Đất đá bóc năm 1/ })).toBeFocused()
   await slider.press('Home')

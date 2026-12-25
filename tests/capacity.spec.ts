@@ -1,4 +1,4 @@
-import { AxeBuilder } from '@axe-core/playwright'
+import { checkAccessibility } from './accessibility'
 import { expect, test, type Locator, type Page } from '@playwright/test'
 
 const input = (page: Page, name: RegExp) => page.getByRole('textbox', { name })
@@ -144,10 +144,7 @@ test('giảm hai giới hạn · 4 vi phạm, từ ngăn và biểu đồ đến
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
     page.viewportSize()!.width,
   )
-  const { violations } = await new AxeBuilder({ page })
-    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
-    .analyze()
-  expect(violations.map(({ id, nodes }) => [id, nodes.map((n) => n.target)])).toEqual([])
+  await checkAccessibility(page)
   await activate(year(page, 3), hasTouch)
   await activate(chart(page).getByRole('button', { name: /Vượt 300.000 t/ }), hasTouch)
   const ore = input(page, /Quặng khai thác năm 3/)

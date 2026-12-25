@@ -1,4 +1,4 @@
-import { AxeBuilder } from '@axe-core/playwright'
+import { checkAccessibility } from './accessibility'
 import { expect, test, type Locator, type Page } from '@playwright/test'
 
 const cash = (page: Page) => page.getByRole('region', { name: 'Dòng tiền trước thuế' })
@@ -30,13 +30,6 @@ async function checkWidth(page: Page) {
   for (let i = 1; i < positions.length; i++) {
     expect(positions[i].left).toBeGreaterThan(positions[i - 1].right)
   }
-}
-
-async function checkAccessibility(page: Page) {
-  const { violations } = await new AxeBuilder({ page })
-    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
-    .analyze()
-  expect(violations.map(({ id, nodes }) => [id, nodes.map((n) => n.target)])).toEqual([])
 }
 
 test.beforeEach(async ({ page, hasTouch }) => {

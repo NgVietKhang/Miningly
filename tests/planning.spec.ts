@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
-import { AxeBuilder } from '@axe-core/playwright'
+import { checkAccessibility } from './accessibility'
 
 async function verifyWidth(page: Page) {
   await page.evaluate(() => document.fonts.ready)
@@ -274,19 +274,6 @@ test('khả năng tiếp cận trên hai trang', async ({ page }) => {
   for (const path of ['/', '/planner']) {
     await page.goto(path)
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
-    // Scan the settled UI. The decorative survey pins pulse indefinitely.
-    await page.evaluate(async () => {
-      await document.fonts.ready
-      await Promise.all(
-        document
-          .getAnimations()
-          .filter((anim) => anim.effect?.getTiming().iterations !== Infinity)
-          .map((anim) => anim.finished),
-      )
-    })
-    const { violations } = await new AxeBuilder({ page })
-      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
-      .analyze()
-    expect(violations.map(({ id, nodes }) => [id, nodes.map((n) => n.target)])).toEqual([])
+    await checkAccessibility(page)
   }
 })

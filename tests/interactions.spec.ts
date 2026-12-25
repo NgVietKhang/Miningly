@@ -1,4 +1,4 @@
-import { AxeBuilder } from '@axe-core/playwright'
+import { checkAccessibility } from './accessibility'
 import { expect, test, type Locator, type Page } from '@playwright/test'
 
 const button = (page: Page, name: string | RegExp) => page.getByRole('button', { name })
@@ -206,8 +206,5 @@ test('ngăn thấp, nội dung dài, đi tới và lùi qua tiêu điểm', asyn
   await expectFocusVisible(page)
   await expect(close).toBeInViewport({ ratio: 1 })
   expect(await dialog.evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(0)
-  const { violations } = await new AxeBuilder({ page })
-    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
-    .analyze()
-  expect(violations.map(({ id }) => id)).toEqual([])
+  await checkAccessibility(page)
 })

@@ -1,4 +1,4 @@
-import { AxeBuilder } from '@axe-core/playwright'
+import { checkAccessibility } from './accessibility'
 import { expect, test, type Page } from '@playwright/test'
 
 const tonnes = (page: Page) => page.getByRole('textbox', { name: 'Số tấn chuyển' })
@@ -68,10 +68,7 @@ test('sửa dấu nhóm bằng xác nhận, không tự diễn giải số thậ
   await expect(input).toHaveAccessibleDescription(/Vẫn chuyển 400 t/)
   await expect(input).toBeInViewport({ ratio: 1 })
   await expect(fix).toBeInViewport({ ratio: 1 })
-  const { violations } = await new AxeBuilder({ page })
-    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
-    .analyze()
-  expect(violations.map(({ id }) => id)).toEqual([])
+  await checkAccessibility(page)
   if (hasTouch) await fix.tap()
   else {
     await page.keyboard.press('Tab')
