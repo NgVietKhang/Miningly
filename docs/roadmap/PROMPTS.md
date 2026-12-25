@@ -9,7 +9,7 @@ Sao chép một khối tương ứng vào phiên mới của repo Miningly. Khi 
 ## P01 · Bảo vệ kết quả trước khi đổi ngôn ngữ
 
 ```text
-Triển khai duy nhất P01 của Miningly trong repo NgVietKhang/Miningly. Khóa kết quả DAY 15 bằng mẫu bản lưu v1 và test hồi quy trước khi đổi ngôn ngữ. Chốt thuật ngữ tiếng Anh. Giữ nguyên UI và công thức.
+Triển khai duy nhất P01 của Miningly trong repo NgVietKhang/Miningly. Khóa kết quả DAY 15 bằng mẫu bản lưu v1 và test hồi quy trước khi đổi ngôn ngữ. Chốt thuật ngữ tiếng Anh. Kiểm tra vì sao Pages phục vụ gh-pages nhưng workflow main bị chặn deploy. Giữ nguyên UI, công thức và cấu hình.
 Đọc toàn bộ AGENTS.md trước, kiểm tra Git, đồng bộ origin/main an toàn. Đọc README.md, docs/roadmap/README.md, STATUS.md, mục P01 trong PHASES.md và phần liên quan trong EXPERIMENT.md cùng thư mục. Đối chiếu tiến độ với code.
 Website chỉ dùng tiếng Anh. Trả lời tiếng Việt. Kiểm tra theo tiêu chí P01, cập nhật docs/roadmap/STATUS.md và xử lý Git theo AGENTS.md. Cuối phiên in một khối text chứa prompt P02 từ docs/roadmap/PROMPTS.md hoặc prompt tiếp tục P01 nếu chưa đạt. Dừng tại đó.
 ```

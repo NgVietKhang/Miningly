@@ -36,4 +36,6 @@
 
 ## Nhật ký kiểm chứng
 
+**Phát hành cần theo dõi** — [Run trên main](https://github.com/NgVietKhang/Miningly/actions/runs/51808318575) đạt build nhưng deploy bị chặn bởi chính sách chỉ cho phép nhánh `gh-pages`. P01 đối chiếu lại và ghi phương án. Không chặn kiểm thử cục bộ.
+
 **Lập kế hoạch** — Kiểm tra trang chủ và Planner năm 3 trên GitHub Pages, cả hai tải được. Đối chiếu [hai bài toán](EXPERIMENT.md) bằng phép tính độc lập, chưa có thuật toán tìm kiếm hoặc lab trong sản phẩm. Chưa đo thử với người dùng mới.

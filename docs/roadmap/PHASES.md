@@ -11,8 +11,9 @@ Mỗi mục là phạm vi của một phiên mới. Chỉ triển khai mục đa
 1. Dựng bản mới nhất, ghi nhận lỗi có từ trước. Kiểm kê chữ hiển thị từ `index.html`, `src/App.tsx`, pages, components, data, domain, tài nguyên, báo lỗi, nhãn trợ năng và báo cáo. Liệt kê cả chuỗi được ghép khi chạy. Chốt các thuật ngữ trong một tài liệu ngắn.
 2. Tạo mẫu bản lưu v1 giả lập từ phiên bản trước chuyển đổi, gồm A, B đã chuyển 400,000 t và trạng thái nguồn. Truyền năm 3 qua URL vì năm đang xem không nằm trong bản lưu. Kiểm tra khôi phục bằng `storage.ts`, không tạo lại fixture bằng chính serializer đang kiểm tra.
 3. Tận dụng test có sẵn cho A, 400k, 600k, 700k và 0%. Chỉ bổ sung chỗ thiếu. Tách so sánh số thô khỏi so sánh nội dung chữ, giữ kiểm thử theo vai trò và tên truy cập.
+4. Làm theo mục về phát hành trong [roadmap](README.md). Kiểm tra nguồn Pages, quy tắc môi trường, kết quả Actions và revision thật của site. Ghi đường phát hành khả thi và phần cần quyền riêng nếu còn chênh lệch. Không chỉnh cấu hình hoặc xuất bản trong P01.
 
-**Nghiệm thu** — Mở bản lưu cũ cho đúng B ở năm 3, ΔNPV +2,875,705.21 USD. Thử thêm 300,000 t từ Y2 sang Y1, tải lại không làm tròn grade phối trộn. Có danh sách file và test cần đổi tại P02–P03. Không đổi UI, mô hình hoặc định dạng lưu trong phiên này.
+**Nghiệm thu** — Có kết luận riêng về cách phát hành. Mở bản lưu cũ cho đúng B ở năm 3, ΔNPV +2,875,705.21 USD. Thử thêm 300,000 t từ Y2 sang Y1, tải lại không làm tròn grade phối trộn. Có danh sách file và test cần đổi tại P02–P03. Không đổi UI, mô hình hoặc định dạng lưu trong phiên này.
 
 ## P02 · Báo cáo tiếng Anh cho Excel
 
