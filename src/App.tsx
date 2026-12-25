@@ -1,4 +1,4 @@
-import { Route, Routes, useLocation, useSearchParams } from 'react-router'
+import { Link, Route, Routes, useLocation, useSearchParams } from 'react-router'
 import { useLayoutEffect } from 'react'
 import { sampleProject } from './data/sample'
 import { calculateProject } from './domain/production'
@@ -32,7 +32,7 @@ export function App() {
           <main className="container missing">
             <title>Không tìm thấy trang | Miningly</title>
             <h1>Không tìm thấy trang</h1>
-            <a href="/">Về trang chủ</a>
+            <Link to="/">Về trang chủ</Link>
           </main>
         }
       />

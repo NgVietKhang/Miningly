@@ -5,9 +5,9 @@ import reactHooks from 'eslint-plugin-react-hooks'
 import tseslint from 'typescript-eslint'
 
 export default defineConfig([
-  globalIgnores(['dist', 'coverage', 'playwright-report', 'test-results']),
+  globalIgnores(['dist', 'dist-pages', 'coverage', 'playwright-report', 'test-results']),
   {
-    files: ['demo.mjs'],
+    files: ['demo.mjs', 'build-pages.mjs'],
     extends: [js.configs.recommended],
     languageOptions: { globals: globals.node },
   },

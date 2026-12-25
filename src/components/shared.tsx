@@ -36,7 +36,7 @@ export function Brand({ year }: { year: number }) {
       aria-label="Miningly · Trang chủ"
       onClick={() => window.scrollTo(0, 0)}
     >
-      <img src="/miningly.svg" width="42" height="34" alt="" />
+      <img src={import.meta.env.BASE_URL + 'miningly.svg'} width="42" height="34" alt="" />
       Miningly
     </Link>
   )
