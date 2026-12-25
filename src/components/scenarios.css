@@ -119,9 +119,31 @@
   accent-color: var(--forest);
   cursor: pointer;
 }
-.transfer :is(input[type='range'], select):focus-visible {
+.transfer-track:has(:focus-visible) input {
+  outline: none;
+}
+.transfer-track:has(:focus-visible),
+.transfer select:focus-visible {
   outline: 2px solid var(--focus);
   outline-offset: 2px;
+}
+.transfer-error {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 16px;
+  width: 100%;
+}
+.transfer-error .field-error {
+  margin: 0;
+}
+.transfer-error button {
+  min-height: 44px;
+  color: var(--copper-dark);
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 .transfer-help {
   flex-wrap: wrap;
@@ -251,6 +273,9 @@
   background: #fff0de;
   border-color: var(--copper-dark);
 }
+#transfer-limit {
+  margin-left: auto;
+}
 .transfer-capacity button {
   display: inline-flex;
   align-items: center;
@@ -261,7 +286,7 @@
   text-decoration: underline;
   text-underline-offset: 3px;
 }
-@media (max-width: 540px) {
+@media (max-width: 700px) {
   .transfer-capacity {
     display: grid;
     grid-template-columns: auto 1fr;
@@ -271,7 +296,10 @@
     line-height: 1.65;
   }
   .transfer-capacity b {
-    grid-row: span 2;
+    grid-row: span 3;
+  }
+  #transfer-limit {
+    margin-left: 0;
   }
   .transfer-capacity button {
     justify-self: start;

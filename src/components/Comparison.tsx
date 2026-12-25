@@ -106,14 +106,16 @@ function explanation({ totals, years, a }: Comparison) {
     return 'Hai lịch có cùng lượng quặng, đất đá và đồng chứa từng năm.'
   if (a.assumptions.discount_rate_pct === 0)
     return 'Ở 0%, PV bằng dòng tiền từng năm. Đổi thời điểm thu tiền mà giữ nguyên tổng dòng tiền thì NPV không đổi.'
-  const changed = years.filter((row) => row.cash.delta !== 0)
+  const changed = years.filter((row) => atCent(row.cash.delta) !== 0)
   if (
     changed.length === 2 &&
     changed[0].cash.delta * changed[1].cash.delta < 0 &&
     Math.abs(totals.cash.delta) < 0.005
   ) {
     const [gain, loss] = changed[0].cash.delta > 0 ? changed : [changed[1], changed[0]]
-    return `Tổng dòng tiền không đổi. B có thêm ${format(gain.cash.delta, true, false)} triệu USD ở năm ${gain.year} và giảm cùng khoản đó ở năm ${loss.year}. Quy về năm 0, PV tăng ${number(gain.pv.delta, 2)} USD và giảm ${number(-loss.pv.delta, 2)} USD tương ứng.`
+    const earlier = gain.year < loss.year
+    const gap = Math.abs(gain.year - loss.year)
+    return `Tổng dòng tiền không đổi. B nhận ${format(gain.cash.delta, true, false)} triệu USD ${earlier ? 'sớm' : 'muộn'} hơn ${gap} năm nên khoản này chịu chiết khấu ${earlier ? 'ít' : 'nhiều'} hơn. Quy về năm 0, giá trị hiện tại tăng ${number(gain.pv.delta, 2)} USD ở năm ${gain.year} và giảm ${number(-loss.pv.delta, 2)} USD ở năm ${loss.year}.`
   }
   if (!changed.length) return 'Sản lượng phân bổ khác nhau nhưng dòng tiền từng năm không đổi.'
   return 'Tổng quặng, đất đá và đồng chứa không đổi. Chênh lệch NPV đến từ thời điểm phát sinh dòng tiền. Cùng một khoản thu, nhận càng sớm thì PV càng cao.'

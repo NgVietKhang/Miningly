@@ -135,6 +135,14 @@ interface TransferProps {
   finishEdit: () => void
 }
 
+// A dot can also be a decimal separator. Only offer a correction for a complete
+// Vietnamese grouping, and run it through the same checks as a manual edit.
+function suggestTonnes(b: Alternative) {
+  if (!b.error || !/^[1-9]\d{0,2}(\.\d{3})+$/.test(b.text.trim())) return
+  const corrected = moveOre(b, b.text.trim().replaceAll('.', ''))
+  if (!corrected.error) return corrected
+}
+
 export function Transfer({ b, project, onReview, update, finishEdit }: TransferProps) {
   const [focused, setFocused] = useState(false)
   const input = useRef<HTMLInputElement>(null)
@@ -143,12 +151,22 @@ export function Transfer({ b, project, onReview, update, finishEdit }: TransferP
   }, [focused])
   const { before, fromYear, toYear, tonnes, error } = b
   const result = useRef<HTMLDivElement>(null)
+  const feedback = useRef<HTMLDivElement>(null)
   const destination = project.schedule.find((row) => row.year === toYear)!
   const source = before.find((row) => row.year === fromYear)!
+  const usage = capacityUsage(destination, project.assumptions)
+  // Each tonne already transferred uses one tonne of both destination limits.
+  // Show the total that fits from the start of this trial, not the remaining room.
+  const limit = Math.min(source.ore_t, ...usage.map(({ marginT }) => tonnes + Math.floor(marginT)))
   const blocked = Object.values(b.edits).some((edit) => edit.error)
+  const correction = !blocked && suggestTonnes(b)
   const step = 100_000
   const max = Math.min(800_000, Math.floor(source.ore_t / step) * step)
   const slider = Math.min(max, Math.round(tonnes / step) * step)
+  function chooseTick(value: number) {
+    if (value !== tonnes || error) update(moveOre(b, String(value)), 'slider')
+  }
+
   function yearSelect(field: 'fromYear' | 'toYear') {
     const from = field === 'fromYear'
     return (
@@ -182,12 +200,25 @@ export function Transfer({ b, project, onReview, update, finishEdit }: TransferP
             step={step}
             disabled={max === 0}
             value={slider}
-            aria-valuetext={number(slider) + ' tấn'}
+            aria-valuetext={
+              slider === tonnes
+                ? number(slider) + ' tấn'
+                : `Vạch ${number(slider)} tấn. Đang chuyển ${number(tonnes)} tấn.`
+            }
+            aria-describedby="transfer-limit"
             onPointerDown={finishEdit}
             onKeyDown={(event) => {
               if (!event.repeat) finishEdit()
+              // Native range inputs emit no change when already on the requested tick.
+              if ((event.key === 'Home' && slider === 0) || (event.key === 'End' && slider === max))
+                chooseTick(slider)
             }}
-            onChange={(event) => update(moveOre(b, event.target.value), 'slider')}
+            onPointerUp={(event) => {
+              // Touching the thumb can end without a click or change event.
+              if (event.isPrimary && event.button === 0)
+                chooseTick(event.currentTarget.valueAsNumber)
+            }}
+            onChange={(event) => chooseTick(event.currentTarget.valueAsNumber)}
           />
           <span>0 t</span>
           {slider !== tonnes && <span>Đã nhập {number(tonnes)} t</span>}
@@ -201,18 +232,37 @@ export function Transfer({ b, project, onReview, update, finishEdit }: TransferP
             autoComplete="off"
             value={focused || error ? b.text : number(tonnes)}
             aria-invalid={!!error}
-            aria-describedby="transfer-hint"
+            aria-describedby={
+              error ? 'transfer-error transfer-hint' : 'transfer-limit transfer-hint'
+            }
             onFocus={() => setFocused(true)}
             onBlur={() => setFocused(false)}
             onChange={(event) => update(moveOre(b, event.target.value), 'tonnes')}
             onKeyDown={(event) => {
-              if (event.key === 'Enter' && !error && !event.nativeEvent.isComposing) {
-                result.current?.focus()
-              }
+              if (event.key !== 'Enter' || event.nativeEvent.isComposing) return
+              if (error) feedback.current?.scrollIntoView({ block: 'nearest', behavior: 'instant' })
+              else result.current?.focus()
             }}
           />
         </label>
       </fieldset>
+      {error && (
+        <div ref={feedback} className="transfer-error">
+          <span id="transfer-error" className="field-error" role="alert">
+            {error} Vẫn chuyển {number(tonnes)} t.
+          </span>
+          {correction && (
+            <button
+              onClick={() => {
+                update(correction, 'tonnes')
+                result.current?.focus()
+              }}
+            >
+              Bỏ dấu chấm và chuyển {number(correction.tonnes)} t
+            </button>
+          )}
+        </div>
+      )}
       <div
         ref={result}
         className="transfer-capacity"
@@ -223,7 +273,7 @@ export function Transfer({ b, project, onReview, update, finishEdit }: TransferP
         tabIndex={-1}
       >
         <b>Năm {toYear}</b>
-        {capacityUsage(destination, project.assumptions).map(({ type, marginT }) => {
+        {usage.map(({ type, marginT }) => {
           const label = type === 'mining' ? 'Mỏ' : 'Tuyển'
           const violation = project.capacityViolations.find(
             (v) => v.type === type && v.year === toYear,
@@ -242,18 +292,23 @@ export function Transfer({ b, project, onReview, update, finishEdit }: TransferP
             </span>
           )
         })}
+        <span id="transfer-limit">
+          {limit < 0 ? (
+            'Đã vượt công suất trước khi chuyển'
+          ) : (
+            <>
+              Chuyển tối đa <strong>{number(limit)} t</strong> để tránh quá tải
+            </>
+          )}
+        </span>
       </div>
       <div className="transfer-help" id="transfer-hint">
-        {error && (
-          <span className="field-error" role="alert">
-            {error} Vẫn chuyển {number(tonnes)} t.
-          </span>
-        )}
         {blocked && (
           <span className="field-error">Sửa ô lỗi trong lịch B để tiếp tục chuyển quặng.</span>
         )}
         <span>
-          Nhập tối đa {number(source.ore_t)} t. Đổi năm nguồn hoặc đích sẽ đặt lại số tấn về 0.
+          Nguồn ban đầu có {number(source.ore_t)} t. Nhập liền chữ số. Đổi năm nguồn hoặc đích sẽ
+          đặt lại số tấn về 0.
         </span>
         <span>Giữ nguyên lịch bóc đất đá là giả định học tập.</span>
       </div>
