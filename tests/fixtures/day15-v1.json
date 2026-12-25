@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "active": "B",
+  "imported": { "A": false, "B": true },
+  "a": [
+    { "year": 1, "ore_t": 1200000, "waste_t": 3200000, "cu_grade_pct": 0.65 },
+    { "year": 2, "ore_t": 1800000, "waste_t": 3200000, "cu_grade_pct": 0.7 },
+    { "year": 3, "ore_t": 2000000, "waste_t": 2800000, "cu_grade_pct": 0.6 },
+    { "year": 4, "ore_t": 2000000, "waste_t": 2400000, "cu_grade_pct": 0.65 },
+    { "year": 5, "ore_t": 1000000, "waste_t": 1400000, "cu_grade_pct": 0.55 }
+  ],
+  "assumptions": {
+    "mining_capacity_t_per_year": 5000000,
+    "plant_capacity_t_per_year": 2000000,
+    "cu_recovery_pct": 90,
+    "cu_price_usd_per_t": 8000,
+    "mining_cost_usd_per_t_moved": 3,
+    "processing_cost_usd_per_t_ore": 12,
+    "fixed_cost_usd_per_year": 4000000,
+    "initial_capex_usd": 120000000,
+    "closure_cost_usd": 8000000,
+    "discount_rate_pct": 10
+  },
+  "b": {
+    "before": [
+      { "year": 1, "ore_t": 1200000, "waste_t": 3200000, "cu_grade_pct": 0.65 },
+      { "year": 2, "ore_t": 1800000, "waste_t": 3200000, "cu_grade_pct": 0.7 },
+      { "year": 3, "ore_t": 2000000, "waste_t": 2800000, "cu_grade_pct": 0.6 },
+      { "year": 4, "ore_t": 2000000, "waste_t": 2400000, "cu_grade_pct": 0.65 },
+      { "year": 5, "ore_t": 1000000, "waste_t": 1400000, "cu_grade_pct": 0.55 }
+    ],
+    "fromYear": 4,
+    "toYear": 1,
+    "tonnes": 400000
+  }
+}

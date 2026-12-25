@@ -1,5 +1,5 @@
 import { readFile } from 'node:fs/promises'
-import { expect, test, type Locator } from '@playwright/test'
+import { expect, test, type Locator, type Request } from '@playwright/test'
 
 test('Pages · tải lại năm 3, chuyển quặng, lưu B và tải báo cáo', async ({
   page,
@@ -7,14 +7,26 @@ test('Pages · tải lại năm 3, chuyển quặng, lưu B và tải báo cáo'
   hasTouch,
 }) => {
   const errors: string[] = []
+  // Chromium can still be fetching the favicon after the same SVG has decoded as a logo.
+  const icon = new URL('miningly.svg', baseURL).href
+  const pendingIcons = new Set<Request>()
+  page.on('request', (request) => {
+    if (request.url() === icon) pendingIcons.add(request)
+  })
+  page.on('requestfinished', (request) => pendingIcons.delete(request))
   page.on('pageerror', (error) => errors.push(error.message))
   page.on('console', (message) => {
     if (message.type() === 'error') errors.push(message.text())
   })
-  page.on('requestfailed', (request) => errors.push(request.url()))
+  page.on('requestfailed', (request) => {
+    pendingIcons.delete(request)
+    errors.push(
+      `${request.resourceType()} ${request.url()} on ${page.url()} (${request.failure()?.errorText})`,
+    )
+  })
   page.on('response', (response) => {
     if (response.status() >= 400 || !response.url().startsWith(baseURL!))
-      errors.push(response.url())
+      errors.push(`HTTP ${response.status()} ${response.url()} on ${page.url()}`)
   })
   const activate = (el: Locator) => (hasTouch ? el.tap() : el.press('Enter'))
   const button = (name: string | RegExp) => page.getByRole('button', { name })
@@ -36,17 +48,23 @@ test('Pages · tải lại năm 3, chuyển quặng, lưu B và tải báo cáo'
     return readFile(await file.path(), 'utf8')
   }
 
-  const logo = page.locator('header .brand img')
+  async function checkLogo() {
+    const logo = page.locator('header .brand img')
+    await expect(logo).toHaveJSProperty('src', icon)
+    await logo.evaluate((img: HTMLImageElement) => img.decode())
+    await expect.poll(() => pendingIcons.size, { message: 'Pending SVG requests' }).toBe(0)
+  }
   expect((await page.goto('./'))?.status()).toBe(200)
+  await expect(page.locator('link[rel="icon"]')).toHaveJSProperty('href', icon)
   await expect(page.getByRole('link', { name: 'Mở mỏ mẫu' })).toBeVisible()
   await page.locator('.pit-map img').evaluate((img: HTMLImageElement) => img.decode())
-  await logo.evaluate((img: HTMLImageElement) => img.decode())
+  await checkLogo()
   expect((await page.goto('planner?year=3'))?.status()).toBe(200)
   await expect(year3).toBeVisible()
-  await logo.evaluate((img: HTMLImageElement) => img.decode())
+  await checkLogo()
   expect((await page.reload())?.status()).toBe(200)
   await expect(year3).toBeVisible()
-  await logo.evaluate((img: HTMLImageElement) => img.decode())
+  await checkLogo()
   await expect(page.locator('.cash-flow strong')).toHaveText('44,00 triệu USD')
   await activate(page.getByRole('link', { name: 'Miningly · Trang chủ' }))
   await expect(page).toHaveURL('./?year=3')
@@ -54,6 +72,7 @@ test('Pages · tải lại năm 3, chuyển quặng, lưu B và tải báo cáo'
   await expect
     .poll(() => page.locator('.pit-map img').evaluate((img: HTMLImageElement) => img.naturalWidth))
     .toBeGreaterThan(0)
+  await checkLogo()
   await activate(page.getByRole('link', { name: 'Mở mỏ mẫu' }))
   await expect(page).toHaveURL('planner?year=3')
   await activate(button(/Tạo B từ A/))
@@ -67,8 +86,10 @@ test('Pages · tải lại năm 3, chuyển quặng, lưu B và tải báo cáo'
   const capacity = page.getByRole('group', { name: 'Công suất B năm 1' })
   await expect(capacity).toContainText('Mỏ chạm ngưỡng')
   await transfer('700000')
+  await checkLogo()
   await page.reload()
   await expect(year3).toBeVisible()
+  await checkLogo()
   await expect(tonnes).toHaveValue('700.000')
   await expect(capacity).toContainText('Mỏ vượt 100.000 t')
   await expect(capacity).toContainText('Tuyển còn 100.000 t')

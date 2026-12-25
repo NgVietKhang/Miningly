@@ -97,14 +97,17 @@ describe('Dòng tiền trước thuế và NPV của An Sơn', () => {
 
 describe('Giới hạn công suất mỏ và nhà máy tuyển', () => {
   it('chuyển 600.000 tấn vừa chạm ngưỡng mỏ, năm 3 chạm ngưỡng tuyển', () => {
-    const { b } = compareTransfer(600_000)
+    const { b, deltaNpvUsd } = compareTransfer(600_000)
+    expect(b.npvUsd).toBeCloseTo(22_125_813.56)
+    expect(deltaNpvUsd).toBeCloseTo(4_313_557.82)
     expect(b.schedule[0].movedT).toBe(5_000_000)
     expect(b.schedule[2].ore_t).toBe(2_000_000)
     expect(b.capacityViolations).toEqual([])
   })
 
   it('chuyển 700.000 tấn chỉ vượt công suất mỏ, vẫn tính đủ sản lượng và dòng tiền', () => {
-    const { b } = compareTransfer(700_000)
+    const { b, deltaNpvUsd } = compareTransfer(700_000)
+    expect(deltaNpvUsd).toBeCloseTo(5_032_484.12)
     expect(b.capacityViolations).toEqual([{ year: 1, type: 'mining', excessT: 100_000 }])
     expect(b.schedule[0]).toMatchObject({
       movedT: 5_100_000,

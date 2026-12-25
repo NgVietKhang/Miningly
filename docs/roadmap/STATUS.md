@@ -1,13 +1,13 @@
 # Miningly · Tiến độ qua các phiên
 
-**Tiếp theo — P01** · [Mở prompt](PROMPTS.md#p01) · [Đọc phạm vi](PHASES.md) · [Quy tắc bàn giao](README.md)
+**Tiếp theo — P02** · [Mở prompt](PROMPTS.md#p02) · [Đọc phạm vi](PHASES.md) · [Quy tắc bàn giao](README.md)
 
-**Mốc gốc** — DAY 15, `68b4e70`. Đã chuẩn bị kế hoạch, kiểm tra hai đường dẫn public và tính các số tham chiếu trên dữ liệu giả lập. Chưa thay UI hay triển khai tính năng của P01–P20.
+**Mốc gốc** — DAY 15, `68b4e70`. Đã chuẩn bị kế hoạch, kiểm tra hai đường dẫn public và tính các số tham chiếu trên dữ liệu giả lập. P01 giữ nguyên UI, mô hình, định dạng lưu và cấu hình phát hành.
 
 | Phase | Đầu ra | Trạng thái | Bằng chứng cần ghi |
 | --- | --- | --- | --- |
-| [P01](PROMPTS.md#p01) | Bảo vệ kết quả trước khi đổi ngôn ngữ | Tiếp theo | Mở lại B ở năm 3, giữ đúng ΔNPV +2,875,705.21 USD. |
-| [P02](PROMPTS.md#p02) | Báo cáo tiếng Anh cho Excel | Chưa làm | Tính lại NPV và công suất từ hai tệp tải thật. |
+| [P01](PROMPTS.md#p01) | Bảo vệ kết quả trước khi đổi ngôn ngữ | Đã kiểm tra | [Bản lưu v1](../../tests/fixtures/day15-v1.json) · [B ở năm 3](../../tests/paste.spec.ts) · ΔNPV +2,875,705.21 USD. |
+| [P02](PROMPTS.md#p02) | Báo cáo tiếng Anh cho Excel | Tiếp theo | Tính lại NPV và công suất từ hai tệp tải thật. |
 | [P03](PROMPTS.md#p03) | Chuyển toàn bộ giao diện sang tiếng Anh | Chưa làm | Toàn bộ đường đi, gồm 404 và lỗi lưu, dùng tiếng Anh. |
 | [P04](PROMPTS.md#p04) | Biến GitHub thành tài liệu kiểm chứng | Chưa làm | Thử được 400k, 0% và 700k từ README tiếng Anh. |
 | [P05](PROMPTS.md#p05) | Cho người mới thử ngay trên trang chủ | Chưa làm | Mở demo 700k thấy quá tải. Bản lưu cá nhân nguyên vẹn. |
@@ -36,6 +36,12 @@
 
 ## Nhật ký kiểm chứng
 
-**Phát hành cần theo dõi** — [Run trên main](https://github.com/NgVietKhang/Miningly/actions/runs/51808318575) đạt build nhưng deploy bị chặn bởi chính sách chỉ cho phép nhánh `gh-pages`. P01 đối chiếu lại và ghi phương án. Không chặn kiểm thử cục bộ.
+### P01 · Hồi quy DAY 15
+
+- **Bản lưu.** Viết tay [fixture v1](../../tests/fixtures/day15-v1.json) từ dữ liệu giả lập DAY 15, đối chiếu JSON với thao tác tạo B, dán lịch mẫu vào B rồi chuyển 400,000 t từ Y4 sang Y1. A lấy từ mẫu, B có nguồn nhập. [Vitest](../../src/data/storage.test.ts) đọc trực tiếp bằng `deserialize`, kiểm tra nguồn, mốc trước chuyển và ghi lại cùng cấu trúc. [Playwright](../../tests/paste.spec.ts) nạp khóa `miningly.project` một lần, mở `/planner?year=3` để chọn năm. Đổi sang Y2 → Y1, tải lại giữ 0.66% Cu với 300,000 t và 0.6600000266666488% với 300,001 t.
+- **Số gốc.** [Kiểm thử dự án](../../src/domain/project.test.ts) và [so sánh](../../src/data/comparison.test.ts) giữ NPV A 17,812,255.75 USD, B 20,687,960.96 USD ở 10%. Tại 0%, cả hai đạt 59,480,000 USD. Bổ sung đối chiếu tiền đến cent khi chạm giới hạn mỏ ở 600,000 t và vượt 100,000 t ở 700,000 t. Công suất chưa chứng minh khả năng tiếp cận quặng.
+- **Chuyển ngôn ngữ.** Dùng [thuật ngữ](TERMS.md) và [kiểm kê tệp, chuỗi ghép và test](ENGLISH.md) cho P02–P03. Tiếp theo là báo cáo tiếng Anh với hai dấu thập phân. Giữ fixture lưu v1 tách khỏi CSV.
+- **Kiểm tra.** Node 24.22.3, Chromium 156. Sau `npm ci`, bản gốc đạt 164 test. P01 đạt `npm run lint`, `npm test` (165/165), `npm run build`, `npm run test:e2e -- --timeout=90000` (174/174, gồm axe), `npm run build:pages` và `npm run test:pages` (3/3 cục bộ và 3/3 trên URL công khai DAY 15). Xem ảnh Home và Planner 1440, 768, 390 px. Mở lại fixture trong gói demo giải nén. Chưa thử thiết bị thật.
+- **Phát hành.** [Đối chiếu Pages, điều tra tablet và phương án phát hành](PAGES.md). Bản công khai vẫn là DAY 15 bằng tiếng Việt ở `gh-pages@07cbe1c`. Môi trường chặn deploy từ `main`. Không thay đổi quyền hoặc cấu hình. Đã tái hiện việc hủy yêu cầu SVG cục bộ khi phản hồi chậm. Run gốc thiếu trace nên chưa kết luận được nguyên nhân chính xác.
 
 **Lập kế hoạch** — Kiểm tra trang chủ và Planner năm 3 trên GitHub Pages, cả hai tải được. Đối chiếu [hai bài toán](EXPERIMENT.md) bằng phép tính độc lập, chưa có thuật toán tìm kiếm hoặc lab trong sản phẩm. Chưa đo thử với người dùng mới.

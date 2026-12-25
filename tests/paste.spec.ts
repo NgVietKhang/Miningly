@@ -101,6 +101,36 @@ test('áp dụng B với giới hạn đã sửa, giữ A, hoàn tác khôi ph�
   await expect(ore(page)).toHaveValue('1.600.000')
 })
 
+test('opens DAY 15 v1 at Year 3 and reloads a new blend without rounding', async ({ page }) => {
+  // Seed once. A reload must read the edit made by the Planner.
+  const raw = readFileSync('tests/fixtures/day15-v1.json', 'utf8')
+  await page.goto('/')
+  await page.evaluate(([k, text]) => localStorage.setItem(k, text), [key, raw])
+  await page.goto('/planner?year=3')
+  await expect(page.getByRole('heading', { name: 'Năm 3', exact: true })).toBeVisible()
+  await expect(button(page, 'Phương án B')).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.locator('.sample-label')).toHaveText('Lịch từ Excel')
+  await expect(tonnes(page)).toHaveValue('400.000')
+  await expect(page.locator('.scenario-values')).toContainText('+2.875.705,21 USD')
+  expect(await saved(page)).toBe(raw)
+
+  await page.getByRole('combobox', { name: 'Năm nguồn' }).selectOption('2')
+  await page.getByRole('table').getByRole('button', { name: 'Năm 1', exact: true }).click()
+  const grade = page.getByRole('textbox', { name: /Hàm lượng Cu năm 1/ })
+  for (const amount of [300_000, 300_001]) {
+    await tonnes(page).fill(String(amount))
+    await tonnes(page).press('Enter')
+    const before = await grade.inputValue()
+    await page.reload()
+    await expect(page.getByRole('combobox', { name: 'Năm nguồn' })).toHaveValue('2')
+    await expect(page.getByRole('combobox', { name: 'Năm đích' })).toHaveValue('1')
+    await expect(grade).toHaveValue(before)
+    // Exactly 300,000 t gives 0.66% Cu. One more tonne exposes premature rounding.
+    const expected = (1_200_000 * 0.65 + amount * 0.7) / (1_200_000 + amount)
+    expect(Number(before.replace(',', '.'))).toBe(expected)
+  }
+})
+
 test('mở lại A/B, lần chuyển và chiết khấu không cộng dồn, loại chuỗi lỗi', async ({ page }) => {
   await createB(page)
   const before = await saved(page)

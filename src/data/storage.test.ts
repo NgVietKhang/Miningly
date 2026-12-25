@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import day15 from '../../tests/fixtures/day15-v1.json?raw'
 import { sampleProject } from './sample'
 import {
   changeRoute,
@@ -14,6 +15,19 @@ const both = copyA(startPlanning(sampleProject))
 const trial = { ...both, b: moveOre(both.b!, '400000') }
 
 describe('JSON dự án trong trình duyệt', () => {
+  it('replays the fixed DAY 15 v1 transfer once and preserves both schedule sources', () => {
+    const restored = deserialize(day15)
+    expect(restored.active).toBe('B')
+    expect(restored.imported).toEqual({ A: false, B: true })
+    expect(restored.a.inputs.schedule).toEqual(sampleProject.schedule)
+    expect(restored.b).toMatchObject({ fromYear: 4, toYear: 1, tonnes: 400_000 })
+    const { a, b, deltaNpvUsd } = compareSchedules(restored.a.inputs, restored.b!)
+    expect(a.npvUsd).toBeCloseTo(17_812_255.75)
+    expect(b.npvUsd).toBeCloseTo(20_687_960.96)
+    expect(deltaNpvUsd).toBeCloseTo(2_875_705.21)
+    expect(JSON.parse(serialize(restored))).toEqual(JSON.parse(day15))
+  })
+
   it('khôi phục mốc B và đối chiếu NPV, công suất sau khi tải lại', () => {
     const raw = serialize(trial)
     expect(raw).not.toMatch(/npv|cashFlow|edits|error|text/i)

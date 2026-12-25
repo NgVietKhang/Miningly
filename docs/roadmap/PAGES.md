@@ -1,0 +1,41 @@
+# P01 · Kiểm tra GitHub Pages
+
+**Kết luận** — Trang công khai đang phục vụ DAY 15 từ `gh-pages`. Push lên `main` chạy [workflow](../../.github/workflows/pages.yml) nhưng không đủ để phát hành. P01 chỉ đọc cấu hình và kiểm tra trang. Không ghi lên nhánh phục vụ, đổi quyền hay chạy lại deploy.
+
+## Hai lần chạy lỗi ở hai bước khác nhau
+
+- [Run 51808318575](https://github.com/NgVietKhang/Miningly/actions/runs/51808318575) ở `ed6991e` đạt build. [Deploy](https://github.com/NgVietKhang/Miningly/actions/runs/51808318575/job/160167498630) bị từ chối trước khi chạy các bước. GitHub ghi “Branch "main" is not allowed to deploy to github-pages due to environment protection rules.” Verify bị bỏ qua. Quyền `pages: write` và `id-token: write` trong job không thay đổi nhánh được phép.
+- [Run 51808489107](https://github.com/NgVietKhang/Miningly/actions/runs/51808489107/job/160167773285) ở `117fd9d` dừng trong build, trước upload. Desktop và mobile đạt. Trên tablet, sau khi kiểm tra CSV, dòng 78 của [smoke test cũ](https://github.com/NgVietKhang/Miningly/blob/117fd9d524692e9ab04ba84c3085af3139076acd/tests/pages.smoke.ts#L78) nhận duy nhất URL cục bộ `/Miningly/miningly.svg` trong danh sách lỗi. Log máy chủ chỉ có 200 và 304 cho SVG. Không có artifact trace để xác định lỗi mạng của lần chạy này.
+
+**Thử lại SVG.** Test cũ đạt 12/12 lượt tablet cục bộ. Để kiểm tra khả năng hủy yêu cầu, dùng bản dựng Pages trên máy chủ tĩnh riêng, trả `Cache-Control: no-cache` cho SVG và trì hoãn 600 ms các GET SVG có `If-Modified-Since`. Trước khi thêm bước chờ, trace Chromium ghi yêu cầu `image` thành công nhưng yêu cầu `other` cùng URL bị `net::ERR_ABORTED` khi reload Planner năm 3. Logo và favicon dùng chung URL. Đây là cách tái hiện triệu chứng, chưa xác định chắc nguyên nhân trên runner cũ.
+
+[Smoke test](../../tests/pages.smoke.ts) kiểm tra đường dẫn favicon và logo, giải mã ảnh, chờ các yêu cầu SVG đang chạy hoàn tất trước khi chuyển trang và ghi rõ lỗi mạng hoặc HTTP. Cả 3 lượt tablet với cùng độ trễ 600 ms đều đạt sau khi thêm bước chờ. Test vẫn báo lỗi khi yêu cầu bị hủy. Bản sao thiếu SVG trả 404 và test thất bại ở bước giải mã như dự kiến.
+
+## Đối chiếu bản đang phục vụ
+
+Các truy vấn chỉ đọc sau cho biết nguồn Pages, revision dựng gần nhất, quy tắc môi trường và lý do từ chối.
+
+```sh
+repo=NgVietKhang/Miningly
+gh api "repos/$repo/pages" --jq '{build_type,source,status}'
+gh api "repos/$repo/pages/builds/latest" --jq '{commit,status}'
+gh api "repos/$repo/environments/github-pages" --jq '.deployment_branch_policy'
+gh api "repos/$repo/environments/github-pages/deployment-branch-policies" --jq '.branch_policies'
+gh api "repos/$repo/check-runs/160167498630/annotations" --jq '.[].message'
+git ls-remote origin refs/heads/gh-pages
+```
+
+Ở P01, nguồn là `legacy`, `gh-pages`, thư mục `/`. Môi trường bật quy tắc tùy chỉnh với một nhánh được phép là `gh-pages`. Bản `built` và đầu nhánh cùng trỏ [07cbe1c](https://github.com/NgVietKhang/Miningly/commit/07cbe1c376e5f9bef97f855fb18d843bf7eaf5ad). Commit ghi nguồn `68b4e70`. Cả 23 tệp dựng bằng `npm run build:pages` khớp từng byte với nhánh đó. Nhánh còn có `.nojekyll`.
+
+[Home](https://ngvietkhang.github.io/Miningly/), [Planner năm 3](https://ngvietkhang.github.io/Miningly/planner/?year=3), `miningly.svg`, `assets/index-B327fI0B.js` và `assets/index-c27ZqAIi.css` đều trả 200 và khớp từng byte với `07cbe1c`. Để kiểm tra luồng thật, chạy trên checkout tương ứng với bản đã phát hành.
+
+```sh
+MININGLY_PAGES_URL=https://ngvietkhang.github.io/Miningly/ npm run test:pages -- --workers=1 --timeout=90000
+```
+
+## Đường phát hành đề xuất khi được phép
+
+1. Giữ nguồn `gh-pages` hiện tại nếu chủ repo đồng ý. Chọn một revision trên `main` đã qua lint, unit, build Pages và smoke test. Lưu đúng artifact đã kiểm tra. Người có quyền phát hành đưa nội dung `dist-pages/Miningly/` vào gốc `gh-pages` bằng commit mới, giữ `.nojekyll`. Ghi SHA nguồn, SHA nhánh phục vụ và tên JS/CSS. Quyền push `main` không bao gồm ủy quyền cho bước này.
+2. Chờ Pages báo `built` đúng SHA, kiểm tra byte của HTML, JS, CSS và SVG rồi chạy lại smoke trên URL thật. Nếu sai, phục hồi artifact đã biết bằng commit mới trên nhánh phục vụ và kiểm tra lại. Giữ gói [demo cục bộ](../phat-hanh.md) trong thời gian chờ.
+
+**Phương án khác.** Nếu chọn GitHub Actions thay cho cách trên, cần chủ repo phê duyệt để quản trị viên đổi nguồn Pages sang Actions và cho phép đúng `main` trong môi trường `github-pages`. Dùng một quy trình duy nhất và xác minh lại asset cùng URL sau deploy. Không tắt bảo vệ môi trường.
