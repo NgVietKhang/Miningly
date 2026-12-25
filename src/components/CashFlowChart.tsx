@@ -1,3 +1,4 @@
+import { navigateChoices } from './choices'
 import { TriangleAlert } from 'lucide-react'
 import { yearWarning } from './capacity'
 import { cashAxis, cashLabel } from './cashFlow'
@@ -30,7 +31,7 @@ export function CashFlowChart({ project, selected, selectYear }: ProjectView) {
             </span>
           ))}
         </div>
-        <div className="columns">
+        <div className="columns" onKeyDown={navigateChoices}>
           {flows.map(({ cashFlowUsd: usd, year }) => {
             const warning = yearWarning(project, year)
             const direction = usd > 0 ? 'inflow' : usd < 0 ? 'outflow' : 'no-flow'

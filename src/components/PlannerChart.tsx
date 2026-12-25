@@ -1,3 +1,4 @@
+import { navigateChoices } from './choices'
 import { useState } from 'react'
 import type { ReviewCapacity } from './capacity'
 import { CashFlowChart } from './CashFlowChart'
@@ -11,7 +12,12 @@ export function PlannerChart(props: ProjectView & { onReview: ReviewCapacity }) 
     <div className="chart-panel">
       <div className="chart-heading">
         <h2 id="chart-title">{showCash ? 'Dòng tiền trước thuế' : 'Sản lượng khai thác'}</h2>
-        <div role="group" aria-label="Chọn biểu đồ" className="years chart-switch">
+        <div
+          role="group"
+          aria-label="Chọn biểu đồ"
+          className="years chart-switch"
+          onKeyDown={navigateChoices}
+        >
           <button aria-pressed={!showCash} onClick={() => setShowCash(false)}>
             Sản lượng
           </button>

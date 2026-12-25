@@ -26,6 +26,7 @@ import { CapacityNotice } from '../components/DraftResults'
 import { reviewField, yearWarning, type ReviewCapacity } from '../components/capacity'
 import {
   ArrowLeft,
+  ArrowUp,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
@@ -67,7 +68,11 @@ function ProjectSummary(
 ) {
   const { project } = props
   return (
-    <section className="project-summary" aria-labelledby="npv-title">
+    <section
+      className="project-summary"
+      data-long={millions(project.npvUsd).length > 7 || undefined}
+      aria-labelledby="npv-title"
+    >
       <h2 id="npv-title" className="eyebrow">
         NPV toàn dự án
       </h2>
@@ -198,10 +203,40 @@ function ProductionSummary({ selected }: Pick<ProjectView, 'selected'>) {
   )
 }
 
+function visibleField(name: string) {
+  return Array.from(document.getElementsByName(name)).find(
+    (el): el is HTMLInputElement => el instanceof HTMLInputElement && !!el.getClientRects().length,
+  )
+}
+
 export function Planner({ year, selectYear }: Pick<ProjectView, 'selectYear'> & { year: number }) {
   const { history, setHistory, original, reset, warning, failure } = usePlanner()
   const { current: state, last } = history
   const finishEdit = () => setHistory(finish)
+  useEffect(() => {
+    function keepFocusVisible() {
+      const active = document.activeElement
+      if (!(active instanceof HTMLElement) || active === document.body) return
+      // Rotating across the table breakpoint swaps the two copies of the same field.
+      if (active instanceof HTMLInputElement && active.name && !active.getClientRects().length) {
+        const replacement = visibleField(active.name)
+        if (!replacement) return
+        const { selectionStart, selectionEnd } = active
+        replacement.focus({ preventScroll: true })
+        // NumberField selects the raw value on focus. Restore the previous caret afterwards.
+        requestAnimationFrame(() => {
+          if (document.activeElement === replacement)
+            replacement.setSelectionRange(selectionStart, selectionEnd)
+        })
+        replacement.scrollIntoView({ block: 'center', behavior: 'instant' })
+      } else if (active.matches(':focus-visible')) {
+        active.scrollIntoView({ block: 'nearest', behavior: 'instant' })
+      }
+    }
+    window.addEventListener('resize', keepFocusVisible)
+    return () => window.removeEventListener('resize', keepFocusVisible)
+  }, [])
+
   useEffect(() => {
     if (!last) return
     function shortcut(event: KeyboardEvent) {
@@ -214,8 +249,9 @@ export function Planner({ year, selectYear }: Pick<ProjectView, 'selectYear'> & 
       )
         return
       if (
-        event.target instanceof Element &&
-        event.target.closest('input, textarea, select, [contenteditable], dialog')
+        document.querySelector('dialog[open]') ||
+        (event.target instanceof Element &&
+          event.target.closest('input:not([type="range"]), textarea, select, [contenteditable]'))
       )
         return
       event.preventDefault()
@@ -224,11 +260,22 @@ export function Planner({ year, selectYear }: Pick<ProjectView, 'selectYear'> & 
     window.addEventListener('keydown', shortcut)
     return () => window.removeEventListener('keydown', shortcut)
   }, [last, setHistory])
+  function returnToComparison() {
+    const compare = document.querySelector<HTMLButtonElement>('.compare-open')
+    compare?.focus({ preventScroll: true })
+    compare?.scrollIntoView({ block: 'center', behavior: 'instant' })
+  }
+
   const undoButton = (
     <button
       className="undo"
       disabled={!last}
-      onClick={() => setHistory(undo)}
+      onClick={() => {
+        setHistory(undo)
+        // The undo button becomes disabled. Keep the next keyboard step nearby.
+        if (state.b) returnToComparison()
+        else document.getElementById('plan-title')?.focus()
+      }}
       title={last ? 'Hoàn tác · ' + last.label + ' (Ctrl/⌘ + Z)' : 'Chưa có chỉnh sửa'}
       aria-description={last?.label}
     >
@@ -259,8 +306,7 @@ export function Planner({ year, selectYear }: Pick<ProjectView, 'selectYear'> & 
     const target = pendingField.current
     if (target?.year !== selected.year) return
     pendingField.current = null
-    const inputs = document.getElementsByName(fieldId(target))
-    const input = Array.from(inputs).find((el) => el.getClientRects().length)
+    const input = visibleField(fieldId(target))
     input?.focus({ preventScroll: true })
     input?.scrollIntoView({ block: 'center', behavior: 'instant' })
   })
@@ -280,7 +326,28 @@ export function Planner({ year, selectYear }: Pick<ProjectView, 'selectYear'> & 
     },
   }
   return (
-    <div className="planner" onBlurCapture={finishEdit}>
+    <div
+      className="planner"
+      onFocusCapture={({ target }) => {
+        // With pinch zoom, Tab can leave part of a warning outside the visual viewport.
+        const viewport = window.visualViewport
+        if (!viewport || viewport.scale <= 1 || !target.matches(':focus-visible')) return
+        const { left, right } = target.getBoundingClientRect()
+        if (left < viewport.offsetLeft || right > viewport.offsetLeft + viewport.width)
+          target.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'instant' })
+      }}
+      onBlurCapture={(event) => {
+        const { target, relatedTarget } = event
+        if (
+          target instanceof HTMLInputElement &&
+          target.name &&
+          relatedTarget instanceof HTMLInputElement &&
+          target.name === relatedTarget.name
+        )
+          return
+        finishEdit()
+      }}
+    >
       <title>{`Planner · ${project.name} | Miningly`}</title>
       <header className="planner-header">
         <Contours />
@@ -358,9 +425,11 @@ export function Planner({ year, selectYear }: Pick<ProjectView, 'selectYear'> & 
             {undoButton}
           </ScenarioBar>
         )}
-        {b && active === 'B' && (
+        {b && comparison && active === 'B' && (
           <Transfer
             b={b}
+            project={comparison.b}
+            onReview={reviewCapacity}
             finishEdit={finishEdit}
             update={(b, group) =>
               setHistory((h) =>
@@ -394,7 +463,15 @@ export function Planner({ year, selectYear }: Pick<ProjectView, 'selectYear'> & 
           editor={editor}
           balance={comparison && <Balance comparison={comparison} />}
           canReset={!original || hasError || !!warning || !!failure}
-          undo={!b && undoButton}
+          action={
+            b ? (
+              <button className="back-to-comparison" onClick={returnToComparison}>
+                <ArrowUp size={16} /> Về so sánh A/B
+              </button>
+            ) : (
+              undoButton
+            )
+          }
           reset={reset}
         />
       </main>

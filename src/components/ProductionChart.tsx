@@ -1,3 +1,4 @@
+import { navigateChoices } from './choices'
 import { ArrowDownRight, Check, TriangleAlert } from 'lucide-react'
 import { capacityUsage } from '../domain/production'
 import { utilization, reviewAction, yearWarning, type ReviewCapacity } from './capacity'
@@ -106,7 +107,7 @@ export function ProductionChart(props: Props) {
         </div>
         <div aria-hidden="true" className="limit mining" style={{ bottom: height(mining) }} />
         <div aria-hidden="true" className="limit plant" style={{ bottom: height(plant) }} />
-        <div className="columns">
+        <div className="columns" onKeyDown={navigateChoices}>
           {schedule.map((plan) => {
             const warning = yearWarning(project, plan.year)
             return (

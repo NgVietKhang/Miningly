@@ -1,4 +1,5 @@
-import { useId, useRef, useState, type ReactNode } from 'react'
+import { navigateChoices } from './choices'
+import { useId, useRef, useState, type MouseEvent, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { Database, X } from 'lucide-react'
 import type { AnnualResult, CalculatedProject } from '../domain/production'
@@ -52,7 +53,7 @@ export function SampleLabel({ label = 'Dữ liệu giả lập' }: { label?: str
 
 export function Years({ project, selected, selectYear }: ProjectView) {
   return (
-    <div role="group" aria-label="Chọn năm khai thác" className="years">
+    <div role="group" aria-label="Chọn năm khai thác" className="years" onKeyDown={navigateChoices}>
       {project.schedule.map(({ year }) => (
         <button
           key={year}
@@ -81,7 +82,9 @@ export function Dialog({ trigger, className, title, headerExtra, children, lazy 
   const heading = useId()
   const [open, setOpen] = useState(false)
 
-  function openDialog() {
+  function openDialog(event: MouseEvent<HTMLButtonElement>) {
+    // Also give showModal a return target on browsers that don't focus tapped buttons.
+    event.currentTarget.focus({ preventScroll: true })
     if (lazy) setOpen(true)
     ref.current?.showModal()
     ref.current?.scrollTo(0, 0)
@@ -102,10 +105,16 @@ export function Dialog({ trigger, className, title, headerExtra, children, lazy 
       >
         <article className="dialog-content">
           <header>
-            <h2 id={heading}>{title}</h2>
-            <button className="close-button" aria-label="Đóng" onClick={() => ref.current?.close()}>
-              <X size={21} />
-            </button>
+            <div className="dialog-title">
+              <h2 id={heading}>{title}</h2>
+              <button
+                className="close-button"
+                aria-label="Đóng"
+                onClick={() => ref.current?.close()}
+              >
+                <X size={21} />
+              </button>
+            </div>
             {headerExtra}
           </header>
           {(!lazy || open) && children}

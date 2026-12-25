@@ -1,8 +1,10 @@
+import { navigateChoices } from './choices'
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
-import { ArrowRight, Copy, RotateCcw, TriangleAlert } from 'lucide-react'
+import { ArrowDownRight, ArrowRight, Copy, RotateCcw, TriangleAlert } from 'lucide-react'
 import { changeRoute, moveOre, type Alternative, type Comparison } from '../data/scenarios'
 import { cashLabel } from './cashFlow'
-import { violationLabel } from './capacity'
+import { reviewAction, violationLabel, type ReviewCapacity } from './capacity'
+import { capacityUsage, type CalculatedProject } from '../domain/production'
 import { millions, number, quantity } from './shared'
 
 type Scenario = 'A' | 'B'
@@ -40,14 +42,21 @@ interface Props {
 
 export function ScenarioBar({ active, comparison, select, reset, children }: Props) {
   const { a, b, deltaNpvUsd } = comparison
+  const npvA = millions(a.npvUsd)
+  const npvB = millions(b.npvUsd)
   const delta = Math.abs(deltaNpvUsd) < 0.005 ? 0 : deltaNpvUsd
   return (
     <section className="scenario-bar" aria-label="So sánh NPV trước thuế">
-      <div className="years scenario-switch" role="group" aria-label="Chọn phương án">
+      <div
+        className="years scenario-switch"
+        onKeyDown={navigateChoices}
+        role="group"
+        aria-label="Chọn phương án"
+      >
         {(['A', 'B'] as const).map((key) => (
           <button
             key={key}
-            autoFocus={key === 'B'}
+            autoFocus={key === active}
             aria-pressed={active === key}
             onClick={() => select(key)}
           >
@@ -55,12 +64,17 @@ export function ScenarioBar({ active, comparison, select, reset, children }: Pro
           </button>
         ))}
       </div>
-      <div className="scenario-values" aria-live="polite" aria-atomic="true">
+      <div
+        className="scenario-values"
+        data-long={Math.max(npvA.length, npvB.length) > 8 || undefined}
+        aria-live="polite"
+        aria-atomic="true"
+      >
         <span>
-          NPV A <b>{millions(a.npvUsd)}</b>
+          NPV A <b>{npvA}</b>
         </span>
         <span>
-          NPV B <b>{millions(b.npvUsd)}</b>
+          NPV B <b>{npvB}</b>
         </span>
         <span>
           B − A <b>{cashLabel(delta)}</b>
@@ -115,17 +129,21 @@ export function CreateAlternative({ onCopy }: { onCopy: () => void }) {
 
 interface TransferProps {
   b: Alternative
+  project: CalculatedProject
+  onReview: ReviewCapacity
   update: (b: Alternative, group?: string) => void
   finishEdit: () => void
 }
 
-export function Transfer({ b, update, finishEdit }: TransferProps) {
+export function Transfer({ b, project, onReview, update, finishEdit }: TransferProps) {
   const [focused, setFocused] = useState(false)
   const input = useRef<HTMLInputElement>(null)
   useLayoutEffect(() => {
     if (focused) input.current?.select()
   }, [focused])
   const { before, fromYear, toYear, tonnes, error } = b
+  const result = useRef<HTMLDivElement>(null)
+  const destination = project.schedule.find((row) => row.year === toYear)!
   const source = before.find((row) => row.year === fromYear)!
   const blocked = Object.values(b.edits).some((edit) => edit.error)
   const step = 100_000
@@ -188,11 +206,43 @@ export function Transfer({ b, update, finishEdit }: TransferProps) {
             onBlur={() => setFocused(false)}
             onChange={(event) => update(moveOre(b, event.target.value), 'tonnes')}
             onKeyDown={(event) => {
-              if (event.key === 'Enter' && !error) event.currentTarget.blur()
+              if (event.key === 'Enter' && !error && !event.nativeEvent.isComposing) {
+                result.current?.focus()
+              }
             }}
           />
         </label>
       </fieldset>
+      <div
+        ref={result}
+        className="transfer-capacity"
+        role="group"
+        aria-label={`Công suất B năm ${toYear}`}
+        aria-live="polite"
+        aria-atomic="true"
+        tabIndex={-1}
+      >
+        <b>Năm {toYear}</b>
+        {capacityUsage(destination, project.assumptions).map(({ type, marginT }) => {
+          const label = type === 'mining' ? 'Mỏ' : 'Tuyển'
+          const violation = project.capacityViolations.find(
+            (v) => v.type === type && v.year === toYear,
+          )
+          return violation ? (
+            <button
+              key={type}
+              onClick={() => onReview(violation)}
+              aria-description={reviewAction(violation)}
+            >
+              {label} vượt {quantity(violation.excessT)} t <ArrowDownRight size={16} />
+            </button>
+          ) : (
+            <span key={type}>
+              {label} {marginT === 0 ? <strong>chạm ngưỡng</strong> : `còn ${quantity(marginT)} t`}
+            </span>
+          )
+        })}
+      </div>
       <div className="transfer-help" id="transfer-hint">
         {error && (
           <span className="field-error" role="alert">

@@ -1,3 +1,4 @@
+import { navigateChoices } from './choices'
 import type { ReactNode } from 'react'
 import { PencilLine, RotateCcw, TriangleAlert } from 'lucide-react'
 import { reviewField, yearWarning } from './capacity'
@@ -22,7 +23,7 @@ const outputs: [string, string, (plan: AnnualResult) => string][] = [
 type Props = ProjectView & {
   scenario: string
   balance?: ReactNode
-  undo?: ReactNode
+  action: ReactNode
   editor: Editor
   canReset: boolean
   reset: () => void
@@ -37,7 +38,7 @@ export function Schedule({
   reset,
   scenario,
   balance,
-  undo,
+  action,
 }: Props) {
   const { schedule } = project
   const errors = Object.values(editor.draft.edits).filter((edit) => edit.error)
@@ -81,8 +82,10 @@ export function Schedule({
   return (
     <section className="schedule" aria-labelledby="plan-title">
       <div className="table-heading">
-        <h2 id="plan-title">Kế hoạch 5 năm · {scenario}</h2>
-        {undo}
+        <h2 id="plan-title" tabIndex={-1}>
+          Kế hoạch 5 năm · {scenario}
+        </h2>
+        {action}
         <button className="reset" disabled={!canReset} onClick={reset}>
           <RotateCcw size={15} /> Khôi phục mẫu A
         </button>
@@ -103,7 +106,7 @@ export function Schedule({
           Kiểm tra {Array.from(locations).join(', ')}. Ô có lỗi vẫn dùng giá trị hợp lệ gần nhất.
         </p>
       )}
-      <table className="wide-table" aria-labelledby="plan-title">
+      <table className="wide-table" onKeyDown={navigateChoices} aria-labelledby="plan-title">
         <thead>
           <tr>
             <th scope="col">Chỉ tiêu</th>
@@ -152,7 +155,11 @@ export function Schedule({
           </label>
         ))}
       </fieldset>
-      <table className="compact-table" aria-labelledby="plan-title">
+      <table
+        className="compact-table"
+        onKeyDown={(event) => navigateChoices(event, true)}
+        aria-labelledby="plan-title"
+      >
         <thead>
           <tr>
             <th scope="col">Năm</th>

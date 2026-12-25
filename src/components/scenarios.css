@@ -234,3 +234,59 @@
     width: 100px;
   }
 }
+
+.transfer-capacity {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  width: 100%;
+  gap: 0 24px;
+  font-size: 14px;
+  background: var(--tint);
+  border-left: 3px solid var(--forest);
+  padding-inline: 14px;
+  min-height: 44px;
+}
+.transfer-capacity:has(button) {
+  background: #fff0de;
+  border-color: var(--copper-dark);
+}
+.transfer-capacity button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+  color: #903609;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+@media (max-width: 540px) {
+  .transfer-capacity {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0 12px;
+    padding: 4px 10px;
+    font-size: 13px;
+    line-height: 1.65;
+  }
+  .transfer-capacity b {
+    grid-row: span 2;
+  }
+  .transfer-capacity button {
+    justify-self: start;
+  }
+}
+
+.scenario-values[data-long] {
+  grid-template-columns: minmax(0, 1fr);
+  width: 100%;
+}
+.scenario-values[data-long] :is(span, small) {
+  grid-column: 1;
+  text-align: left;
+}
+.scenario-values[data-long] b {
+  display: inline;
+  font-size: 17px;
+}

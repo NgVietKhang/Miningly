@@ -237,6 +237,23 @@ Tệp riêng A dừng ở dòng 29. Khi có B, dòng 48–52 lần lượt là c
 
 [Vitest bài tập](../src/data/discount.test.ts) · [Đối chiếu tệp mẫu](../src/data/export.test.ts) · [Playwright](../tests/discount.spec.ts) · [Tự thử từng bước](../README.md#chiet-khau)
 
+### Công suất năm nhận quặng từ DAY 13
+
+[Thanh chuyển trên B](../src/components/Scenarios.tsx) lấy dòng của **năm đích** trong kết quả B, gọi lại `capacityUsage` với giả định chung. Biểu đồ vẫn đọc năm trên URL. Không cộng lượng chuyển lần nữa. Nếu nhập dở, các số vẫn theo lần nhập hợp lệ gần nhất. Chọn phần vượt để mở ô theo [quy tắc cảnh báo](#cong-suat).
+
+Với mẫu An Sơn, chuyển từ năm 4 sang năm 1, giữ lịch bóc. Đơn vị trong bảng là tấn. Khi lượng còn trống bằng 0, công suất vừa đủ. Số tấn vượt là phần khối lượng trên giới hạn, không trừ khỏi sản lượng.
+
+| Chuyển | Vật liệu năm 1 | Quặng năm 1 | Mỏ | Tuyển |
+| ---: | ---: | ---: | --- | --- |
+| [400.000](interaction-tablet.webp) | 4.800.000 | 1.600.000 | Còn 200.000 | Còn 400.000 |
+| [600.000](interaction-mobile.webp) | 5.000.000 | 1.800.000 | Chạm ngưỡng | Còn 200.000 |
+| [700.000](interaction.webp) | 5.100.000 | 1.900.000 | Vượt 100.000 | Còn 100.000 |
+| 900.000 qua ô số | 5.300.000 | 2.100.000 | Vượt 300.000 | Vượt 100.000 |
+
+Sau lần chuyển 700.000 tấn, [sửa đất đá năm 1](interaction-360.webp) xuống 3.100.000 tấn cho tổng 5.000.000 tấn và đặt lại mốc chuyển. Hoàn tác khôi phục 3.200.000 tấn đất đá cùng lần chuyển 700.000 tấn. Đổi hướng màn hình khi sửa cùng ô vẫn là một lần nhập. Nút **Về so sánh A/B** chỉ đưa tiêu điểm đến **So sánh theo năm**. [Kiểm thử trình duyệt](../tests/interactions.spec.ts) · [Tự thử](../README.md#tuong-tac).
+
+**Đối chiếu CSV trên Chromium ở 360 px giả lập.** Với B chuyển 400.000 tấn, sau đó với B giảm thêm 200.000 tấn đất đá năm 2, đã tải CSV trước và sau khi thử bài tập 0% ở từng trạng thái. Từng cặp tệp giống nhau đến từng byte, bản lưu giữ nguyên. Sau khi hoàn tác lần giảm bóc và tải lại, CSV trùng với tệp trước khi giảm. Đọc dòng 26 và 44 bằng Python `csv`, tính lại PV bằng `Decimal` cho kết quả khớp [bảng đối chiếu](#chiet-khau) ở 10% và 0%.
+
 ### Quy tắc chuyển quặng
 
 - Sao chép A sang B. Với mỗi lần dùng thanh trượt, tính lại từ trạng thái trước thao tác để tránh cộng dồn mỗi lần kéo. Nhập tay vào B không làm thay đổi A. Sửa giả định chung cập nhật cả hai.

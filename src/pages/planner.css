@@ -380,7 +380,7 @@ details[open] .amount svg {
   display: flex;
 }
 .columns button {
-  scroll-margin-bottom: 44px;
+  scroll-margin-block: 26px 48px;
   position: relative;
   min-width: 0;
   flex: 1;
@@ -461,7 +461,8 @@ details[open] .amount svg {
   white-space: nowrap;
 }
 .columns button:focus-visible {
-  outline: none;
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
 }
 .columns button:focus-visible .bar-year {
   outline: 3px solid var(--focus);
@@ -814,7 +815,7 @@ details[open] .amount svg {
   max-height: 100dvh;
   margin: 0 0 0 auto;
   border-radius: 0;
-  scroll-padding-top: 178px;
+  scroll-padding-top: 224px;
 }
 .planner-nav .outline-button + dialog::backdrop {
   background: #001f1b69;
@@ -826,13 +827,11 @@ details[open] .amount svg {
   font-size: 14px;
 }
 .dialog-content header:has(.draft-results) {
-  flex-wrap: wrap;
   padding-block: 16px;
   margin-top: 0;
-  z-index: 1;
 }
 .dialog-content .draft-results {
-  flex: 0 0 100%;
+  margin-top: 16px;
   background: var(--forest);
   color: #d4e6dd;
   padding-block: 14px;
@@ -1335,9 +1334,45 @@ details[open] .amount svg {
 
 @media (max-height: 540px) {
   .dialog-content header:has(.draft-results) {
-    position: static;
+    display: contents;
+  }
+  .planner-nav header:has(.draft-results) .dialog-title {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: var(--paper);
+    padding-block: 6px;
+    border-bottom: 1px solid var(--line);
   }
   .planner-nav .outline-button + dialog {
-    scroll-padding-top: 0;
+    scroll-padding-top: 68px;
+  }
+}
+
+.planner :is(select, input[type='radio']):focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+}
+.flow-plot .columns button {
+  scroll-margin-bottom: 82px;
+}
+@media (pointer: coarse) {
+  .year-arrows button {
+    width: 44px;
+    height: 44px;
+  }
+  .planner
+    :is(
+      .chart-switch button,
+      summary.amount,
+      .reset,
+      .capacity-line button,
+      .number-field input,
+      select,
+      .undo,
+      .compare-open,
+      .compare-review button
+    ) {
+    min-height: 44px;
   }
 }

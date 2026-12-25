@@ -31,6 +31,10 @@
 }
 html {
   scroll-behavior: smooth;
+  scroll-padding-block: 12px;
+}
+html:has(:focus-visible) {
+  scroll-behavior: auto;
 }
 body,
 h1,
@@ -275,6 +279,7 @@ body:has(dialog[open]) {
 }
 dialog {
   overscroll-behavior: contain;
+  scroll-padding-block: 84px 12px;
   --focus: var(--copper-dark);
   border: 0;
   padding: 0;
@@ -296,12 +301,15 @@ dialog[open] {
   padding: clamp(20px, 4vw, 34px);
   font-size: 15px;
 }
-.dialog-content header {
+.dialog-title {
   display: flex;
   justify-content: space-between;
   gap: 16px;
   align-items: center;
+}
+.dialog-content header {
   position: sticky;
+  z-index: 2;
   top: 0;
   background: var(--paper);
   padding-block: 12px;
@@ -352,8 +360,8 @@ dialog[open] {
   padding-top: 18px;
 }
 .close-button {
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
   border: 1px solid var(--line);
   flex-shrink: 0;
   border-radius: 50%;
@@ -450,4 +458,25 @@ dialog[open] {
 }
 .method-columns .formula {
   padding: 10px 12px;
+}
+
+@media (max-height: 540px) {
+  .dialog-content header {
+    padding-block: 6px;
+    margin-top: -6px;
+  }
+  .dialog-content h2 {
+    font-size: 18px;
+  }
+  dialog {
+    scroll-padding-top: 68px;
+  }
+}
+@media (pointer: coarse) {
+  .outline-button,
+  .method-link,
+  .years button,
+  .text-link {
+    min-height: 44px;
+  }
 }

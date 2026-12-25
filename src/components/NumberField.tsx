@@ -52,7 +52,8 @@ export function NumberField({ editor, target, label, hint, onFocus }: NumberFiel
         onBlur={() => setFocused(false)}
         onChange={(event) => editor.onEdit(target, event.currentTarget.value)}
         onKeyDown={(event) => {
-          if (event.key === 'Enter' && !edit?.error) event.currentTarget.blur()
+          if (event.key === 'Enter' && !edit?.error && !event.nativeEvent.isComposing)
+            event.currentTarget.blur()
         }}
       />
       {(edit?.error || hint) && (

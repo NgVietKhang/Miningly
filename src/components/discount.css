@@ -87,6 +87,7 @@
   width: 17px;
   height: 17px;
   accent-color: var(--forest);
+  scroll-margin-block: 42px;
 }
 .planner .discount label:has(:checked) {
   color: var(--copper-dark);
@@ -101,6 +102,7 @@
   padding: 0 16px;
   background: var(--copper);
   margin-top: -10px;
+  scroll-margin-bottom: min(100px, 25dvh);
 }
 .trial-action:disabled {
   color: var(--muted);
