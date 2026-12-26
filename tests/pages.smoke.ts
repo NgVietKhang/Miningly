@@ -130,6 +130,7 @@ test('Pages · tải lại năm 3, chuyển quặng, lưu B và tải báo cáo'
   await checkLogo()
   expect((await page.reload())?.status()).toBe(200)
   await expect(page.getByRole('heading', { name: 'About this project' })).toBeVisible()
+  await expect(page.getByRole('article')).toContainText('1,755,371.90 USD')
   await activate(button(/^5%$/))
   await expect(page.getByRole('status')).toContainText('18,031.29 USD')
   await expect(page.getByRole('link', { name: 'Try this case' })).toHaveJSProperty(
@@ -141,6 +142,23 @@ test('Pages · tải lại năm 3, chuyển quặng, lưu B và tải báo cáo'
   await expect(page).toHaveURL('planner?demo=timing&tonnes=400000&year=3')
   await expect(year3).toBeVisible()
   await expect(tonnes).toHaveValue('400,000')
+  await activate(button('Compare by year'))
+  await activate(button(/Exercise/))
+  const equal = page.getByRole('radio', { name: 'Equal' })
+  if (hasTouch) await equal.tap()
+  else await equal.press('Space')
+  await activate(button(/Try a 0% discount rate/))
+  await expect(page.locator('.discount-trial tbody td')).toHaveText([
+    '17,812,255.75',
+    '59,480,000.00',
+    '20,687,960.96',
+    '59,480,000.00',
+  ])
+  await page.keyboard.press('Escape')
+  // The 0% exercise is a preview. The sample report must still use 10%.
+  expect(await download('.')).toBe(
+    await readFile('examples/miningly-ab-5y-decimal-point.csv', 'utf8'),
+  )
   await activate(button('Find best transfer'))
   const search = page.getByRole('dialog', { name: 'Find best transfer' })
   await expect(search).toContainText('+4,313,557.82 USD')

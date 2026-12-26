@@ -12,9 +12,32 @@
       content="Explore a five-year open-pit mine plan with synthetic data from An Son Copper Mine. Compare ore transfers, annual capacity and pre-tax NPV."
     />
     <link rel="icon" href="/miningly.svg" type="image/svg+xml" />
+    <script>
+      // Register before Vite's module tag. Its download can fail before the body is parsed.
+      window.addEventListener(
+        'error',
+        (event) => {
+          if (!(event.target instanceof HTMLScriptElement) || event.target.type !== 'module') return
+          window.addEventListener('load', () => {
+            document.title = 'Load failed | Miningly'
+            document.getElementById('load-failure').hidden = false
+          })
+        },
+        true,
+      )
+    </script>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <noscript>Miningly needs JavaScript. Enable it and reload this page.</noscript>
+      <main id="load-failure" class="container missing" hidden>
+        <h1>Miningly could not load</h1>
+        <p>Check your connection or restart the offline demo server, then try again.</p>
+        <button type="button" class="primary-button" onclick="location.reload()">
+          Reload page
+        </button>
+      </main>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

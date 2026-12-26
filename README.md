@@ -2,7 +2,7 @@
 
 **Should we mine higher-grade ore first?**
 
-At the synthetic An Son Copper Mine, Year 2 has the richest ore. Moving 600,000 tonnes of it into Year 1 adds USD 1.90 million in pre-tax net present value (NPV) at a 10% real discount rate. Moving the same mass from Year 4 adds **USD 4,313,557.82**. The ore contains less copper per tonne, but the mine earns its margin three years earlier.
+At the synthetic An Son Copper Mine, Year 2 has the richest ore. Moving 600,000 tonnes of it into Year 1 adds **USD 1,755,371.90** in pre-tax net present value (NPV) at a 10% real discount rate. Moving the same mass from Year 4 adds **USD 4,313,557.82**. The ore contains less copper per tonne, but the mine earns its margin three years earlier.
 
 **Best single transfer under annual capacity limits.** At USD 8,000 per tonne of recovered copper, Year 4 beats Year 5 by just **USD 60,174.73** at 10%. Lower the rate to 5% and Year 5 leads by USD 18,031.29. Both transfers use the last 600,000 t of Year 1 mine capacity. The plant has room for another 200,000 t.
 

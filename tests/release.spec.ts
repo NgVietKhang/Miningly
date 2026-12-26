@@ -1,3 +1,4 @@
+import { checkAccessibility } from './accessibility'
 import { expect, test } from '@playwright/test'
 
 test('bản demo mở trực tiếp Planner, tải lại và giữ năm qua hai trang', async ({
@@ -65,4 +66,36 @@ test('tài nguyên thiếu trả 404, không trả HTML hay mã nguồn', async 
   }
   const licenses = await request.get('/licenses.txt')
   expect(await licenses.text()).toContain('SIL OPEN FONT LICENSE')
+})
+
+test('reload the same trial after the application script fails', async ({ page }) => {
+  await page.route('**/assets/*.js', (route) => route.abort(), { times: 1 })
+  const path = '/planner?demo=timing&tonnes=600000&year=3'
+  await page.goto(path)
+  await expect(page.getByRole('heading', { name: 'Miningly could not load' })).toBeVisible()
+  await checkAccessibility(page)
+  await page.getByRole('button', { name: 'Reload page' }).press('Enter')
+  await expect(page.getByRole('heading', { name: 'Year 3', exact: true })).toBeVisible()
+  await expect(page.getByRole('textbox', { name: 'Tonnes to transfer' })).toHaveValue('600,000')
+  await expect(page).toHaveURL(path)
+})
+
+test('mine terms and sample remain usable without images or fonts', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.route(/\.(webp|svg|woff2?)$/, (route) => route.abort())
+  await page.goto('/')
+  const terms = page.getByRole('region', { name: 'Open-pit mine terms' })
+  await expect(terms).toContainText('Mine illustration unavailable')
+  await checkAccessibility(page)
+  expect(await page.evaluate(() => document.getAnimations().length)).toBe(0)
+  for (const name of ['Bench', 'Haul road', 'Pit floor']) {
+    const trigger = terms.getByRole('button', { name })
+    await trigger.press('Enter')
+    await expect(page.getByRole('dialog', { name })).toBeVisible()
+    await page.keyboard.press('Escape')
+    await expect(trigger).toBeFocused()
+  }
+  await page.getByRole('link', { name: 'Try the sample' }).press('Enter')
+  await expect(page.locator('.scenario-values')).toContainText('+2,875,705.21 USD')
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
 })

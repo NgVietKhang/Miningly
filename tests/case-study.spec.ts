@@ -81,6 +81,9 @@ test('read the case directly with slow assets, print it and open the default sam
   await expect(article).toContainText('45,810 t')
   await expect(article).toContainText('+2,875,705.21 USD')
   await expect(article).toContainText('USD 59,480,000')
+  await expect(article).toContainText(
+    'Moving 600,000 t one year earlier adds only 1,755,371.90 USD at 10%.',
+  )
   await expect(article).toContainText('+5,032,484.12 USD')
   await expect(article).toContainText('exceeds mine capacity by 100,000 t')
   const figure = page.getByRole('figure', { name: 'Pre-tax cash flow' })

@@ -4,7 +4,9 @@ import { Link } from 'react-router'
 import { Contours } from '../components/Contours'
 import { millions, money, tonnes } from '../components/format'
 import { Brand } from '../components/shared'
-import { defaultTrial, planSearch, timingSample, type Trial } from '../data/timing'
+import { sampleProject } from '../data/sample'
+import { transferOre } from '../domain/transfer'
+import { defaultTrial, planSearch, type Trial } from '../data/timing'
 import { compareProjects } from '../domain/production'
 import { StudyResults } from './StudyResults'
 import schedule from '../../examples/miningly-cu-5y.csv?raw'
@@ -14,13 +16,15 @@ import './case-study.css'
 const source =
   'https://github.com/NgVietKhang/Miningly/blob/5be1961cbc59b966b4b80f25dcbc02681729cceb/'
 
-function compareTrial(amount: Trial) {
-  const sample = timingSample(amount)
-  return compareProjects(sample.a.inputs, sample.b.schedule)
+function compareTrial(amount: Trial, fromYear = 4) {
+  const move = transferOre(sampleProject.schedule, { fromYear, toYear: 1, tonnes: amount })
+  if (!move.ok) throw new Error(move.message)
+  return compareProjects(sampleProject, move.schedule)
 }
 
 const { a, b, deltaNpvUsd } = compareTrial(defaultTrial)
 const limit = compareTrial(600_000)
+const richest = compareTrial(600_000, 2)
 const rejected = compareTrial(700_000)
 const cashFlows = [0, 3].map((index) => ({
   year: a.schedule[index].year,
@@ -167,8 +171,8 @@ export function CaseStudy({ home, year, trial }: { home: string; year: number; t
                 wins by USD 60,174.73.
               </p>
               <p>
-                Year 2 has the richest ore (0.70% Cu). Moving 600,000 t one year earlier adds only
-                USD 1,904,132.23 at 10%.
+                Year 2 has the richest ore (0.70% Cu). Moving 600,000 t one year earlier adds only{' '}
+                {money(richest.deltaNpvUsd)} at 10%.
               </p>
               <p>
                 <strong>Best single transfer under annual capacity limits.</strong> Each rate

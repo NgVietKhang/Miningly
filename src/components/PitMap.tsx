@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { Plus } from 'lucide-react'
 import image from '../assets/an-son.webp'
 import { Dialog } from './shared'
@@ -22,10 +23,24 @@ const points = [
 ]
 
 export function PitMap() {
+  const [failed, setFailed] = useState(false)
+  if (failed)
+    return (
+      <section className="pit-terms" aria-label="Open-pit mine terms">
+        <p>Mine illustration unavailable. Explore the mine terms below.</p>
+        {points.map(({ id, name, text }) => (
+          <Dialog key={id} className="outline-button" title={name} trigger={name}>
+            <p>{text}</p>
+          </Dialog>
+        ))}
+      </section>
+    )
+
   return (
     <figure className="pit-map" aria-label="Open-pit mine illustration">
       <img
         src={image}
+        onError={() => setFailed(true)}
         width="1536"
         height="1024"
         alt="Open-pit copper mine with benches and a haul road leading to the pit floor"
