@@ -1,6 +1,6 @@
 # Miningly · Tiến độ qua các phiên
 
-**Tiếp theo — P14, thử với người mới và khóa phạm vi** · [Mở prompt](PROMPTS.md#p14) · [Đọc phạm vi](PHASES.md) · [Quy tắc bàn giao](README.md)
+**Tiếp theo — Giữ ổn định bản P13 đã rà ở P14.** Chỉ dùng [prompt bảo trì](PROMPTS.md#bảo-trì) khi có lỗi cần sửa. [P15](PROMPTS.md#p15) tùy chọn, chỉ mở sau khi kết thúc giai đoạn giữ ổn định.
 
 **Mốc gốc** — DAY 15, `68b4e70`. Đã chuẩn bị kế hoạch, kiểm tra hai đường dẫn public và tính các số tham chiếu trên dữ liệu giả lập. P01 giữ nguyên UI, mô hình, định dạng lưu và cấu hình phát hành.
 
@@ -19,7 +19,7 @@
 | [P11](PROMPTS.md#p11) | Kiểm chứng độc lập và tái lập | Đã kiểm tra | [Lệnh tái lập](../verify-transfer.md) · [31 ca](../study1-reference.csv) · 62 CSV khớp đến cent, phát hiện sai 0.01 USD tại J45. |
 | [P12](PROMPTS.md#p12) | Hoàn thiện bài phân tích chính | Đã kiểm tra | [Bài và demo](../../README.md#read-the-case-study) · [10%](../screenshots/study-decision-1440.png) · [5%](../screenshots/study-decision-390.png) · [Kiểm thử](../../tests/case-study.spec.ts). |
 | [P13](PROMPTS.md#p13) | Kiểm tra độc lập và chốt bản có thể gửi | Đã kiểm tra | [Bản in, ZIP và bảng kiểm](../phat-hanh.md#p13-release-checklist) · [Bài tiếng Anh](https://ngvietkhang.github.io/Miningly/case-study/) · [Pages 01cd4fc](../phat-hanh.md#github-pages), 3/3 trên URL thật. |
-| [P14](PROMPTS.md#p14) | Thử với người mới và khóa phạm vi | Chưa làm | Chốt bản ổn định, lời giới thiệu ngắn và trạng thái kiểm chứng. |
+| [P14](PROMPTS.md#p14) | Thử với người mới và khóa phạm vi | Đã kiểm tra | [Hai lượt tự thử và bảng nghiệm thu](#p14) trên bản tiếng Anh. Chưa đo với người mới. |
 | [P15](PROMPTS.md#p15) | Mô hình hóa quan hệ bóc đất và tiếp cận quặng | Tùy chọn | Kiểm tra đúng 5 gói, 3 năm và hai quan hệ trước sau. |
 | [P16](PROMPTS.md#p16) | So quy tắc đơn giản với lời giải chính xác | Tùy chọn | Hai lịch đạt. Chênh lệch PV 462,058.60 USD ở 10%. |
 | [P17](PROMPTS.md#p17) | Cho thấy quặng nào đã tiếp cận được | Tùy chọn | Năm 2 chỉ một lịch tiếp cận được H ngay đầu năm. |
@@ -35,6 +35,32 @@
 - Kết thúc bằng một khối prompt từ [danh sách](PROMPTS.md). Nếu đang chặn, ghi cụ thể cách tiếp tục cùng phase. Khi kết thúc P14, giữ bản ổn định và chỉ cung cấp prompt P15 cho lần mở rộng sau. Sau P20 dùng prompt bảo trì.
 
 ## Nhật ký kiểm chứng
+
+<a id="p14"></a>
+
+### P14 · Khóa phạm vi ngày 26/12/2026
+
+Mốc ổn định là [bản tiếng Anh](https://ngvietkhang.github.io/Miningly/) tại `gh-pages@01cd4fc` từ `main@cdb8f92`. P14 rà trên `39d1132`, chỉ cập nhật nhật ký. Giữ nguyên URL, trải nghiệm, dữ liệu và định dạng lưu. Chỉ sửa lỗi tái hiện được ảnh hưởng đến khả năng đọc, truy cập, độ tin cậy hoặc số liệu. Mỗi lần phát hành cần ủy quyền riêng và [kiểm tra lại](../phat-hanh.md#confirm-a-release).
+
+Tự thử trên URL thật bằng Playwright trong các phiên Chromium riêng ở 1440, 768 và 390 px. Mốc 30 và 180 giây do kịch bản đặt trước. Chưa có người tham gia nào xác nhận đồng ý.
+
+| Mục | Trạng thái | Cách thử và kết quả |
+| --- | --- | --- |
+| 30 giây · Tự thử | Đạt | Đọc Home và phần mở đầu [bài](https://ngvietkhang.github.io/Miningly/case-study/), rồi diễn đạt lại mục tiêu. Mẫu giả lập An Son cho thử chuyển quặng từ Y4 về Y1 để tăng NPV trước thuế. Mỏ giới hạn tổng quặng và đất đá, nhà máy giới hạn lượng quặng. Đủ công suất chưa chứng minh tiếp cận được quặng. |
+| 180 giây · Tự thử | Đạt | **Try the sample → B → Compare by year**. Chuyển 400,000 t đưa 12.72 triệu USD về sớm ba năm, tăng NPV 2,875,705.21 USD ở 10%. Xem thử 0% cho A và B cùng 59,480,000 USD. Đóng bài tập, dự án vẫn ở 10%. [600,000 t](https://ngvietkhang.github.io/Miningly/planner/?demo=timing&tonnes=600000&year=1) chạm giới hạn mỏ, tuyển còn 200,000 t. Loại 700,000 t vì mỏ vượt 100,000 t dù nhà máy còn dư 100,000 t. Trở lại 600,000 t. |
+| Người mới ở cả hai lượt | Chưa đo | Chưa có lời diễn đạt lại, thời gian hoàn thành, lỗi, trợ giúp hay tỷ lệ thành công của người thật. |
+| Vai trò và giới thiệu | Đạt | [About this project](../../src/pages/CaseStudy.tsx) ghi mô hình giáo dục, React, TypeScript và hỗ trợ của OpenAI Codex cho bài và kiểm thử. “What I would test next” là đề xuất. Không gán tên hoặc đóng góp cá nhân chưa xác nhận. Chuẩn bị riêng bài nói tiếng Anh 60–90 giây và ba câu hỏi kèm đáp án. Chưa đo thời lượng nói thực tế. |
+| Thuật ngữ, nguồn và số | Đạt | Đối chiếu [thuật ngữ](TERMS.md), [mô hình](../mo-hinh.md), [đầu vào](../../examples/README.md) và [31 ca](../study1-reference.csv). Bốn liên kết ghim ở `5be1961` trả 200, hai tệp tải xuống khớp từng byte. Y2 → Y1, 600,000 t ở 10% và 8,000 USD/t Cu cho 35.40 USD/t quặng và +1,755,371.90 USD. |
+| [Best single transfer under annual capacity limits](EXPERIMENT.md#what-changes-the-choice) | Đạt | Giữ lịch bóc, phối trộn theo Cu chứa và xử lý ngay. So A với 20 cặp có hướng (8 chuyển được, 12 bị chặn). Đồng hạng trong 0.005 USD so với mức tăng cao nhất trước làm tròn. |
+| Đổi hạng | Đạt | Ở 8,000 USD/t Cu, giữ A tại 0%. Với 600,000 t về Y1, Y5 hơn Y4 18,031.29 USD tại 5%. Khi tỷ lệ chiết khấu tăng, lợi thế đưa tiền về sớm thêm một năm của Y5 giảm tương đối. Biên đóng góp cao hơn (31.80 so với 24.60 USD/t quặng) giúp Y4 dẫn 60,174.73 USD ở 10% và tiếp tục dẫn ở 15%. |
+| URL và bản lưu | Đạt | Cả 24 tệp công khai khớp từng byte với bản dựng Pages và nhánh phục vụ. Tải lại `#method`, `#inputs`, thử bốn preset, sensitivity, Apply, Cancel, Replace B, Undo và reload. [Bản lưu v1](../../tests/fixtures/day15-v1.json) giữ nguyên từng byte. |
+| Bản in và dự phòng | Đạt | [PDF A4 và Letter](../phat-hanh.md#rebuild-the-one-page-handout) dựng lại đúng SHA-256 P13, mỗi khổ một trang. Bài đầy đủ in hai trang. Cả 23 tệp trong ZIP ngoài Git khớp bản dựng, máy chủ và hướng dẫn. |
+| Deploy tự động từ main | Chưa đạt | [Run 51931014171](https://github.com/NgVietKhang/Miningly/actions/runs/51931014171) đạt build, bị chặn deploy, bỏ qua verify. [Pages](PAGES.md) phục vụ từ gốc `gh-pages`. Không đổi cấu hình hay phát hành lại. |
+| Ngoài kiểm tra kỹ thuật | Chưa đo | Thiết bị thật, máy in, trình đọc màn hình và Microsoft Excel. Chưa xác thực mô hình bằng dữ liệu mỏ thực. |
+
+- **Kiểm chứng.** `python3 scripts/verify_transfer.py --tamper` phát hiện lệch 0.01 USD tại J45 trên bản sao, exit 1. Chạy lại không cờ đạt 37 tổ hợp, 62 CSV, 96 ca nhỏ, sai số tối đa 3.682 × 10⁻⁸ USD trong 31 ca, exit 0.
+- **Hồi quy.** Đạt `npm ci`, `npm run lint`, `npm test` (232/232), `npm run build`, `npm run build:pages` và `npm run test:pages -- --workers=1 --timeout=90000` (3/3 cục bộ và 3/3 với `MININGLY_PAGES_URL=https://ngvietkhang.github.io/Miningly/`).
+- **Dự phòng.** `MININGLY_DEMO_DIR="$release/check" npm run test:e2e -- --workers=2 --timeout=90000 --trace off --reporter=list` đạt 264/264 trên [ZIP giải nén](../phat-hanh.md#build-an-offline-zip). SHA-256 ZIP dựng lại ở P14 là `98f79a40344add998ea98cf6ff2c223dc90051219013f7202cf1aac3f87fc38a`. Kiểm tra đích và neo của 406 liên kết nội bộ trong 13 tài liệu.
 
 ### P13 · Phát hành và nghiệm thu URL tiếng Anh ngày 26/12/2026
 
