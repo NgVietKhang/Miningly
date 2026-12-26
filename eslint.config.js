@@ -7,7 +7,7 @@ import tseslint from 'typescript-eslint'
 export default defineConfig([
   globalIgnores(['dist', 'dist-pages', 'coverage', 'playwright-report', 'test-results']),
   {
-    files: ['demo.mjs', 'build-pages.mjs'],
+    files: ['demo.mjs', 'build-pages.mjs', 'scripts/collect_transfer.mjs'],
     extends: [js.configs.recommended],
     languageOptions: { globals: globals.node },
   },

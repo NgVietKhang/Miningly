@@ -2,7 +2,7 @@
 
 [Roadmap](README.md) · [Phase briefs](PHASES.md) · [Session prompts](PROMPTS.md)
 
-**Design notes and reference calculations.** These are synthetic classroom problems. Planner supports manual transfers and project valuation. The [preview](../../src/components/TransferSearchDialog.tsx) runs the [Study 1 search](../../src/domain/bestTransfer.ts) from baseline A. The [application step](../../src/data/applyTransfer.ts) builds B from the reviewed A, with confirmation before replacing an existing B. The [sensitivity view](../../src/components/SensitivityDialog.tsx) repeats this search at different rates and prices. The precedence lab remains planned. The reference values still need independent verification from the input files. They do not describe results at an operating mine.
+**Design notes and reference calculations.** These are synthetic classroom problems. Planner supports manual transfers and project valuation. The [preview](../../src/components/TransferSearchDialog.tsx) runs the [Study 1 search](../../src/domain/bestTransfer.ts) from baseline A. The [application step](../../src/data/applyTransfer.ts) builds B from the reviewed A, with confirmation before replacing an existing B. The [sensitivity view](../../src/components/SensitivityDialog.tsx) repeats this search at different rates and prices. The precedence lab remains planned. The [independent Study 1 check](../verify-transfer.md) reproduces the [reference results](../study1-reference.csv) from the input files. Study 2 still needs separate verification. Both studies use synthetic data.
 
 ## Study 1 · Which year's ore should move first?
 
@@ -85,6 +85,10 @@ The [sensitivity calculation](../../src/data/sensitivity.ts) selects the top two
 | 6.65% | +65.88 | Y4 → Y1 |
 
 Compare the unrounded gains before applying the USD 0.005 tie rule. [Numerical tests](../../src/data/sensitivity.test.ts) cover both sides, the rounded input and an alternative where neither fixed move wins. [Browser tests](../../tests/sensitivity.spec.ts) compare actual CSV downloads before and after inspection.
+
+### Verification evidence
+
+Run `python3 scripts/verify_transfer.py` after [setup](../verify-transfer.md#run-from-a-clean-checkout). Python recalculates each annual cash flow and bisects the difference of two complete project NPVs. Its [comparison](../../scripts/verify_transfer.py) checks TypeScript, the small exhaustive cases and both English CSV formats downloaded through Planner. The [failure check](../verify-transfer.md#tolerances-and-failure-check) changes a single downloaded value on a temporary copy.
 
 ### Evidence required before publication
 

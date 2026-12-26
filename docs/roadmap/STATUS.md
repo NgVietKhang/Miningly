@@ -1,6 +1,6 @@
 # Miningly · Tiến độ qua các phiên
 
-**Tiếp theo — P11** · [Mở prompt](PROMPTS.md#p11) · [Đọc phạm vi](PHASES.md) · [Quy tắc bàn giao](README.md)
+**Tiếp theo — P12** · [Mở prompt](PROMPTS.md#p12) · [Đọc phạm vi](PHASES.md) · [Quy tắc bàn giao](README.md)
 
 **Mốc gốc** — DAY 15, `68b4e70`. Đã chuẩn bị kế hoạch, kiểm tra hai đường dẫn public và tính các số tham chiếu trên dữ liệu giả lập. P01 giữ nguyên UI, mô hình, định dạng lưu và cấu hình phát hành.
 
@@ -16,8 +16,8 @@
 | [P08](PROMPTS.md#p08) | Giải thích vì sao một phương án thắng | Đã kiểm tra | [Ma trận](../screenshots/best-transfer-1440.png) · [Danh sách](../screenshots/runner-up-360.png) · [Kiểm thử](../../tests/transfer-search.spec.ts) · Y4 hơn Y5 60,174.73 USD ở 10%. |
 | [P09](PROMPTS.md#p09) | Áp dụng vào B và hoàn tác | Đã kiểm tra | [Áp dụng](../screenshots/apply-transfer-1440.png) · [Xác nhận](../screenshots/replace-b-360.png) · [Undo](../../tests/apply-transfer.spec.ts) · [CSV và reload](../../tests/export.spec.ts). |
 | [P10](PROMPTS.md#p10) | Tìm khi nào quyết định đổi chiều | Đã kiểm tra | [Đảo hạng](../screenshots/sensitivity-1440.png) · [NPV âm](../screenshots/price-360.png) · [Kiểm tra số](../../src/data/sensitivity.test.ts) · [Trình duyệt](../../tests/sensitivity.spec.ts). |
-| [P11](PROMPTS.md#p11) | Kiểm chứng độc lập và tái lập | Tiếp theo | Một lệnh kiểm chứng đúng đến cent và phát hiện sai lệch. |
-| [P12](PROMPTS.md#p12) | Hoàn thiện bài phân tích chính | Chưa làm | Một bài chính dẫn được tới demo, dữ liệu, mã và giới hạn. |
+| [P11](PROMPTS.md#p11) | Kiểm chứng độc lập và tái lập | Đã kiểm tra | [Lệnh tái lập](../verify-transfer.md) · [31 ca](../study1-reference.csv) · 62 CSV khớp đến cent, phát hiện sai 0.01 USD tại J45. |
+| [P12](PROMPTS.md#p12) | Hoàn thiện bài phân tích chính | Tiếp theo | Một bài chính dẫn được tới demo, dữ liệu, mã và giới hạn. |
 | [P13](PROMPTS.md#p13) | Kiểm tra độc lập và chốt bản có thể gửi | Chưa làm | Có URL đã kiểm tra, bản in và gói chạy cục bộ. |
 | [P14](PROMPTS.md#p14) | Thử với người mới và khóa phạm vi | Chưa làm | Chốt bản ổn định, lời giới thiệu ngắn và trạng thái kiểm chứng. |
 | [P15](PROMPTS.md#p15) | Mô hình hóa quan hệ bóc đất và tiếp cận quặng | Tùy chọn | Kiểm tra đúng 5 gói, 3 năm và hai quan hệ trước sau. |
@@ -35,6 +35,14 @@
 - Kết thúc bằng một khối prompt từ [danh sách](PROMPTS.md). Nếu đang chặn, ghi cụ thể cách tiếp tục cùng phase. Khi kết thúc P14, giữ bản ổn định và chỉ cung cấp prompt P15 cho lần mở rộng sau. Sau P20 dùng prompt bảo trì.
 
 ## Nhật ký kiểm chứng
+
+### P11 · Kiểm chứng độc lập và tái lập
+
+- **Phương pháp.** [Python Decimal, 50 chữ số](../../scripts/study1.py) đọc hai [tệp thô](../../examples/README.md), chuyển trực tiếp quặng và Cu, định giá lại năm 0–5 và chia đôi chênh lệch NPV của hai lịch. [Thu kết quả TypeScript và tải CSV qua Chromium](../../scripts/collect_transfer.mjs) tách khỏi [đối chiếu](../../scripts/verify_transfer.py). Không đổi ứng dụng, dữ liệu mẫu hoặc định dạng báo cáo.
+- **Đối chứng.** Sau `npm ci`, chạy `python3 scripts/verify_transfer.py`. Kiểm tra 37 tổ hợp × 20 cặp và A, gồm 8 cặp khả thi và 12 cặp bị chặn mỗi lần. Ở 10% và 8,000 USD/t Cu, Y4 → Y1 600,000 t hơn Y5 → Y1 60,174.73 USD. Loại 700,000 t do mỏ vượt 100,000 t. Nghiệm dương khoảng 6.645165624488%, nhập 6.6452% cho Y4 hơn 0.47 USD. [Bảng 31 ca](../study1-reference.csv) khớp đến cent, cả hai kiểu số. Sai số tuyệt đối lớn nhất của NPV A, B và ΔNPV trong nhóm này khoảng 3.682 × 10⁻⁸ USD, giới hạn 10⁻⁶ USD.
+- **Phát hiện sai.** `python3 scripts/verify_transfer.py --tamper` cộng 0.01 USD vào [J45](../../scripts/check_report.py) trên bản sao tạm của báo cáo 400,000 t ở 10%. Báo đúng ô, exit 1. Chạy lại với tải mới đạt, exit 0. [Vét cạn P07](../../src/domain/bestTransfer.exhaustive.test.ts) giữ nguyên phép tính và assertion. Tách [bộ sinh đầu vào](../../tests/fixtures/tinyProject.ts) dùng chung để so xếp hạng Decimal trên 32 lịch × 3 mức. Dùng sai số thô 10⁻¹¹ USD cho các lịch nhỏ có giá trị đúng nửa cent.
+- **Hồi quy.** Node 24.22.3, Python 3.12.14, Chromium 156. Đạt lint, unit 232/232, build và `MININGLY_DEMO_DIR="$PWD" npm run test:e2e -- --workers=2 --timeout=90000 --trace off --reporter=list` (252/252). Bản dựng tạm của P11 khớp từng byte với bản production. Đạt `npm run build:pages` và `npm run test:pages -- --workers=1 --timeout=90000` (3/3 cục bộ). Giải nén [ZIP ngoài Git](../phat-hanh.md#build-an-offline-zip) và so từng tệp.
+- **Giới hạn.** Kiểm đúng phép tính trên dữ liệu giả lập. Chưa xác thực bằng dữ liệu mỏ thật, điều kiện tiếp cận quặng, Microsoft Excel, thiết bị thật hay người dùng mới. Trước push, [Pages](PAGES.md) vẫn phục vụ DAY 15 tại `gh-pages@07cbe1c`, Home, Planner năm 3, SVG, JS và CSS khớp từng byte. Bài công khai trả 404. Giữ nguyên cấu hình và quyền triển khai.
 
 ### P10 · Độ nhạy và đảo thứ hạng
 

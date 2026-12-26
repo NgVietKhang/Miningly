@@ -139,6 +139,8 @@ Choose **Paste from Excel → Try the An Son sample**, or copy the four columns 
 
 ## Reproduce the checks
 
+After `npm ci`, run `python3 scripts/verify_transfer.py` with Chromium installed. The [independent Study 1 check](docs/verify-transfer.md) recalculates every pair from the two input files and compares TypeScript results and 62 browser downloads. Inspect the [reference table](docs/study1-reference.csv) or try the one-cent error test on a temporary copy.
+
 Stop the demo server first. Run `npm run lint`, `npm test` and `npm run test:e2e`. For Pages, run `npm run build:pages` followed by `npm run test:pages`. See [browser setup, offline packaging and release checks](docs/phat-hanh.md).
 
 [Sample isolation tests](tests/timing.spec.ts) · [Valuation](src/domain/production.ts) · [Reference tests](src/domain/project.test.ts) · [English and accessibility checks](tests/english.spec.ts) · [Downloaded CSV tests](tests/export.spec.ts)
