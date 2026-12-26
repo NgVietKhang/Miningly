@@ -8,15 +8,16 @@ Run the English demo offline
 
    node demo.mjs
 
-3. In a fresh private window, open http://127.0.0.1:4173/
+3. Open http://127.0.0.1:4173/
    Keep the terminal open. Press Ctrl+C there to stop the local server.
    The packaged demo needs no npm install or internet connection.
    Opening index.html as a file will bypass the server and break routing.
 
 Try an ore transfer
 
-Select Open sample mine, then Create B from A. Keep Year 4 to Year 1.
-Type 400000 in Tonnes to transfer and press Enter. Choose Compare by year.
+On Home, compare 0, 400,000, 600,000 and 700,000 t from Year 4 to Year 1.
+Select 400,000 t and choose Try the sample. B opens with the transfer
+already applied. Choose Compare by year.
 B receives USD 12.72 million three years earlier. At 10% this increases
 pre-tax net present value (NPV) by USD 2,875,705.21.
 
@@ -34,6 +35,10 @@ With B present, cell J52 gives the change in NPV and E46 gives the Year 1
 mine excess in tonnes. Keep your inputs separately. The report contains
 values and cannot restore the project.
 
-Check a direct link by reloading http://127.0.0.1:4173/planner?year=3
-Year 3 pre-tax cash flow is USD 44 million on the sample. The browser saves
-one project per origin. Closing a private session may erase it.
+Sample edits are temporary. Leaving or reloading discards them.
+Reload this link to restart the 400,000 t trial in Year 3 at 10%.
+http://127.0.0.1:4173/planner?demo=timing&tonnes=400000&year=3
+
+Year 3 pre-tax cash flow is USD 44 million. For a personal project, use
+Open Planner or Resume my plan on Home. The browser saves one project per
+origin. Closing a private session may erase it.

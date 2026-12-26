@@ -7,7 +7,7 @@ const button = (page: Page, name: string | RegExp) => page.getByRole('button', {
 
 test.beforeEach(async ({ page, hasTouch }) => {
   await page.goto('/')
-  const open = page.getByRole('link', { name: 'Open sample mine' })
+  const open = page.getByRole('link', { name: 'Open Planner' })
   if (hasTouch) await open.tap()
   else await open.press('Enter')
   const create = button(page, /Create B from A/)

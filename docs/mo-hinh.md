@@ -63,7 +63,7 @@ For a positive transfer of `x` tonnes into a year with `O` tonnes of ore, use th
 new grade (%) = (O × target grade (%) + x × source grade (%)) / (O + x)
 ```
 
-For example, transfer 300,000 t from Year 2 at 0.70% Cu to Year 1 at 0.65% Cu. The new blend contains 7,800 + 2,100 = 9,900 t Cu in 1,500,000 t ore, or **0.66% Cu**. With 300,001 t, Planner recalculates the grade as **0.6600000266666488% Cu** after reload. [Reload test](../tests/paste.spec.ts)
+For example, transfer 300,000 t from Year 2 at 0.70% Cu to Year 1 at 0.65% Cu. The new blend contains 7,800 + 2,100 = 9,900 t Cu in 1,500,000 t ore, or **0.66% Cu**. With 300,001 t, the personal Planner recalculates the grade as **0.6600000266666488% Cu** after reload. [Reload test](../tests/paste.spec.ts)
 
 Each new amount replaces the previous trial. Changing the year pair returns to zero on the pre-transfer schedule. A manual change to B establishes a new starting schedule and can change its totals. **Reset B to A** copies A again. [Scenario logic](../src/data/scenarios.ts)
 
@@ -103,8 +103,10 @@ A separate [historical 0% report](../examples/miningly-ab-5y-zero-vi.csv) also r
 
 - [Paste from Excel](../src/data/paste.ts) accepts five tab-separated rows in any year order. The optional header must match the [input schema](../examples/README.md). Applying replaces only the active schedule. A paste into B sets its transfer to zero. Cancel or Esc leaves the plan untouched.
 - [Invalid edits](../src/data/draft.ts) keep the last valid values for calculations and block CSV export. A capacity violation alone allows a download marked **For reference only**.
-- [Browser storage](../src/data/storage.ts) holds one version 1 project per origin under `miningly.project`. It keeps valid inputs, the active scenario, each schedule's source and the information needed to rebuild the transfer. The URL selects the year. Reload discards invalid text and the single Undo step.
-- If the browser blocks saving or storage fills up, retain your input data before leaving. Planner pauses saving when it cannot read an existing project. **Restore sample A** clears the saved project and cannot be undone.
+- **Try the sample** starts with the built-in A and a fresh B. The [timing preset](../src/data/timing.ts) accepts only `demo=timing` and whole-tonne choices `0`, `400000`, `600000` or `700000` in `tonnes`. Omitting the amount selects 400,000 t. Planner rejects an unknown or duplicate preset, a duplicate or invalid amount and an amount without a preset. The selected `year` defaults to 1 if absent, repeated or outside 1–5.
+- Changing the year keeps your edits in memory. Leaving the sample or reloading discards edits. Reopening the link recreates the original transfer even after **Restore sample A**. The URL contains only the trial selection and year. [Sample session tests](../tests/timing.spec.ts)
+- **Open Planner** and **Resume my plan** use the personal workspace. [Browser storage](../src/data/storage.ts) holds one version 1 project per origin under `miningly.project`. It keeps valid inputs, the active scenario, each schedule's source and the information needed to rebuild the transfer. The URL selects the year. Reload discards invalid text and the single Undo step.
+- In the personal Planner, if the browser blocks saving or storage fills up, retain your input data before leaving. Planner pauses saving when it cannot read an existing project. **Restore sample A** clears the saved project and cannot be undone.
 
 <a id="xuat-csv"></a>
 

@@ -41,7 +41,7 @@ function trial(before: Schedule, { fromYear, toYear }: Route) {
   return { before, schedule: before, fromYear, toYear, text: '0', tonnes: 0 }
 }
 
-export function copyA({ a, imported }: Scenarios): Scenarios {
+export function copyA({ a, imported }: Scenarios): Scenarios & { b: Alternative } {
   const schedule = structuredClone(a.inputs.schedule)
   return {
     a,

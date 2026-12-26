@@ -89,7 +89,7 @@ export function loadProject() {
   }
   if (text === null) return { current }
   try {
-    return { current: deserialize(text) }
+    return { current: deserialize(text), saved: true }
   } catch (error) {
     const warning =
       error instanceof UnsupportedVersion

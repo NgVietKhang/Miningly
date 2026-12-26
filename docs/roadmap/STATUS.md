@@ -1,6 +1,6 @@
 # Miningly · Tiến độ qua các phiên
 
-**Tiếp theo — P05** · [Mở prompt](PROMPTS.md#p05) · [Đọc phạm vi](PHASES.md) · [Quy tắc bàn giao](README.md)
+**Tiếp theo — P06** · [Mở prompt](PROMPTS.md#p06) · [Đọc phạm vi](PHASES.md) · [Quy tắc bàn giao](README.md)
 
 **Mốc gốc** — DAY 15, `68b4e70`. Đã chuẩn bị kế hoạch, kiểm tra hai đường dẫn public và tính các số tham chiếu trên dữ liệu giả lập. P01 giữ nguyên UI, mô hình, định dạng lưu và cấu hình phát hành.
 
@@ -10,8 +10,8 @@
 | [P02](PROMPTS.md#p02) | Báo cáo tiếng Anh cho Excel | Đã kiểm tra | [Bốn CSV](../../README.md#xuat-csv) · [Tải và tính lại](../../tests/export.spec.ts) · 700,000 t vượt mỏ 100,000 t. |
 | [P03](PROMPTS.md#p03) | Chuyển toàn bộ giao diện sang tiếng Anh | Đã kiểm tra | [Tiêu đề và 404](../../tests/release.spec.ts) · [Lỗi lưu và grade](../../tests/paste.spec.ts) · [Dán và xác nhận](../../tests/transfer.spec.ts) · 186/186 E2E. |
 | [P04](PROMPTS.md#p04) | Biến GitHub thành tài liệu kiểm chứng | Đã kiểm tra | [Thử từ README](../../README.md#run-the-sample) · [Phương pháp](../mo-hinh.md) · [Lỗi và nhãn tiếng Anh](../../tests/english.spec.ts) · [Gói offline](../phat-hanh.md). |
-| [P05](PROMPTS.md#p05) | Cho người mới thử ngay trên trang chủ | Tiếp theo | Mở demo 700k thấy quá tải. Bản lưu cá nhân nguyên vẹn. |
-| [P06](PROMPTS.md#p06) | Portfolio đầu tiên và câu chuyện người làm | Chưa làm | Có bài ngắn, giới hạn, bằng chứng và liên kết thử mẫu. |
+| [P05](PROMPTS.md#p05) | Cho người mới thử ngay trên trang chủ | Đã kiểm tra | [4 mức thử](../../src/pages/Landing.tsx) · [B và bảo vệ dữ liệu](../../tests/timing.spec.ts) · 201/201 E2E. |
+| [P06](PROMPTS.md#p06) | Portfolio đầu tiên và câu chuyện người làm | Tiếp theo | Có bài ngắn, giới hạn, bằng chứng và liên kết thử mẫu. |
 | [P07](PROMPTS.md#p07) | Tìm lần chuyển quặng tốt nhất | Chưa làm | Y4 → Y1 ở 10%, Y5 → Y1 ở 5%, giữ A ở 0%. |
 | [P08](PROMPTS.md#p08) | Giải thích vì sao một phương án thắng | Chưa làm | Giải thích chênh lệch 60,174.73 USD giữa hai lựa chọn. |
 | [P09](PROMPTS.md#p09) | Áp dụng vào B và hoàn tác | Chưa làm | Hoàn tác khôi phục cả trường hợp ban đầu chỉ có A. |
@@ -35,6 +35,15 @@
 - Kết thúc bằng một khối prompt từ [danh sách](PROMPTS.md). Nếu đang chặn, ghi cụ thể cách tiếp tục cùng phase. Khi kết thúc P14, giữ bản ổn định và chỉ cung cấp prompt P15 cho lần mở rộng sau. Sau P20 dùng prompt bảo trì.
 
 ## Nhật ký kiểm chứng
+
+### P05 · Thử chuyển quặng trên Home và mở B độc lập
+
+- **Quyết định.** [Home](../../src/pages/Landing.tsx) dùng [mẫu Y4 → Y1](../../src/data/timing.ts), cùng `moveOre` → `transferOre` và `compareProjects` → `calculateProject` với Planner. Ở 10%, 0 / 400,000 / 600,000 / 700,000 t cho ΔNPV 0.00 / +2,875,705.21 / +4,313,557.82 / +5,032,484.12 USD. 600,000 t chạm giới hạn mỏ. Loại 700,000 t vì năm 1 vượt mỏ 100,000 t dù tuyển còn 100,000 t. Giữ lịch bóc cố định chưa chứng minh tiếp cận được quặng.
+- **Điều hướng.** [Try the sample](../../src/App.tsx) mở B, ví dụ `/planner?demo=timing&tonnes=700000&year=3`. Mặc định 400,000 t khi thiếu lượng, năm 1 khi thiếu hoặc sai năm. [Kiểm tra query](../../src/data/timing.test.ts) chặn tên lạ, lượng sai, tham số mẫu lặp hoặc thiếu tên mẫu khi có lượng. Đổi năm giữ chỉnh sửa trong bộ nhớ. Rời mẫu hoặc tải lại bỏ chỉnh sửa. Liên kết chỉ mang lựa chọn mẫu và năm. Home hiển thị dữ liệu năm của A, kiểm tra bản lưu để hiện **Resume my plan**.
+- **Bản lưu.** [Planner mẫu](../../src/data/usePlanner.ts) không truy cập lưu trữ. [Playwright](../../tests/timing.spec.ts) thử tạo B, chỉnh tay, dán, đổi giả định, Undo, reset, tải CSV, tải lại, Back/Forward, Resume, liên kết sai, bản hỏng và chặn lưu. Không tạo bản lưu ở phiên sạch. Bản v1 có B nhập từ bảng tính giữ nguyên từng byte. Không đổi công thức, schema, fixture hoặc CSV mẫu.
+- **Bản dựng.** Node 24.22.3, Chromium 156. Đạt `npm ci`, `npm run lint`, `npm test` (192/192), `npm run build`. Chạy `MININGLY_DEMO_DIR="$PWD" npm run test:e2e -- --workers=2 --timeout=90000 --trace off --reporter=list` đạt 201/201 ngay lượt đầu, 67/67 trên mỗi cấu hình desktop, tablet và mobile, gồm axe và các ca English-only. Xem ảnh production ở 1440, 768, 360, 390 và 844 × 390 px. Chỉnh hai hàng công suất trên màn hình hẹp. [Home khi quá tải](../screenshots/home-700k-390.png) và [ảnh Planner](../../README.md#run-the-sample). Chưa thử trên thiết bị thật, Microsoft Excel, trình đọc màn hình hoặc với người dùng mới.
+- **Ngoại tuyến.** Giải nén [ZIP theo hướng dẫn](../phat-hanh.md#build-an-offline-zip) ngoài Git, so từng tệp và chỉ cho Chromium truy cập máy chủ cục bộ. Thử các mức trên Home, bài tập 0%, liên kết năm 3 và tải 8 CSV ở hai kiểu số (400k, 600k, 700k ở 10% và 400k ở 0%). Dùng Python `csv` và `Decimal` tính lại CF, PV, NPV, ΔNPV và cả hai mức vượt từng năm. Sai lệch tiền dưới 0.000001 USD. Tổng quặng 8,000,000 t, đồng chứa 50,900 t, thu hồi 45,810 t. Ở 0%, cả hai NPV là 59,480,000 USD. Bốn tệp 400k khớp từng byte với [ví dụ](../../examples/README.md).
+- **Pages.** Đạt `npm run build:pages` và `npm run test:pages -- --workers=1 --timeout=90000` (3/3 cục bộ, gồm tải lại demo năm 3 và so bản lưu). Trước push, [website thật](../phat-hanh.md#github-pages) đạt 3/3 với smoke P01 tại `250e984`. Home, Planner năm 3, JS, CSS và SVG khớp từng byte với DAY 15 tại `gh-pages@07cbe1c`. [Run P04](https://github.com/NgVietKhang/Miningly/actions/runs/51899011642) đạt build, deploy bị quy tắc môi trường từ chối, verify bị bỏ qua. Không đổi quyền, cấu hình hay nhánh phục vụ.
 
 ### P04 · Tài liệu kiểm chứng bằng tiếng Anh
 

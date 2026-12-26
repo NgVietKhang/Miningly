@@ -16,11 +16,11 @@ export { number, quantity, millions } from './format'
 export const formatStrippingRatio = (ratio: number | null) =>
   ratio === null ? '—' : `${number(ratio, 2)} t/t`
 
-export function Brand({ year }: { year: number }) {
+export function Brand({ home }: { home: string }) {
   return (
     <Link
       className="brand"
-      to={`/?year=${year}`}
+      to={home}
       aria-label="Miningly · Home"
       onClick={() => window.scrollTo(0, 0)}
     >

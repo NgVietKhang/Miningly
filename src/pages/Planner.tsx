@@ -17,6 +17,7 @@ import {
   ScenarioBar,
   Transfer,
 } from '../components/Scenarios'
+import type { Trial } from '../data/timing'
 import { usePlanner } from '../data/usePlanner'
 import { ExportCsv } from '../components/ExportCsv'
 import { exportIssues, sourceLabel } from '../data/export'
@@ -209,8 +210,14 @@ function visibleField(name: string) {
   )
 }
 
-export function Planner({ year, selectYear }: Pick<ProjectView, 'selectYear'> & { year: number }) {
-  const { history, setHistory, original, reset, warning, failure } = usePlanner()
+export function Planner({
+  year,
+  selectYear,
+  trial,
+  home,
+}: Pick<ProjectView, 'selectYear'> & { year: number; trial?: Trial; home: string }) {
+  const { history, setHistory, original, reset, warning, failure } = usePlanner(trial)
+  const demo = trial !== undefined
   const { current: state, last } = history
   const finishEdit = () => setHistory(finish)
   useEffect(() => {
@@ -348,12 +355,12 @@ export function Planner({ year, selectYear }: Pick<ProjectView, 'selectYear'> & 
         finishEdit()
       }}
     >
-      <title>{`Planner · ${sourceLabel(imported)} | Miningly`}</title>
+      <title>{`${demo ? 'Sample Planner' : 'Planner'} · ${sourceLabel(imported)} | Miningly`}</title>
       <header className="planner-header">
         <Contours />
         <div className="container">
           <div className="planner-nav">
-            <Brand year={selected.year} />
+            <Brand home={home} />
             <span className="planner-tag">Planner</span>
             <Method {...props} hasError={hasError} />
             <Assumptions {...props} editor={editor} onReview={reviewCapacity} />
@@ -392,16 +399,23 @@ export function Planner({ year, selectYear }: Pick<ProjectView, 'selectYear'> & 
                 />
               </div>
               <div role="status" className="save-state">
-                {warning
-                  ? warning +
-                    ' Saving paused. Restore sample A to delete the old project and try again.'
-                  : failure
-                    ? 'Not saved. ' + failure
-                    : comparisonError
-                      ? 'Only the last valid values are saved.'
-                      : original
-                        ? 'Autosaves as you edit'
-                        : 'Saved in this browser'}
+                {demo ? (
+                  <>
+                    <strong>Sample · Edits are temporary.</strong> Reload to restart at{' '}
+                    {number(trial)} t.
+                  </>
+                ) : warning ? (
+                  warning +
+                  ' Saving paused. Restore sample A to delete the old project and try again.'
+                ) : failure ? (
+                  'Not saved. ' + failure
+                ) : comparisonError ? (
+                  'Only the last valid values are saved.'
+                ) : original ? (
+                  'Autosaves as you edit'
+                ) : (
+                  'Saved in this browser'
+                )}
               </div>
             </div>
           </div>
@@ -461,6 +475,7 @@ export function Planner({ year, selectYear }: Pick<ProjectView, 'selectYear'> & 
           {...props}
           editor={editor}
           balance={comparison && <Balance comparison={comparison} />}
+          demo={demo}
           canReset={!original || hasError || !!warning || !!failure}
           action={
             b ? (
@@ -475,11 +490,15 @@ export function Planner({ year, selectYear }: Pick<ProjectView, 'selectYear'> & 
         />
       </main>
       <footer className="container">
-        <Link className="text-link" to={`/?year=${selected.year}`}>
+        <Link className="text-link" to={home}>
           <ArrowLeft size={17} />
           Back to home
         </Link>
-        <span>This browser stores one project. Clearing site data deletes it.</span>
+        <span>
+          {demo
+            ? 'Leaving the sample discards edits. Your personal plan stays separate.'
+            : 'This browser stores one project. Clearing site data deletes it.'}
+        </span>
       </footer>
     </div>
   )

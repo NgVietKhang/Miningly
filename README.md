@@ -22,7 +22,7 @@ npm run build
 node demo.mjs
 ```
 
-Open [Miningly on your computer](http://127.0.0.1:4173/) in a **fresh private window**. Planner resumes an existing project at the same address. Keep the terminal open until you finish, then press Ctrl+C. For a prebuilt ZIP, follow the [offline instructions](docs/MO-DEMO.txt).
+Open [Miningly on your computer](http://127.0.0.1:4173/). The sample runs in memory. Reloading restarts the trial from the link. Keep the terminal open until you finish, then press Ctrl+C. For a prebuilt ZIP, follow the [offline instructions](docs/MO-DEMO.txt).
 
 <a id="thu-b"></a>
 <a id="so-sanh"></a>
@@ -30,8 +30,8 @@ Open [Miningly on your computer](http://127.0.0.1:4173/) in a **fresh private wi
 
 ### Compare the two schedules
 
-1. Choose **Open sample mine → Create B from A**. A is your baseline. B starts as a copy. Keep **Year 4 → Year 1** and the 10% real discount rate.
-2. Enter `400000` in **Tonnes to transfer** and press Enter. Open **Compare by year**. B gains USD 12.72 million in Year 1 and gives up the same amount in Year 4. The earlier receipt is worth more today.
+1. On Home, use the arrow keys or tap **0 t**, **400,000 t**, **600,000 t** and **700,000 t**. Watch Year 1 mine and plant use as you move ore forward. **View data** shows the original schedule A. Choose a year there to inspect it in Planner.
+2. Return to **400,000 t** and choose **Try the sample**. [Scenario B](http://127.0.0.1:4173/planner?demo=timing&tonnes=400000&year=1) opens with the transfer already applied. Open **Compare by year**. B gains USD 12.72 million in Year 1 and gives up the same amount in Year 4. The earlier receipt is worth more today.
 3. Open **Exercise · 0% discount rate**, select **Equal**, then **Try a 0% discount rate**. Each plan yields **USD 59,480,000**. With no discounting, only the total matters. Close with Esc or **Close**. The preview leaves the project and export at 10%.
 4. Replace the amount with `600000`, then `700000`. Press Enter after each. Each entry is the **total** transfer. At 700,000 t, keep the warning visible for the [CSV check](#xuat-csv).
 
@@ -44,7 +44,7 @@ Open [Miningly on your computer](http://127.0.0.1:4173/) in a **fresh private wi
 
 **Reject the 700,000 t trial.** The plant can process 1.9 million tonnes of ore. The mine must also move 3.2 million tonnes of waste. Together they exceed the mine limit of 5 million tonnes. For this route, 600,000 t is the most the two limits allow with waste unchanged.
 
-[Tablet · 600,000 t at the mine limit](docs/screenshots/mine-limit-600k-768.png) · [Phone · 700,000 t warning](docs/screenshots/overload-700k-390.png)
+[Home · 700,000 t](docs/screenshots/home-700k-390.png) · [Tablet · 600,000 t at the mine limit](docs/screenshots/mine-limit-600k-768.png) · [Phone · 700,000 t warning](docs/screenshots/overload-700k-390.png)
 
 ## Check the arithmetic
 
@@ -83,7 +83,9 @@ These four English reports all move 400,000 t with waste unchanged.
 
 Choose **Paste from Excel → Try the An Son sample**, or copy the four columns of the [input schedule](examples/miningly-cu-5y.csv) from a spreadsheet. Paste five tab-separated rows with the optional header. Enter whole tonnes as digits. Both `0.65` and `0,65` mean 0.65% Cu. Check the preview before applying to the active scenario. Even the pasted sample is labelled **Imported schedule**.
 
-The browser stores one project locally. The URL selects a year. **Undo** restores one edit before reload. **Restore sample A** deletes the saved project and B and clears Undo. Keep your source data separately. [Storage and input rules](docs/mo-hinh.md#luu-du-an)
+**Try the sample** and **View five-year plan** open a temporary trial. Edits, pasted schedules and **Restore sample A** affect only that session. Export before leaving if you want a report.
+
+**Open Planner** starts a personal plan. **Resume my plan** reopens your saved project. The browser stores one project locally. **Undo** restores one edit before reload. In the personal Planner, **Restore sample A** deletes the saved project and B and clears Undo. Keep your source data separately. [Storage and input rules](docs/mo-hinh.md#luu-du-an)
 
 <a id="tuong-tac"></a>
 
@@ -99,7 +101,7 @@ The browser stores one project locally. The URL selects a year. **Undo** restore
 
 Stop the demo server first. Run `npm run lint`, `npm test` and `npm run test:e2e`. For Pages, run `npm run build:pages` followed by `npm run test:pages`. See [browser setup, offline packaging and release checks](docs/phat-hanh.md).
 
-[Valuation](src/domain/production.ts) · [Reference tests](src/domain/project.test.ts) · [English and accessibility checks](tests/english.spec.ts) · [Downloaded CSV tests](tests/export.spec.ts)
+[Sample isolation tests](tests/timing.spec.ts) · [Valuation](src/domain/production.ts) · [Reference tests](src/domain/project.test.ts) · [English and accessibility checks](tests/english.spec.ts) · [Downloaded CSV tests](tests/export.spec.ts)
 
 ## Project history and maintenance
 

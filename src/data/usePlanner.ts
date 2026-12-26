@@ -1,11 +1,15 @@
 import { useCallback, useRef, useState, type SetStateAction } from 'react'
 import type { History } from './history'
 import { sampleProject } from './sample'
+import { timingSample, type Trial } from './timing'
 import { startPlanning } from './scenarios'
 import { isOriginal, loadProject, saveProject, serialize } from './storage'
 
-export function usePlanner() {
-  const [initial] = useState(loadProject)
+export function usePlanner(trial?: Trial) {
+  const personal = trial === undefined
+  const [initial] = useState(() =>
+    personal ? loadProject() : { current: timingSample(trial), warning: undefined },
+  )
   const [history, renderHistory] = useState<History>({ current: initial.current })
   const [warning, setWarning] = useState(initial.warning)
   const [failure, setFailure] = useState<string>()
@@ -17,6 +21,7 @@ export function usePlanner() {
       const previous = latest.current
       const next = typeof update === 'function' ? update(previous) : update
       if (
+        personal &&
         !warning &&
         next.current !== previous.current &&
         serialize(next.current) !== serialize(previous.current)
@@ -26,12 +31,12 @@ export function usePlanner() {
       latest.current = next
       renderHistory(next)
     },
-    [warning],
+    [personal, warning],
   )
 
   function reset() {
     setWarning(undefined)
-    setFailure(saveProject(null))
+    if (personal) setFailure(saveProject(null))
     latest.current = { current: startPlanning(sampleProject) }
     renderHistory(latest.current)
   }

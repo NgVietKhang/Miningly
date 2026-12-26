@@ -4,10 +4,11 @@
 
 ## Run from source
 
-Use Node.js 24 and npm. From the repository root, run `npm ci`, `npm run build` and `node demo.mjs`. The [demo server](../demo.mjs) serves only the production files in `dist/` on the loopback address. Open [Home](http://127.0.0.1:4173/) in a fresh private window. Stop the server with Ctrl+C before running Playwright.
+Use Node.js 24 and npm. From the repository root, run `npm ci`, `npm run build` and `node demo.mjs`. The [demo server](../demo.mjs) serves only the production files in `dist/` on the loopback address. Open [Home](http://127.0.0.1:4173/). Stop the server with Ctrl+C before running Playwright.
 
-- Open [Year 3](http://127.0.0.1:4173/planner?year=3) directly and reload. Expect USD 44.00 million in pre-tax cash flow on A. Use the logo and return to Planner. Year 3 should remain selected.
-- Follow the [transfer and CSV checks](../README.md#thu-b). Confirm the real rate in the downloaded report. Reload after a valid edit and check that the transfer is applied once.
+- Open the [700,000 t trial](http://127.0.0.1:4173/planner?demo=timing&tonnes=700000&year=1). B exceeds mine capacity by 100,000 t. Enter `600000` to reach capacity. Reload and check that the original warning returns. Use the logo to return to Home with 700,000 t selected.
+- In a fresh private window, open [Year 3](http://127.0.0.1:4173/planner?year=3) directly and reload. Expect USD 44.00 million in pre-tax cash flow on A. Use the logo and choose **Open Planner**. Year 3 should remain selected.
+- In the personal Planner, create B and enter a valid transfer. Reload and check that it is applied once. Follow the [sample and CSV checks](../README.md#thu-b) in the same browser. **Resume my plan** should restore the personal transfer.
 - Try an unknown page path and a missing asset. Expect **Page not found** with a working home link for the former and HTTP 404 for the latter. Check the console, local fonts, pit image and SVG.
 
 ## Build an offline ZIP
@@ -40,14 +41,14 @@ npm run test:e2e -- --workers=2 --timeout=90000
 The default E2E command builds and starts the server on port 4173. To test the extracted ZIP directly in the same shell, use the following command. Remove the file names to run the entire suite against the ZIP.
 
 ```sh
-MININGLY_DEMO_DIR="$release/check" npm run test:e2e -- tests/english.spec.ts tests/release.spec.ts tests/discount.spec.ts tests/export.spec.ts tests/paste.spec.ts --workers=2 --timeout=90000 --trace off --reporter=list
+MININGLY_DEMO_DIR="$release/check" npm run test:e2e -- tests/timing.spec.ts tests/english.spec.ts tests/release.spec.ts tests/discount.spec.ts tests/export.spec.ts tests/paste.spec.ts --workers=2 --timeout=90000 --trace off --reporter=list
 ```
 
 [English checks](../tests/english.spec.ts) exercise errors, announcements, dialog names and text layout with the browser locale set to Vietnamese. [Keyboard and touch tests](../tests/interactions.spec.ts) cover navigation and focus. [axe](../tests/accessibility.ts) checks selected WCAG 2.0 and 2.1 A/AA rules in Chromium. Also review [desktop](screenshots/transfer-400k-1440.png), [tablet](screenshots/mine-limit-600k-768.png) and [phone](screenshots/overload-700k-390.png) layouts. Browser emulation and automated rules leave real devices, assistive technology and first-time users to be assessed separately.
 
 ## GitHub Pages
 
-**Last verified public version at P04.** [Home](https://ngvietkhang.github.io/Miningly/) and [Year 3](https://ngvietkhang.github.io/Miningly/planner/?year=3) served DAY 15 in Vietnamese. The two HTML responses, SVG, JavaScript and CSS matched [`gh-pages@07cbe1c`](https://github.com/NgVietKhang/Miningly/commit/07cbe1c376e5f9bef97f855fb18d843bf7eaf5ad) byte for byte. Pages uses the root of that branch. The [P03 workflow](https://github.com/NgVietKhang/Miningly/actions/runs/51891672462) built and uploaded an artifact. Environment protection denied deployment from `main` and GitHub skipped verification.
+**Last verified public version at P05.** [Home](https://ngvietkhang.github.io/Miningly/) and [Year 3](https://ngvietkhang.github.io/Miningly/planner/?year=3) served DAY 15 in Vietnamese. The two HTML responses, SVG, JavaScript and CSS matched [`gh-pages@07cbe1c`](https://github.com/NgVietKhang/Miningly/commit/07cbe1c376e5f9bef97f855fb18d843bf7eaf5ad) byte for byte. Pages uses the root of that branch. The [P04 workflow](https://github.com/NgVietKhang/Miningly/actions/runs/51899011642) built and uploaded an artifact. Environment protection denied deployment from `main` and GitHub skipped verification.
 
 For a local Pages check, install Python 3 and Chromium and run these commands after `npm ci`. Leave `MININGLY_PAGES_URL` unset.
 

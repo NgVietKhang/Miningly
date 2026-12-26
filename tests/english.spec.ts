@@ -51,7 +51,7 @@ test('English validation, accessible hints and blocked export on the sample', as
 }, info) => {
   if (info.project.name === 'mobile') await page.setViewportSize({ width: 360, height: 740 })
   await page.goto('/')
-  const open = page.getByRole('link', { name: 'Open sample mine' })
+  const open = page.getByRole('link', { name: 'Open Planner' })
   await expect(open).toBeVisible()
   await expect(page.locator('.map-label')).toHaveText(['Bench', 'Haul road', 'Pit floor'])
   await checkCopy(page)

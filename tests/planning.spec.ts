@@ -89,9 +89,9 @@ test('chọn năm, vào Planner và quay lại qua logo', async ({ page, hasTouc
   )
   await expect(page.getByRole('link', { name: 'View five-year plan' })).toHaveAttribute(
     'href',
-    '/planner?year=3',
+    '/planner?demo=timing&tonnes=400000&year=3',
   )
-  await activate(page.getByRole('link', { name: 'Open sample mine' }), hasTouch)
+  await activate(page.getByRole('link', { name: 'Open Planner' }), hasTouch)
   await expect(page).toHaveURL('/planner?year=3')
   await verifyWidth(page)
   const chart = page.getByRole('region', { name: 'Mine production' })
@@ -209,7 +209,8 @@ test('mở giải thích, kiểm tra giả định và điều hướng bằng b
   await expect(page.getByRole('button', { name: 'Year 5' })).toBeFocused()
   await page.keyboard.press('Tab')
   await page.keyboard.press('Enter')
-  await expect(page).toHaveURL('/planner?year=4')
+  await expect(page).toHaveURL('/planner?demo=timing&tonnes=400000&year=4')
+  await page.getByRole('button', { name: 'Scenario A' }).press('Enter')
   // Both pages have a “Calculations” button. The URL can change before Planner renders.
   await expect(page.getByRole('heading', { name: 'Year 4', exact: true })).toBeVisible()
   await page.getByRole('button', { name: 'Calculations' }).press('Enter')

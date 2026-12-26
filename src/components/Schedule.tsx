@@ -25,6 +25,7 @@ type Props = ProjectView & {
   balance?: ReactNode
   action: ReactNode
   editor: Editor
+  demo: boolean
   canReset: boolean
   reset: () => void
 }
@@ -34,6 +35,7 @@ export function Schedule({
   selected,
   selectYear,
   editor,
+  demo,
   canReset,
   reset,
   scenario,
@@ -94,8 +96,10 @@ export function Schedule({
           <span>
             {scenario === 'B' &&
               'Editing the table sets a new starting schedule for transfers in B. '}
-            Enter numbers without grouping. Restoring sample A deletes the saved project, B and all
-            edits.
+            Enter numbers without grouping.{' '}
+            {demo
+              ? 'Restoring sample A clears B and all sample edits.'
+              : 'Restoring sample A deletes the saved project, B and all edits.'}
           </span>
         </p>
         <DraftResults project={project} selected={selected} />

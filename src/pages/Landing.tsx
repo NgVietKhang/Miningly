@@ -1,7 +1,11 @@
-import { ArrowDown, ArrowRight, ArrowUpRight, Menu, X } from 'lucide-react'
+import { ArrowDown, ArrowRight, ArrowUpRight, Menu, TriangleAlert, X } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { Link } from 'react-router'
-import { loadProject, isOriginal } from '../data/storage'
+import { loadProject } from '../data/storage'
+import { planSearch, timingSample, trials, type Trial } from '../data/timing'
+import { capacityUsage, compareProjects } from '../domain/production'
+import { excessLabel } from '../components/capacity'
+import { money, percent, tonnes } from '../components/format'
 import { Brand, number, SampleLabel, Years, type ProjectView } from '../components/shared'
 import { Method } from '../components/Method'
 import { MaterialIcon } from '../components/MaterialIcon'
@@ -14,13 +18,83 @@ const metrics = [
   { key: 'cu_grade_pct', name: 'Copper grade', unit: '%', decimals: 2 },
 ] as const
 
-function Sample(props: ProjectView & { resume: boolean }) {
+type TrialProps = { trial: Trial; onTrial: (trial: Trial) => void }
+
+function TimingTrial({ trial, onTrial }: TrialProps) {
+  const sample = timingSample(trial)
+  const { b, deltaNpvUsd } = compareProjects(sample.a.inputs, sample.b.schedule)
+  const limits = capacityUsage(b.schedule[0], b.assumptions)
+  const [violation] = b.capacityViolations
+
+  return (
+    <>
+      <fieldset className="trial-options">
+        <legend>Move ore from Year 4 to Year 1</legend>
+        {trials.map((amount) => (
+          <label key={amount}>
+            <input
+              type="radio"
+              name="transfer"
+              value={amount}
+              checked={trial === amount}
+              onChange={() => onTrial(amount)}
+            />
+            {tonnes(amount)}
+          </label>
+        ))}
+      </fieldset>
+      <div className="trial-result" role="status" aria-atomic="true">
+        <span>
+          Change in pre-tax net present value (ΔNPV) at {percent(b.assumptions.discount_rate_pct)}
+        </span>
+        <strong>{money(deltaNpvUsd, true)}</strong>
+        <dl>
+          {limits.map(({ type, usedT, limitT, usedPct }) => (
+            <div key={type}>
+              <dt>{type === 'mining' ? 'Mine capacity · Ore + waste' : 'Plant capacity · Ore'}</dt>
+              <dd>
+                {number(usedT)} / {tonnes(limitT)}
+              </dd>
+              <dd aria-hidden="true" className="trial-track">
+                <span style={{ width: usedPct + '%' }} />
+              </dd>
+            </div>
+          ))}
+        </dl>
+        {violation ? (
+          <p className="trial-warning">
+            <TriangleAlert size={17} />
+            <span>
+              <b>
+                {excessLabel(violation)} in Year {violation.year}.
+              </b>{' '}
+              Reject this trial. NPV is for reference only.
+            </span>
+          </p>
+        ) : (
+          <p>
+            <b>
+              {limits[0].marginT === 0
+                ? 'Mine at capacity in Year 1.'
+                : 'Within both limits in Year 1.'}
+            </b>{' '}
+            {trial === 0
+              ? 'No ore moves. This is the baseline.'
+              : 'Earlier cash flow raises value. Ore access still needs checking.'}
+          </p>
+        )}
+      </div>
+    </>
+  )
+}
+
+function Sample(props: ProjectView & { planner: string }) {
   const { project, selected } = props
   return (
     <section className="sample container" id="mo-mau" aria-labelledby="sample-name">
       <div className="sample-head">
         <div>
-          <div className="eyebrow">Sample project</div>
+          <div className="eyebrow">Baseline A</div>
           <div className="sample-name">
             <h2 id="sample-name">{project.name}</h2>
             <SampleLabel />
@@ -58,11 +132,9 @@ function Sample(props: ProjectView & { resume: boolean }) {
       </div>
       <div className="sample-foot">
         <p>
-          {props.resume
-            ? 'This page shows the An Son sample. Planner will open your saved project at the selected year.'
-            : 'Choose a year and open the plan to see annual cash flow and project NPV.'}
+          Waste stays fixed in the trial. Meeting both limits does not prove the ore is accessible.
         </p>
-        <Link className="text-link" to={`/planner?year=${selected.year}`}>
+        <Link className="text-link" to={props.planner}>
           View five-year plan <ArrowRight size={18} />
         </Link>
       </div>
@@ -70,12 +142,12 @@ function Sample(props: ProjectView & { resume: boolean }) {
   )
 }
 
-export function Landing(props: ProjectView) {
-  const [resume] = useState(() => !isOriginal(loadProject().current))
+export function Landing(props: ProjectView & TrialProps & { home: string }) {
+  const [resume] = useState(() => loadProject().saved === true)
   const [menuOpen, setMenuOpen] = useState(false)
   const menuButton = useRef<HTMLButtonElement>(null)
   const { selected } = props
-  const planner = `/planner?year=${selected.year}`
+  const planner = '/planner' + planSearch(selected.year, props.trial)
   return (
     <>
       <title>Miningly · Mine planning</title>
@@ -99,7 +171,7 @@ export function Landing(props: ProjectView) {
         }}
       >
         <div className="nav-inner container">
-          <Brand year={selected.year} />
+          <Brand home={props.home} />
           <button
             ref={menuButton}
             className="menu-button"
@@ -119,8 +191,8 @@ export function Landing(props: ProjectView) {
             </a>
             <Method {...props} />
           </nav>
-          <Link className="outline-button" to={planner}>
-            Open Planner <ArrowUpRight size={18} />
+          <Link className="outline-button" to={'/planner' + planSearch(selected.year)}>
+            {resume ? 'Resume my plan' : 'Open Planner'} <ArrowUpRight size={18} />
           </Link>
         </div>
       </header>
@@ -128,19 +200,16 @@ export function Landing(props: ProjectView) {
         <section className="hero" aria-labelledby="headline">
           <div className="container hero-inner">
             <div className="hero-copy">
-              <div className="eyebrow">Open-pit mine planning</div>
+              <div className="eyebrow">An Son Copper Mine · Synthetic data</div>
               <h1 id="headline">
-                Plan your
+                How much ore
                 <br />
-                <em>open-pit mine.</em>
+                <em>can we mine early?</em>
               </h1>
-              <p>
-                How would moving ore from Year 4 to Year 1 change cash flow? Explore the five-year
-                plan for An Son Copper Mine using synthetic data.
-              </p>
+              <TimingTrial trial={props.trial} onTrial={props.onTrial} />
               <div className="hero-actions">
                 <Link className="primary-button" to={planner}>
-                  {resume ? 'Resume my plan' : 'Open sample mine'} <ArrowRight size={21} />
+                  Try the sample <ArrowRight size={21} />
                 </Link>
                 <a className="text-link" href="#mo-mau">
                   View data <ArrowDown size={18} />
@@ -150,11 +219,11 @@ export function Landing(props: ProjectView) {
             <PitMap />
           </div>
         </section>
-        <Sample {...props} resume={resume} />
+        <Sample {...props} planner={planner} />
       </main>
       <footer className="site-footer">
         <div className="container">
-          <Brand year={selected.year} />
+          <Brand home={props.home} />
           <span>Miningly helps students and mining engineers read annual mine plans.</span>
           <a href="#tong-quan" className="text-link">
             Back to top <ArrowDown size={16} />
