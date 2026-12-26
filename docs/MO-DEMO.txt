@@ -18,11 +18,15 @@ Read the case study
 Choose Read the case study on Home or open
 http://127.0.0.1:4173/case-study/
 
-Choose Scenario B in the text to try 400,000 t. Compare by year shows
-the two years in Figure 1. Use Back and select 700,000 t to see why
-the mine exceeds its limit. The top link keeps your trial from Home.
-The article and calculation work offline. Only the optional GitHub
-source link needs internet access. Use Ctrl+P or Command+P to print.
+Compare 5% with 10% on the chart. Year 5 wins at 5% and Year 4 wins at
+10%. Choose Try this case for 600,000 t at 10%. The top link keeps the
+trial and year selected on Home. Scenario B in the text opens 400,000 t.
+Compare by year shows the two years in the cash flow chart. Use Back
+and select 700,000 t to see why the mine exceeds its limit.
+
+Read the method and Download the inputs work offline. Choose Schedule
+CSV and Assumptions JSON to save both source files. GitHub links need
+internet access. Use Ctrl+P or Command+P to print all four rates.
 
 Try an ore transfer
 

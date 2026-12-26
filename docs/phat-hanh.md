@@ -6,7 +6,7 @@
 
 Use Node.js 24 and npm. From the repository root, run `npm ci`, `npm run build` and `node demo.mjs`. The [demo server](../demo.mjs) serves only the production files in `dist/` on the loopback address. Open [Home](http://127.0.0.1:4173/). Stop the server with Ctrl+C before running Playwright.
 
-- Choose **Read the case study** on Home. Reload the [article](http://127.0.0.1:4173/case-study/) and check the chart and caption in print preview. Follow **Scenario B** for 400,000 t. Change the amount on Home and select Year 3. The top link in the article should open the new trial in Year 3.
+- Choose **Read the case study** on Home. Reload the [article](http://127.0.0.1:4173/case-study/) and select 5%. Check the USD 18,031.29 lead and all four rates in print preview. Open **Try this case** for 600,000 t at 10%. Go back. Follow **Scenario B** for 400,000 t. Change the amount on Home and select Year 3. The top link in the article should open the new trial in Year 3.
 - Open the [700,000 t trial](http://127.0.0.1:4173/planner?demo=timing&tonnes=700000&year=1). B exceeds mine capacity by 100,000 t. Enter `600000` to reach capacity. Reload and check that the original warning returns. Use the logo to return to Home with 700,000 t selected.
 - In a fresh private window, open [Year 3](http://127.0.0.1:4173/planner?year=3) directly and reload. Expect USD 44.00 million in pre-tax cash flow on A. Use the logo and choose **Open Planner**. Year 3 should remain selected.
 - In the personal Planner, create B and enter a valid transfer. Reload and check that it is applied once. Follow the [sample and CSV checks](../README.md#thu-b) in the same browser. **Resume my plan** should restore the personal transfer.
@@ -49,7 +49,7 @@ MININGLY_DEMO_DIR="$release/check" npm run test:e2e -- tests/case-study.spec.ts 
 
 ## GitHub Pages
 
-**Last verified public version at P06.** [Home](https://ngvietkhang.github.io/Miningly/) and [Year 3](https://ngvietkhang.github.io/Miningly/planner/?year=3) served DAY 15 in Vietnamese. The two HTML responses, SVG, JavaScript and CSS matched [`gh-pages@07cbe1c`](https://github.com/NgVietKhang/Miningly/commit/07cbe1c376e5f9bef97f855fb18d843bf7eaf5ad) byte for byte. Pages uses the root of that branch. The [P05 workflow](https://github.com/NgVietKhang/Miningly/actions/runs/51904087976) built and uploaded an artifact. Environment protection denied deployment from `main` and GitHub skipped verification. The public case study path returned HTTP 404. Use the local build for the English article.
+**Public version checked during P12.** [Home](https://ngvietkhang.github.io/Miningly/) and [Year 3](https://ngvietkhang.github.io/Miningly/planner/?year=3) served DAY 15 in Vietnamese. The two HTML responses, SVG, JavaScript and CSS matched [`gh-pages@07cbe1c`](https://github.com/NgVietKhang/Miningly/commit/07cbe1c376e5f9bef97f855fb18d843bf7eaf5ad) byte for byte. Pages uses the root of that branch. The [P11 workflow](https://github.com/NgVietKhang/Miningly/actions/runs/51922618884) built and uploaded an artifact. Environment protection denied deployment from `main` and GitHub skipped verification. The public case study path returned HTTP 404. Use the local build for the English article.
 
 For a local Pages check, install Python 3 and Chromium and run these commands after `npm ci`. Leave `MININGLY_PAGES_URL` unset.
 

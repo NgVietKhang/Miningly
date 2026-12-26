@@ -4,7 +4,7 @@ import { checkAccessibility } from './accessibility'
 
 test.use({ locale: 'vi-VN' })
 
-const question = 'Why can moving the same ore earlier change a mine’s value?'
+const question = 'Should we mine higher-grade ore first?'
 const transfer = (amount: number) => '/planner?demo=timing&tonnes=' + amount + '&year=3'
 
 test('Home → case study → sample keeps the selected trial, year and personal save', async ({
@@ -95,11 +95,117 @@ test('read the case directly with slow assets, print it and open the default sam
   const example = page.getByRole('link', { name: 'Scenario B' })
   if (hasTouch) await example.tap()
   else {
-    await page.keyboard.press('Tab')
+    await example.focus()
     await expect(example).toBeFocused()
     await page.keyboard.press('Enter')
   }
   await expect(page).toHaveURL('/planner?demo=timing&tonnes=400000&year=1')
   await expect(page.getByRole('textbox', { name: 'Tonnes to transfer' })).toHaveValue('400,000')
   expect(await page.evaluate(() => localStorage.getItem('miningly.project'))).toBeNull()
+})
+
+test('compare both sources at four rates, print every result and open the 10% case', async ({
+  page,
+  hasTouch,
+  isMobile,
+}) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(window, 'localStorage', {
+      get() {
+        document.documentElement.dataset.access = 'yes'
+        throw new Error('No sample storage')
+      },
+    })
+  })
+  if (isMobile) await page.setViewportSize({ width: 360, height: 740 })
+  const url = '/case-study/?demo=timing&tonnes=0&year=3'
+  await page.goto(url)
+  const lead = page.locator('.study-lead p')
+  const words = (await lead.allTextContents()).join(' ').trim().split(/\s+/)
+  expect(words.length).toBeGreaterThanOrEqual(80)
+  expect(words.length).toBeLessThanOrEqual(120)
+  const rate = (name: string) => page.getByRole('button', { name, exact: true })
+  const results = page.getByRole('status')
+  await expect(rate('10%')).toHaveAttribute('aria-pressed', 'true')
+  await expect(results.locator('strong')).toHaveText([
+    '+4,313,557.82 USD',
+    '+4,253,383.09 USD',
+    '60,174.73 USD',
+    '22,125,813.56 USD',
+  ])
+  const marker = page.locator('.selected-rate circle').first()
+  const start = await marker.getAttribute('cx')
+  if (hasTouch) await rate('5%').tap()
+  else await rate('10%').press('ArrowLeft')
+  await expect(rate('5%')).toHaveAttribute('aria-pressed', 'true')
+  await expect(marker).not.toHaveAttribute('cx', start!)
+  await expect(results).toContainText('Y5 leads by')
+  await expect(results.locator('strong')).toHaveText([
+    '+2,474,265.35 USD',
+    '+2,492,296.64 USD',
+    '18,031.29 USD',
+    '39,043,174.10 USD',
+  ])
+  await checkAccessibility(page)
+  await rate('5%').press('Home')
+  await expect(rate('0%')).toBeFocused()
+  await expect(results).toContainText('Keep A')
+  await expect(results).toContainText('59,480,000.00 USD')
+  await page.keyboard.press('End')
+  await expect(rate('15%')).toBeFocused()
+  await expect(results).toContainText('8,003,563.64 USD')
+  if (isMobile) await page.setViewportSize({ width: 844, height: 390 })
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+  await expect(page).toHaveURL(url)
+  await page.emulateMedia({ media: 'print' })
+  await expect(page.locator('.sensitivity-chart svg')).toBeVisible()
+  await expect(marker).toBeHidden()
+  await expect(rate('15%')).toBeHidden()
+  const table = page.getByRole('table')
+  await expect(table.locator('tbody tr')).toHaveCount(4)
+  await expect(table).toContainText('-18,031.29')
+  await expect(table).toContainText('+60,174.73')
+  await page.emulateMedia({ media: 'screen' })
+  const demo = page.getByRole('link', { name: 'Try this case' })
+  if (hasTouch) await demo.tap()
+  else await demo.press('Enter')
+  await expect(page).toHaveURL(transfer(600000))
+  await expect(page.locator('.scenario-values')).toContainText('+4,313,557.82 USD')
+  await expect(page.locator('html')).not.toHaveAttribute('data-access', 'yes')
+})
+
+test('reach the method, check pinned sources and download the original inputs offline', async ({
+  page,
+}) => {
+  await page.goto('/case-study/')
+  const link = (name: string) => page.getByRole('link', { name, exact: true })
+  await page.keyboard.press('Tab')
+  await expect(link('Try this case')).toBeFocused()
+  await page.keyboard.press('Tab')
+  await expect(link('Read the method')).toBeFocused()
+  await page.keyboard.press('Enter')
+  await expect(page.locator('#method')).toBeFocused()
+  await expect(page.getByRole('article')).toContainText('python3 scripts/verify_transfer.py')
+  await expect(page.getByRole('article')).toContainText('6.645165624488%')
+  await expect(page.getByRole('article')).toContainText('USD 0.47')
+  await expect(page.getByRole('article')).toContainText('−USD 6,455,201.40')
+  await expect(link('View source')).toHaveAttribute(
+    'href',
+    /^https:\/\/github\.com\/NgVietKhang\/Miningly\/blob\/[a-f0-9]{40}\/src\/domain\/bestTransfer\.ts$/,
+  )
+  await link('Download the inputs').click()
+  await expect(page.locator('#inputs')).toBeFocused()
+  await page.reload()
+  await expect(page.locator('#inputs')).toBeInViewport()
+  await page.context().setOffline(true)
+  for (const [label, file] of [
+    ['Schedule CSV', 'miningly-cu-5y.csv'],
+    ['Assumptions JSON', 'miningly-cu-assumptions.json'],
+  ]) {
+    const event = page.waitForEvent('download')
+    await link(label).click()
+    const download = await event
+    expect(download.suggestedFilename()).toBe(file)
+    expect(readFileSync(await download.path())).toEqual(readFileSync('examples/' + file))
+  }
 })

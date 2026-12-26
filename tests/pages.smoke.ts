@@ -130,6 +130,12 @@ test('Pages · tải lại năm 3, chuyển quặng, lưu B và tải báo cáo'
   await checkLogo()
   expect((await page.reload())?.status()).toBe(200)
   await expect(page.getByRole('heading', { name: 'About this project' })).toBeVisible()
+  await activate(button(/^5%$/))
+  await expect(page.getByRole('status')).toContainText('18,031.29 USD')
+  await expect(page.getByRole('link', { name: 'Try this case' })).toHaveJSProperty(
+    'href',
+    new URL('planner?demo=timing&tonnes=600000&year=3', baseURL).href,
+  )
   await checkLogo()
   await activate(page.getByRole('link', { name: 'Scenario B' }))
   await expect(page).toHaveURL('planner?demo=timing&tonnes=400000&year=3')

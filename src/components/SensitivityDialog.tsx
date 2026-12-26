@@ -19,13 +19,15 @@ function gap(row: TrialRow) {
   return row.fixed[0].deltaNpvUsd - row.fixed[1].deltaNpvUsd
 }
 
-function Chart({
+export function SensitivityChart({
   rows,
   price,
   crossing,
+  selected,
 }: {
   rows: TrialRow[]
   price: boolean
+  selected?: TrialRow
   crossing?: TrialRow
 }) {
   const moves = rows[0].fixed
@@ -113,6 +115,25 @@ function Chart({
             </g>
           )
         })}
+        {selected && (
+          <g className="selected-rate">
+            <path d={`M${x(selected) - 15} 230h30`} stroke="var(--forest)" strokeWidth="2" />
+            <circle
+              cx={x(selected)}
+              cy={y(selected.fixed[0].deltaNpvUsd)}
+              r="6"
+              fill="var(--paper)"
+              stroke="var(--forest)"
+              strokeWidth="3"
+            />
+            <circle
+              cx={x(selected)}
+              cy={y(selected.fixed[1].deltaNpvUsd)}
+              r="3"
+              fill="var(--copper-dark)"
+            />
+          </g>
+        )}
         {crossing && (
           <g>
             <text x="136" y="75" textAnchor="end" fill="var(--copper-dark)" fontWeight="700">
@@ -285,7 +306,7 @@ function Sensitivity({ project, imported }: Props) {
         A · {sourceLabel(imported)} · What-if only. Your plans, assumptions and CSV stay unchanged.
       </p>
       <div className="sensitivity-plot">
-        <Chart
+        <SensitivityChart
           rows={price ? rows : study.curve}
           price={price}
           crossing={!price ? study.crossing?.[1] : undefined}

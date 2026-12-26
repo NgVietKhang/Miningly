@@ -1,14 +1,16 @@
 # Miningly · Open-pit mine planning
 
-**How much ore can we mine three years earlier, and what is that worth?**
+**Should we mine higher-grade ore first?**
 
-In this synthetic five-year copper mine plan, moving 400,000 tonnes from Year 4 to Year 1 raises pre-tax net present value (NPV) by **USD 2,875,705.21** at 10%. Moving 700,000 t looks more valuable but exceeds mine capacity. Miningly lets you change the schedule, compare cash flows and check both annual limits.
+At the synthetic An Son Copper Mine, Year 2 has the richest ore. Moving 600,000 tonnes of it into Year 1 adds USD 1.90 million in pre-tax net present value (NPV) at a 10% real discount rate. Moving the same mass from Year 4 adds **USD 4,313,557.82**. The ore contains less copper per tonne, but the mine earns its margin three years earlier.
+
+**Best single transfer under annual capacity limits.** At USD 8,000 per tonne of recovered copper, Year 4 beats Year 5 by just **USD 60,174.73** at 10%. Lower the rate to 5% and Year 5 leads by USD 18,031.29. Both transfers use the last 600,000 t of Year 1 mine capacity. The plant has room for another 200,000 t.
 
 **Run the English version locally.** [GitHub Pages](https://ngvietkhang.github.io/Miningly/) still serves DAY 15 in Vietnamese at [`gh-pages@07cbe1c`](https://github.com/NgVietKhang/Miningly/commit/07cbe1c376e5f9bef97f855fb18d843bf7eaf5ad). [Release checks](docs/phat-hanh.md#github-pages) explain how to verify the live version.
 
 [Read the case study](#read-the-case-study) · [Run the sample](#run-the-sample) · [Check the arithmetic](#check-the-arithmetic) · [Schedule CSV](examples/miningly-cu-5y.csv) · [Assumptions JSON](examples/miningly-cu-assumptions.json) · [Method and limits](docs/mo-hinh.md)
 
-![Planner on desktop after a 400,000 t transfer. Year 1 has 200,000 t of mine capacity and 400,000 t of plant capacity left.](docs/screenshots/transfer-400k-1440.png)
+![The case study compares two 600,000 t transfers and shows where the preferred source changes.](docs/screenshots/study-decision-1440.png)
 
 **An Son Copper Mine · Synthetic data.** This educational model keeps the waste stripping schedule fixed during an ore transfer. Even a plan within both limits needs a separate check that the ore is accessible.
 
@@ -26,11 +28,15 @@ Open [Miningly on your computer](http://127.0.0.1:4173/). The sample runs in mem
 
 ### Read the case study
 
-**Why can moving the same ore earlier change a mine’s value?** From Home, choose **Read the case study → Scenario B**. The [article on your computer](http://127.0.0.1:4173/case-study/) compares Year 1 and Year 4 cash flow. In Planner, select **Compare by year** to check the four amounts in Figure 1.
+Open [Should we mine higher-grade ore first?](http://127.0.0.1:4173/case-study/) or choose **Read the case study** on Home.
 
-The article's top link keeps the transfer and year selected on Home. The links in the text open specific trials in that year. Try **700,000 t** to see why the mine runs out of capacity before the plant. Use your browser's Print command for a paper copy.
+1. On the chart, select **5%** and **10%**. Compare the two gains against the original plan A at each rate. The lead changes sign near 6.645165624488%. Entering the rounded 6.6452% in Planner gives Year 4 a USD 0.47 lead. At **0%**, keep A. The chart leaves your project and sample links unchanged.
+2. **Try this case** opens the [600,000 t transfer from Year 4 to Year 1 at 10%](http://127.0.0.1:4173/planner?demo=timing&tonnes=600000&year=1) in the selected year. The header link keeps the amount and year from Home. **Scenario B** in the text opens the first 400,000 t trial. Choose **Compare by year** to check the cash flows. Try **700,000 t** to see why a higher NPV can still fail the mine limit.
+3. [Read the method](http://127.0.0.1:4173/case-study/#method) to see why testing zero and the largest allowed transfer is enough for each pair. [Download the inputs](http://127.0.0.1:4173/case-study/#inputs) for the [independent check](docs/verify-transfer.md). The [search code](src/domain/bestTransfer.ts) ranks all choices against A. The [reference table](docs/study1-reference.csv) compares 31 trials with both CSV formats.
 
-[Desktop article](docs/screenshots/case-study-1440.png) · [Phone article](docs/screenshots/case-study-390.png) · [Article and sample tests](tests/case-study.spec.ts)
+Print the article from your browser. The static chart and table show all four rates, including the gain over A, Year 4 minus Year 5 and the chosen project’s NPV. The method and limitations follow the results.
+
+[Desktop at 10%](docs/screenshots/study-decision-1440.png) · [Phone at 5%](docs/screenshots/study-decision-390.png) · [Article and sample tests](tests/case-study.spec.ts)
 
 <a id="thu-b"></a>
 <a id="so-sanh"></a>
@@ -52,7 +58,7 @@ The article's top link keeps the transfer and year selected on Home. The links i
 
 **Reject the 700,000 t trial.** The plant can process 1.9 million tonnes of ore. The mine must also move 3.2 million tonnes of waste. Together they exceed the mine limit of 5 million tonnes. For this route, 600,000 t is the most the two limits allow with waste unchanged.
 
-[Home · 700,000 t](docs/screenshots/home-700k-390.png) · [Tablet · 600,000 t at the mine limit](docs/screenshots/mine-limit-600k-768.png) · [Phone · 700,000 t warning](docs/screenshots/overload-700k-390.png)
+[Planner · 400,000 t](docs/screenshots/transfer-400k-1440.png) · [Home · 700,000 t](docs/screenshots/home-700k-390.png) · [Tablet · 600,000 t at the mine limit](docs/screenshots/mine-limit-600k-768.png) · [Phone · 700,000 t warning](docs/screenshots/overload-700k-390.png)
 
 ### Find the best single transfer
 
