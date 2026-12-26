@@ -2,7 +2,7 @@
 
 [Roadmap](README.md) · [Phase briefs](PHASES.md) · [Session prompts](PROMPTS.md)
 
-**Design notes and reference calculations.** These are synthetic classroom problems. The Day 15 application already supports manual transfers and project valuation. The search, sensitivity view and precedence lab below are proposed extensions. Values are targets for independent verification. They do not describe results at an operating mine.
+**Design notes and reference calculations.** These are synthetic classroom problems. Planner supports manual transfers and project valuation. The [Study 1 search](../../src/domain/bestTransfer.ts) runs in the TypeScript domain tests. The search interface, sensitivity view and precedence lab remain planned. The reference values still need independent verification from the input files. They do not describe results at an operating mine.
 
 ## Study 1 · Which year's ore should move first?
 
@@ -34,6 +34,14 @@ NPV(B) = NPV(A) + ΔNPV
 Use r as a fraction. Use unit costs in USD/t. Only the marginal cash flows of the parcel change. Fixed costs, waste movement, capital and closure cancel in the difference. Because the objective is linear in x for each pair, one of the endpoints maximizes it. Evaluate zero once and every positive upper endpoint. An endpoint that loses money is useful evidence, never a recommendation over an unchanged compliant A. A partially filled move such as 400,000 t remains available for manual comparison. The slider step is irrelevant to the search.
 
 Rebuild every tested endpoint using [transferOre](../../src/domain/transfer.ts), recalculate all five years, verify both limits and check mass and contained Cu. Reject unsafe numeric inputs or failed invariants explicitly. Keep raw precision. For a reproducible display, compare every candidate against the highest raw value using an absolute tolerance of USD 0.005, highlight ties and prefer no move when tied with A. Otherwise order tied candidates by fewer tonnes, earlier source, then earlier target. Do not derive a delta from rounded NPVs.
+
+### Checking the single transfer search
+
+Removing ore can only free capacity at the source. Each tonne added at the target uses one tonne of both mine and plant capacity. All other years keep their original loads. This gives the integer interval above. A positive gain per tonne selects its upper end, a negative gain selects zero, and a zero gain makes every feasible amount equally valuable. The proof needs a constant margin per tonne. If recovery depends on blended grade or unit costs change at a throughput threshold, a smaller transfer could beat both endpoints.
+
+Run `npm test -- src/domain/bestTransfer` after `npm ci`. The [reference tests](../../src/domain/bestTransfer.test.ts) check the analytical gains and rebuild each sample endpoint with the Planner model. A [separate exhaustive test](../../src/domain/bestTransfer.exhaustive.test.ts) moves ore and contained metal directly, recalculating annual cash flows for every feasible whole-tonne amount on 32 small schedules at 0%, 5% and 10%.
+
+For a valid snapshot, `bestTransfer(A)` includes A once in `ranked` and lists routes with no whole tonne available in `blocked`. On the sample, only Years 1 and 5 can receive ore, giving eight routes with room for a transfer and twelve blocked routes. The `limiting` list names every constraint that prevents one more tonne. Check the annual margins to distinguish an exact limit from fractional space. The tie rule applies to the evaluated endpoints and A. A failed check returns an error without a ranking.
 
 ### Reference results
 

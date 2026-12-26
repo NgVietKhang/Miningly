@@ -1,6 +1,6 @@
 # Miningly · Tiến độ qua các phiên
 
-**Tiếp theo — P07** · [Mở prompt](PROMPTS.md#p07) · [Đọc phạm vi](PHASES.md) · [Quy tắc bàn giao](README.md)
+**Tiếp theo — P08** · [Mở prompt](PROMPTS.md#p08) · [Đọc phạm vi](PHASES.md) · [Quy tắc bàn giao](README.md)
 
 **Mốc gốc** — DAY 15, `68b4e70`. Đã chuẩn bị kế hoạch, kiểm tra hai đường dẫn public và tính các số tham chiếu trên dữ liệu giả lập. P01 giữ nguyên UI, mô hình, định dạng lưu và cấu hình phát hành.
 
@@ -12,8 +12,8 @@
 | [P04](PROMPTS.md#p04) | Biến GitHub thành tài liệu kiểm chứng | Đã kiểm tra | [Thử từ README](../../README.md#run-the-sample) · [Phương pháp](../mo-hinh.md) · [Lỗi và nhãn tiếng Anh](../../tests/english.spec.ts) · [Gói offline](../phat-hanh.md). |
 | [P05](PROMPTS.md#p05) | Cho người mới thử ngay trên trang chủ | Đã kiểm tra | [4 mức thử](../../src/pages/Landing.tsx) · [B và bảo vệ dữ liệu](../../tests/timing.spec.ts) · 201/201 E2E. |
 | [P06](PROMPTS.md#p06) | Portfolio đầu tiên và câu chuyện người làm | Đã kiểm tra | [Bài và demo](../../README.md#read-the-case-study) · [Kiểm thử](../../tests/case-study.spec.ts) · 207/207 E2E. Bản cục bộ, chưa phát hành. |
-| [P07](PROMPTS.md#p07) | Tìm lần chuyển quặng tốt nhất | Tiếp theo | Y4 → Y1 ở 10%, Y5 → Y1 ở 5%, giữ A ở 0%. |
-| [P08](PROMPTS.md#p08) | Giải thích vì sao một phương án thắng | Chưa làm | Giải thích chênh lệch 60,174.73 USD giữa hai lựa chọn. |
+| [P07](PROMPTS.md#p07) | Tìm lần chuyển quặng tốt nhất | Đã kiểm tra | [Hàm tìm kiếm](../../src/domain/bestTransfer.ts) · [Vét cạn](../../src/domain/bestTransfer.exhaustive.test.ts) · Y4 → Y1 ở 10%, Y5 → Y1 ở 5%, giữ A ở 0%. |
+| [P08](PROMPTS.md#p08) | Giải thích vì sao một phương án thắng | Tiếp theo | Giải thích chênh lệch 60,174.73 USD giữa hai lựa chọn. |
 | [P09](PROMPTS.md#p09) | Áp dụng vào B và hoàn tác | Chưa làm | Hoàn tác khôi phục cả trường hợp ban đầu chỉ có A. |
 | [P10](PROMPTS.md#p10) | Tìm khi nào quyết định đổi chiều | Chưa làm | Nhìn thấy đổi hạng tại khoảng 6.6452% và ca NPV âm. |
 | [P11](PROMPTS.md#p11) | Kiểm chứng độc lập và tái lập | Chưa làm | Một lệnh kiểm chứng đúng đến cent và phát hiện sai lệch. |
@@ -35,6 +35,14 @@
 - Kết thúc bằng một khối prompt từ [danh sách](PROMPTS.md). Nếu đang chặn, ghi cụ thể cách tiếp tục cùng phase. Khi kết thúc P14, giữ bản ổn định và chỉ cung cấp prompt P15 cho lần mở rộng sau. Sau P20 dùng prompt bảo trì.
 
 ## Nhật ký kiểm chứng
+
+### P07 · Tìm lần chuyển quặng tốt nhất
+
+- **Phạm vi.** [Hàm thuần `bestTransfer(A)`](../../src/domain/bestTransfer.ts) xét 20 cặp có hướng. [Theo Study 1](EXPERIMENT.md#checking-the-single-transfer-search), ΔNPV tuyến tính theo lượng chuyển nên chỉ tính A một lần và dựng lại từng cận nguyên dương. Mẫu có 8 cặp chuyển được và 12 cặp bị chặn. Xếp hạng theo ΔNPV thô, so từng ứng viên với giá trị lớn nhất trong 0.005 USD. Khi đồng hạng ưu tiên A, sau đó ít tấn, năm nguồn sớm rồi năm đích sớm. Giữ các phương án giảm NPV để đối chiếu. Trả lỗi khi dữ liệu sai, số không an toàn, A quá tải hoặc kiểm tra chéo thất bại.
+- **Kết quả.** [Kiểm thử công thức và mô hình](../../src/domain/bestTransfer.test.ts) ở 10% cho NPV A 17,812,255.75 USD. Chuyển 600,000 t Y4 → Y1 đạt 22,125,813.56 USD, tăng 4,313,557.82 USD. Y1 chạm công suất mỏ, tuyển còn 200,000 t. Cùng lượng từ Y5 tăng 4,253,383.09 USD, thấp hơn 60,174.73 USD. Ở 5% Y5 → Y1 thắng, tăng 2,492,296.64 USD. Ở 0% giữ A, NPV 59,480,000 USD. Mọi lần chuyển giữ 8,000,000 t quặng, 50,900 t Cu chứa và lịch bóc. Đạt hai công suất chưa chứng minh tiếp cận được quặng.
+- **Đối chứng.** [Vét cạn từng tấn](../../src/domain/bestTransfer.exhaustive.test.ts) trên 32 lịch nhỏ ở 0%, 5%, 10%. Trong 4,800 lượt thử chuyển từ 1 tấn đến hết nguồn, 2,568 lượt đạt cả hai công suất. Tính trực tiếp kim loại và dòng tiền năm, đối chiếu cận, NPV và ΔNPV từng cặp cùng cực đại toàn bộ lựa chọn. Có ca chuyển muộn, grade bằng 0, giới hạn lẻ, đồng hạng sát nửa cent và A bất biến. Chưa làm kiểm chứng độc lập từ tệp của P11.
+- **Kiểm tra.** Node 24.22.3, Chromium 156. Đạt `npm ci`, `npm run lint`, `npm test -- src/domain/bestTransfer` (30/30), `npm test` (222/222), `npm run build`. So `dist/` với bản dựng P06 tại `f6a5d31` khớp từng byte. [ZIP](../phat-hanh.md#build-an-offline-zip) ngoài Git giải nén khớp, chạy `tests/case-study.spec.ts` đạt 6/6. Không đổi UI, CSV, schema v1 hay fixture. Chưa chạy lại toàn bộ E2E. P08 sẽ chặn bản nháp lỗi trước khi gọi hàm từ Planner.
+- **Pages.** Đạt `npm run build:pages` và `npm run test:pages -- --workers=1 --timeout=90000` (3/3 cục bộ). Trước push, [site thật](PAGES.md) đạt 3/3 với smoke P01 tại `250e984`. Home, Planner năm 3, SVG, JS và CSS vẫn khớp `gh-pages@07cbe1c` (DAY 15), bài công khai trả HTTP 404. [Run cuối P06](https://github.com/NgVietKhang/Miningly/actions/runs/51907465678) đạt build, deploy bị từ chối và verify bị bỏ qua. Giữ nguyên quyền, cấu hình và nhánh phục vụ.
 
 ### P06 · Bài đầu tiên về giá trị của thời điểm khai thác
 
