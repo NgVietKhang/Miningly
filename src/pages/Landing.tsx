@@ -1,4 +1,4 @@
-import { ArrowDown, ArrowRight, ArrowUpRight, Menu, TriangleAlert, X } from 'lucide-react'
+import { ArrowDown, ArrowRight, ArrowUpRight, BookOpen, Menu, TriangleAlert, X } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { loadProject } from '../data/storage'
@@ -215,6 +215,9 @@ export function Landing(props: ProjectView & TrialProps & { home: string }) {
                   View data <ArrowDown size={18} />
                 </a>
               </div>
+              <Link className="text-link study-link" to={'/case-study' + props.home}>
+                <BookOpen size={18} /> Read the case study
+              </Link>
             </div>
             <PitMap />
           </div>

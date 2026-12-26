@@ -204,6 +204,12 @@
 .hero-actions .text-link:hover svg {
   transform: translateY(4px);
 }
+.study-link {
+  margin-top: 10px;
+  font-size: 14px;
+  color: #d2e6db;
+}
+.study-link:hover,
 .hero-actions .text-link:hover {
   color: var(--copper);
 }

@@ -1,6 +1,6 @@
 # Miningly · Tiến độ qua các phiên
 
-**Tiếp theo — P06** · [Mở prompt](PROMPTS.md#p06) · [Đọc phạm vi](PHASES.md) · [Quy tắc bàn giao](README.md)
+**Tiếp theo — P07** · [Mở prompt](PROMPTS.md#p07) · [Đọc phạm vi](PHASES.md) · [Quy tắc bàn giao](README.md)
 
 **Mốc gốc** — DAY 15, `68b4e70`. Đã chuẩn bị kế hoạch, kiểm tra hai đường dẫn public và tính các số tham chiếu trên dữ liệu giả lập. P01 giữ nguyên UI, mô hình, định dạng lưu và cấu hình phát hành.
 
@@ -11,8 +11,8 @@
 | [P03](PROMPTS.md#p03) | Chuyển toàn bộ giao diện sang tiếng Anh | Đã kiểm tra | [Tiêu đề và 404](../../tests/release.spec.ts) · [Lỗi lưu và grade](../../tests/paste.spec.ts) · [Dán và xác nhận](../../tests/transfer.spec.ts) · 186/186 E2E. |
 | [P04](PROMPTS.md#p04) | Biến GitHub thành tài liệu kiểm chứng | Đã kiểm tra | [Thử từ README](../../README.md#run-the-sample) · [Phương pháp](../mo-hinh.md) · [Lỗi và nhãn tiếng Anh](../../tests/english.spec.ts) · [Gói offline](../phat-hanh.md). |
 | [P05](PROMPTS.md#p05) | Cho người mới thử ngay trên trang chủ | Đã kiểm tra | [4 mức thử](../../src/pages/Landing.tsx) · [B và bảo vệ dữ liệu](../../tests/timing.spec.ts) · 201/201 E2E. |
-| [P06](PROMPTS.md#p06) | Portfolio đầu tiên và câu chuyện người làm | Tiếp theo | Có bài ngắn, giới hạn, bằng chứng và liên kết thử mẫu. |
-| [P07](PROMPTS.md#p07) | Tìm lần chuyển quặng tốt nhất | Chưa làm | Y4 → Y1 ở 10%, Y5 → Y1 ở 5%, giữ A ở 0%. |
+| [P06](PROMPTS.md#p06) | Portfolio đầu tiên và câu chuyện người làm | Đã kiểm tra | [Bài và demo](../../README.md#read-the-case-study) · [Kiểm thử](../../tests/case-study.spec.ts) · 207/207 E2E. Bản cục bộ, chưa phát hành. |
+| [P07](PROMPTS.md#p07) | Tìm lần chuyển quặng tốt nhất | Tiếp theo | Y4 → Y1 ở 10%, Y5 → Y1 ở 5%, giữ A ở 0%. |
 | [P08](PROMPTS.md#p08) | Giải thích vì sao một phương án thắng | Chưa làm | Giải thích chênh lệch 60,174.73 USD giữa hai lựa chọn. |
 | [P09](PROMPTS.md#p09) | Áp dụng vào B và hoàn tác | Chưa làm | Hoàn tác khôi phục cả trường hợp ban đầu chỉ có A. |
 | [P10](PROMPTS.md#p10) | Tìm khi nào quyết định đổi chiều | Chưa làm | Nhìn thấy đổi hạng tại khoảng 6.6452% và ca NPV âm. |
@@ -35,6 +35,15 @@
 - Kết thúc bằng một khối prompt từ [danh sách](PROMPTS.md). Nếu đang chặn, ghi cụ thể cách tiếp tục cùng phase. Khi kết thúc P14, giữ bản ổn định và chỉ cung cấp prompt P15 cho lần mở rộng sau. Sau P20 dùng prompt bảo trì.
 
 ## Nhật ký kiểm chứng
+
+### P06 · Bài đầu tiên về giá trị của thời điểm khai thác
+
+- **Bài viết.** [Home](../../src/pages/Landing.tsx) → **Read the case study** → **Scenario B** mở 400,000 t Y4 → Y1. Nút trên cùng giữ năm và mức đã chọn ở Home. [Bài tiếng Anh](../../src/pages/CaseStudy.tsx) dùng `timingSample`, `compareProjects` và `planSearch`. Có chú thích so sánh dòng tiền, phép tính, mã nguồn và giới hạn tiếp cận quặng khi giữ lịch bóc cố định. About ghi nguồn dữ liệu giả lập, lựa chọn mô hình, công cụ, hỗ trợ kỹ thuật và kiểm thử. Không gán đóng góp cá nhân chưa xác nhận.
+- **Đối chiếu.** Dùng Python Decimal với [lịch và giả định](../../examples/README.md) tính lại bốn mức ở 10% và 0%. Chuyển 400,000 t tăng CF năm 1 từ 24.56 lên 37.28 triệu USD, giảm năm 4 từ 52.40 xuống 39.68 triệu. ΔNPV +2,875,705.21 USD ở 10%. Ở 0%, cả hai đạt 59,480,000 USD. Hai lịch giữ 8,000,000 t quặng, 50,900 t đồng chứa và 45,810 t thu hồi. 600,000 t chạm công suất mỏ. Loại 700,000 t dù ΔNPV +5,032,484.12 USD vì vượt mỏ 100,000 t, tuyển còn 100,000 t.
+- **Trình duyệt.** [Kiểm thử bài](../../tests/case-study.spec.ts) gồm vào thẳng, tải lại, giữ bản v1 từng byte, phím, chạm, focus, axe và trì hoãn tải ảnh, phông chữ. Kiểm tra [Home](../screenshots/home-700k-390.png) và bài ở 320, 360, [390](../screenshots/case-study-390.png), 768, 844 × 390, 1024 và [1440 px](../screenshots/case-study-1440.png). Chromium in A4 và Letter mỗi khổ một trang, đọc lại chữ và xem hình. Chưa thử thiết bị thật, trình đọc màn hình, Excel hoặc người dùng mới.
+- **Hồi quy.** Node 24.22.3, Chromium 156. Đạt `npm ci`, `npm run lint`, `npm test` (192/192) và `npm run build`. Lượt E2E đầy đủ đầu tiên đạt 205/207. Hai ca mới kiểm tra radio trước khi React Router cập nhật xong. Tách thao tác khỏi xác nhận, đợi trạng thái đã chọn và kiểm tra thêm cảnh báo, URL. Chạy ba lượt trên ZIP đạt 18/18. Chạy lại `MININGLY_DEMO_DIR="$PWD" npm run test:e2e -- --workers=2 --timeout=90000 --trace off --reporter=list` đạt 207/207, mỗi cấu hình 69/69. Thử thêm mạng mô phỏng 350 ms, 100 kB/s ở 360 px, tắt cache, vào bài rồi mở 600,000 t năm 4 và quay lại đúng URL.
+- **Dự phòng.** [ZIP](../phat-hanh.md#build-an-offline-zip) ngoài Git, giải nén và so từng tệp. Chromium chỉ được truy cập máy chủ demo cục bộ. Thử Home → bài → B, bốn mức ở năm 3, sửa và tải lại, bài tập 0%, kiểm tra bản lưu cá nhân. CSV 400,000 t ở 10% sau bài tập khớp từng byte với mẫu decimal-point. Không sửa domain, CSV, fixture hay lưu trữ.
+- **Pages.** Đạt `npm run build:pages` và `npm run test:pages -- --workers=1 --timeout=90000` (3/3 cục bộ). [Smoke](../../tests/pages.smoke.ts) gồm tải lại bài dưới `/Miningly/`, chuyển tới B năm 3 và so bản lưu. Trước push, [website thật](../phat-hanh.md#github-pages) đạt 3/3 với smoke P01 tại `250e984`. Home, Planner năm 3, SVG, JS và CSS khớp từng byte với DAY 15 tại `gh-pages@07cbe1c`. Đường dẫn bài công khai trả HTTP 404. [Run P05](https://github.com/NgVietKhang/Miningly/actions/runs/51904087976) đạt build, deploy từ main bị từ chối, verify bị bỏ qua. Giữ nguyên quyền, cấu hình và nhánh phục vụ.
 
 ### P05 · Thử chuyển quặng trên Home và mở B độc lập
 

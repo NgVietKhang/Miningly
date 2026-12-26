@@ -5,6 +5,8 @@ const outDir = 'dist-pages/Miningly'
 await build({ base: '/Miningly/', build: { outDir } })
 
 // GitHub Pages serves static files, without a configurable SPA rewrite.
-await mkdir(outDir + '/planner', { recursive: true })
-await copyFile(outDir + '/index.html', outDir + '/planner/index.html')
+for (const route of ['planner', 'case-study']) {
+  await mkdir(outDir + '/' + route, { recursive: true })
+  await copyFile(outDir + '/index.html', outDir + '/' + route + '/index.html')
+}
 await copyFile(outDir + '/index.html', outDir + '/404.html')

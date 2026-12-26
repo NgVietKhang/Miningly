@@ -6,7 +6,7 @@ In this synthetic five-year copper mine plan, moving 400,000 tonnes from Year 4 
 
 **Run the English version locally.** [GitHub Pages](https://ngvietkhang.github.io/Miningly/) still serves DAY 15 in Vietnamese at [`gh-pages@07cbe1c`](https://github.com/NgVietKhang/Miningly/commit/07cbe1c376e5f9bef97f855fb18d843bf7eaf5ad). [Release checks](docs/phat-hanh.md#github-pages) explain how to verify the live version.
 
-[Run the sample](#run-the-sample) · [Check the arithmetic](#check-the-arithmetic) · [Schedule CSV](examples/miningly-cu-5y.csv) · [Assumptions JSON](examples/miningly-cu-assumptions.json) · [Method and limits](docs/mo-hinh.md)
+[Read the case study](#read-the-case-study) · [Run the sample](#run-the-sample) · [Check the arithmetic](#check-the-arithmetic) · [Schedule CSV](examples/miningly-cu-5y.csv) · [Assumptions JSON](examples/miningly-cu-assumptions.json) · [Method and limits](docs/mo-hinh.md)
 
 ![Planner on desktop after a 400,000 t transfer. Year 1 has 200,000 t of mine capacity and 400,000 t of plant capacity left.](docs/screenshots/transfer-400k-1440.png)
 
@@ -23,6 +23,14 @@ node demo.mjs
 ```
 
 Open [Miningly on your computer](http://127.0.0.1:4173/). The sample runs in memory. Reloading restarts the trial from the link. Keep the terminal open until you finish, then press Ctrl+C. For a prebuilt ZIP, follow the [offline instructions](docs/MO-DEMO.txt).
+
+### Read the case study
+
+**Why can moving the same ore earlier change a mine’s value?** From Home, choose **Read the case study → Scenario B**. The [article on your computer](http://127.0.0.1:4173/case-study/) compares Year 1 and Year 4 cash flow. In Planner, select **Compare by year** to check the four amounts in Figure 1.
+
+The article's top link keeps the transfer and year selected on Home. The links in the text open specific trials in that year. Try **700,000 t** to see why the mine runs out of capacity before the plant. Use your browser's Print command for a paper copy.
+
+[Desktop article](docs/screenshots/case-study-1440.png) · [Phone article](docs/screenshots/case-study-390.png) · [Article and sample tests](tests/case-study.spec.ts)
 
 <a id="thu-b"></a>
 <a id="so-sanh"></a>

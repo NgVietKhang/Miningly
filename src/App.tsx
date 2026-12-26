@@ -3,6 +3,7 @@ import { useLayoutEffect } from 'react'
 import { sampleProject } from './data/sample'
 import { defaultTrial, planSearch, readTrial, type Trial } from './data/timing'
 import { calculateProject } from './domain/production'
+import { CaseStudy } from './pages/CaseStudy'
 import { Landing } from './pages/Landing'
 import { Planner } from './pages/Planner'
 
@@ -43,6 +44,10 @@ export function App() {
             onTrial={(amount) => select(year, amount)}
           />
         }
+      />
+      <Route
+        path="/case-study"
+        element={<CaseStudy home={home} year={year} trial={trial ?? defaultTrial} />}
       />
       <Route
         path="/planner"

@@ -13,6 +13,17 @@ Run the English demo offline
    The packaged demo needs no npm install or internet connection.
    Opening index.html as a file will bypass the server and break routing.
 
+Read the case study
+
+Choose Read the case study on Home or open
+http://127.0.0.1:4173/case-study/
+
+Choose Scenario B in the text to try 400,000 t. Compare by year shows
+the two years in Figure 1. Use Back and select 700,000 t to see why
+the mine exceeds its limit. The top link keeps your trial from Home.
+The article and calculation work offline. Only the optional GitHub
+source link needs internet access. Use Ctrl+P or Command+P to print.
+
 Try an ore transfer
 
 On Home, compare 0, 400,000, 600,000 and 700,000 t from Year 4 to Year 1.
