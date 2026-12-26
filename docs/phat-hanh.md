@@ -131,6 +131,12 @@ MININGLY_DEMO_DIR="$release/check" npm run test:e2e -- tests/case-study.spec.ts 
 
 ## GitHub Pages
 
+### P20 Pages candidate
+
+[Source d14bc8c](https://github.com/NgVietKhang/Miningly/commit/d14bc8c35cfdb37cee7ea2d8992588661f40b873) passed the build, smoke and upload steps in [run 51979516987](https://github.com/NgVietKhang/Miningly/actions/runs/51979516987). The environment rejected deployment from `main` and skipped verification. The downloaded ZIP of artifact `17924730288` matched GitHub's SHA-256 `6157cecfc8dfa4a8b69730676c3ec5b27110cc71bc7302a93f8036dd6f533a20`. All 31 files in `artifact.tar` matched `dist-pages/Miningly/`, including `index-Bscdyhs8.js` and `index-CfghD7nY.css`. The serving branch remained at `01cd4fc`.
+
+If the archive expires, build the source above in a clean worktree and repeat the [checks](#after-a-change). Compare extracted files when available. A new archive can have different timestamps. Obtain separate authorization before updating `gh-pages`. Keep `.nojekyll` and use a new commit. Follow [confirmation](#confirm-a-release), including all 31 files and the 12 smoke tests. Until then, use `cdb8f92` for the public smoke test.
+
 ### English release on 26 December 2026
 
 - **Build.** [Run 51928762068](https://github.com/NgVietKhang/Miningly/actions/runs/51928762068) built [source cdb8f92](https://github.com/NgVietKhang/Miningly/commit/cdb8f92bc2c04a07812ca6872c50c89ba6c715ad). Only documentation changed since `6a2bafc`. The environment rejected deployment from `main` and skipped verification. The downloaded Pages archive (artifact `17904516560`) matched GitHub's SHA-256 `ffb2c4210743af4c5b1c8d7e5cb9ad53e52d6599e6b5a71a86a265be7b23675f`. Its 24 files matched the local Pages build byte for byte.
