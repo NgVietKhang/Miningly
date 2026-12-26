@@ -20,20 +20,20 @@ describe('Dán lịch từ Excel', () => {
   })
 
   it.each([
-    ['year', 'năm', /Dòng 1, cột 1 · Sai tiêu đề/],
-    ['1\t1200000', '6\t1200000', /Dòng 2, cột 1 .*1 đến 5/],
-    ['2\t1800000', '1\t1800000', /Dòng 3, cột 1 .*Trùng năm/],
-    ['1200000', '9007199254740992', /Dòng 2, cột 2 .*quá lớn/],
-    ['1200000', '1.200.000', /Dòng 2, cột 2 .*nguyên/],
-    ['1200000', '-1', /Dòng 2, cột 2 .*không âm/],
-    ['3200000', '1,5', /Dòng 2, cột 3 .*nguyên/],
-    ['0.55', '', /Dòng 6, cột 4 .*Ô trống/],
-    ['\t0.55', '', /Dòng 6, cột 4 .*4 cột/],
-    ['0.65', '0.65\t', /Dòng 2, cột 5 .*4 cột/],
-    ['0.65', '0.6,5', /Dòng 2, cột 4 .*0,65/],
-    ['0.65', 'Infinity', /Dòng 2, cột 4 .*0,65/],
-    ['0.65', '1e-2', /Dòng 2, cột 4 .*0,65/],
-    ['0.65', '100,01', /Dòng 2, cột 4 .*100%/],
+    ['year', 'Year', /Row 1, column 1 · Invalid header/],
+    ['1\t1200000', '6\t1200000', /Row 2, column 1 .*1 to 5/],
+    ['2\t1800000', '1\t1800000', /Row 3, column 1 .*Duplicate year/],
+    ['1200000', '9007199254740992', /Row 2, column 2 .*too large/],
+    ['1200000', '1.200.000', /Row 2, column 2 .*whole/],
+    ['1200000', '-1', /Row 2, column 2 .*nonnegative/],
+    ['3200000', '1,5', /Row 2, column 3 .*whole/],
+    ['0.55', '', /Row 6, column 4 .*Empty cell/],
+    ['\t0.55', '', /Row 6, column 4 .*four tab-separated columns/],
+    ['0.65', '0.65\t', /Row 2, column 5 .*four tab-separated columns/],
+    ['0.65', '0.6,5', /Row 2, column 4 .*0,65/],
+    ['0.65', 'Infinity', /Row 2, column 4 .*0,65/],
+    ['0.65', '1e-2', /Row 2, column 4 .*0,65/],
+    ['0.65', '100,01', /Row 2, column 4 .*100%/],
   ] as const)('từ chối %s → %s', (from, to, message) => {
     const result = parsePaste(table.replace(from, to))
     expect(result.schedule).toBeUndefined()
@@ -41,8 +41,8 @@ describe('Dán lịch từ Excel', () => {
   })
 
   it('chỉ nhận đủ năm và báo nhiều ô sai cùng lúc', () => {
-    expect(parsePaste(lines.slice(0, 4).join('\n')).errors.join()).toContain('thiếu (5)')
-    expect(parsePaste(table + '\n' + lines[4]).errors.join()).toContain('Thừa dòng')
+    expect(parsePaste(lines.slice(0, 4).join('\n')).errors.join()).toContain('missing year (5)')
+    expect(parsePaste(table + '\n' + lines[4]).errors.join()).toContain('Extra row')
     expect(parsePaste(table.replace('1200000', '').replace('0.65', '-1')).errors).toHaveLength(2)
   })
 
@@ -57,7 +57,7 @@ describe('Dán lịch từ Excel', () => {
     const next = replaceSchedule(current, schedule)
     expect(next.b).toMatchObject({ before: schedule, schedule, tonnes: 0, text: '0' })
     expect(next.a).toBe(current.a)
-    expect(undo(record({ current }, next, 'Dán lịch B')).current).toEqual(current)
+    expect(undo(record({ current }, next, 'Paste schedule B')).current).toEqual(current)
     const replacedA = replaceSchedule({ ...current, active: 'A' }, schedule)
     expect(replacedA.a.edits.cu_price_usd_per_t.error).toBeTruthy()
     expect(replacedA.b).toBe(current.b)

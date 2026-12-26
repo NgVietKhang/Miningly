@@ -5,28 +5,28 @@ export const assumptionGroups: {
   fields: [keyof EconomicAssumptions, string, string][]
 }[] = [
   {
-    title: 'Công suất và thu hồi',
+    title: 'Capacity and recovery',
     fields: [
-      ['mining_capacity_t_per_year', 'Công suất mỏ', 't/năm'],
-      ['plant_capacity_t_per_year', 'Công suất tuyển', 't/năm'],
-      ['cu_recovery_pct', 'Thực thu Cu', '%'],
+      ['mining_capacity_t_per_year', 'Mine capacity', 't/year'],
+      ['plant_capacity_t_per_year', 'Plant capacity', 't/year'],
+      ['cu_recovery_pct', 'Recovery', '%'],
     ],
   },
   {
-    title: 'Giá và chi phí vận hành',
+    title: 'Price and operating costs',
     fields: [
-      ['cu_price_usd_per_t', 'Giá đồng', 'USD/t Cu'],
-      ['mining_cost_usd_per_t_moved', 'Khai thác', 'USD/t vật liệu'],
-      ['processing_cost_usd_per_t_ore', 'Tuyển quặng', 'USD/t quặng'],
-      ['fixed_cost_usd_per_year', 'Chi phí cố định', 'USD/năm'],
+      ['cu_price_usd_per_t', 'Copper price', 'USD/t Cu'],
+      ['mining_cost_usd_per_t_moved', 'Mining cost', 'USD/t moved'],
+      ['processing_cost_usd_per_t_ore', 'Processing cost', 'USD/t ore'],
+      ['fixed_cost_usd_per_year', 'Fixed cost', 'USD/year'],
     ],
   },
   {
-    title: 'Vốn, đóng mỏ và chiết khấu',
+    title: 'Capital, closure and discounting',
     fields: [
-      ['initial_capex_usd', 'Vốn đầu tư năm 0', 'USD'],
-      ['closure_cost_usd', 'Đóng mỏ cuối năm 5', 'USD'],
-      ['discount_rate_pct', 'Chiết khấu thực', '%/năm'],
+      ['initial_capex_usd', 'Initial capital expenditure (Year 0)', 'USD'],
+      ['closure_cost_usd', 'Closure cost (end of Year 5)', 'USD'],
+      ['discount_rate_pct', 'Real discount rate', '%/year'],
     ],
   },
 ]

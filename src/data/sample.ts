@@ -4,7 +4,7 @@ import type { MineProject } from '../domain/project'
 import { parseAssumptions, parseSchedule } from './parse'
 
 export const sampleProject: MineProject = {
-  name: 'Mỏ đồng An Sơn',
+  name: 'An Son Copper Mine',
   schedule: parseSchedule(scheduleCsv),
   assumptions: parseAssumptions(assumptions),
 }

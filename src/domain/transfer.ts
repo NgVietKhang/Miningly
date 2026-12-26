@@ -37,16 +37,24 @@ export function transferOre(
 
   const source = findYear(fromYear)
   const target = findYear(toYear)
-  if (!source) return { ok: false, field: 'fromYear', message: 'Chọn năm nguồn trong lịch 1–5.' }
-  if (!target) return { ok: false, field: 'toYear', message: 'Chọn năm đích trong lịch 1–5.' }
+  if (!source) return { ok: false, field: 'fromYear', message: 'Choose a source year from 1 to 5.' }
+  if (!target) return { ok: false, field: 'toYear', message: 'Choose a target year from 1 to 5.' }
   if (fromYear === toYear) {
-    return { ok: false, field: 'toYear', message: 'Chọn năm đích khác năm nguồn.' }
+    return {
+      ok: false,
+      field: 'toYear',
+      message: 'Choose a target year different from the source year.',
+    }
   }
   if (typeof tonnes !== 'number' || !Number.isSafeInteger(tonnes) || tonnes < 0) {
-    return { ok: false, field: 'tonnes', message: 'Số tấn chuyển phải là số nguyên không âm.' }
+    return { ok: false, field: 'tonnes', message: 'Transfer a nonnegative whole number of tonnes.' }
   }
   if (tonnes > source.ore_t) {
-    return { ok: false, field: 'tonnes', message: 'Số tấn chuyển vượt lượng quặng ở năm nguồn.' }
+    return {
+      ok: false,
+      field: 'tonnes',
+      message: 'The transfer exceeds the ore available in the source year.',
+    }
   }
   if (tonnes === 0) return { ok: true, schedule: copy }
 
@@ -55,7 +63,7 @@ export function transferOre(
     return {
       ok: false,
       field: 'tonnes',
-      message: 'Lượng quặng ở năm đích quá lớn để tính chính xác.',
+      message: 'The target year has too much ore for an accurate calculation.',
     }
   }
   if (target.ore_t === 0) {
@@ -75,7 +83,11 @@ export function transferOre(
     after.oreT !== before.oreT ||
     Math.abs(after.containedCuT - before.containedCuT) > tolerance
   ) {
-    return { ok: false, field: 'tonnes', message: 'Không bảo toàn được tổng quặng và đồng chứa.' }
+    return {
+      ok: false,
+      field: 'tonnes',
+      message: 'The transfer failed to conserve total ore and contained copper.',
+    }
   }
   return { ok: true, schedule: copy }
 }

@@ -11,18 +11,18 @@ export function PlannerChart(props: ProjectView & { onReview: ReviewCapacity }) 
   return (
     <div className="chart-panel">
       <div className="chart-heading">
-        <h2 id="chart-title">{showCash ? 'Dòng tiền trước thuế' : 'Sản lượng khai thác'}</h2>
+        <h2 id="chart-title">{showCash ? 'Pre-tax cash flow' : 'Mine production'}</h2>
         <div
           role="group"
-          aria-label="Chọn biểu đồ"
+          aria-label="Choose chart"
           className="years chart-switch"
           onKeyDown={navigateChoices}
         >
           <button aria-pressed={!showCash} onClick={() => setShowCash(false)}>
-            Sản lượng
+            Production
           </button>
           <button aria-pressed={showCash} onClick={() => setShowCash(true)}>
-            Dòng tiền
+            Cash flow
           </button>
         </div>
       </div>

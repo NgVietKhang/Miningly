@@ -28,35 +28,35 @@ export function Method({
   return (
     <Dialog
       className="method-link"
-      title={`Cách tính · Năm ${selected.year}`}
+      title={`Calculations · Year ${selected.year}`}
       trigger={
         <>
           <BookOpen size={17} />
-          Cách tính
+          Calculations
         </>
       }
     >
       <p>
         {project.name}
-        {scenario ? ' · Phương án ' + scenario : ' · Dữ liệu giả lập'} · Tấn hệ mét (t) và USD.
+        {scenario ? ' · Scenario ' + scenario : ' · Synthetic data'} · Metric tonnes (t) and USD.
       </p>
-      {hasError && <p className="field-error">Ô có lỗi vẫn dùng giá trị hợp lệ gần nhất.</p>}
+      {hasError && <p className="field-error">Invalid fields use their last valid values.</p>}
       {project.capacityViolations.length > 0 && (
-        <p className="limit-note">Vượt công suất. Kết quả tài chính chỉ để tham khảo.</p>
+        <p className="limit-note">Capacity exceeded. Financial results are for reference only.</p>
       )}
       <div className="method-columns">
         <div>
-          <h3>Tổng lượng khai thác</h3>
-          <p>Cộng quặng và đất đá bóc. Nhà máy chỉ tuyển quặng.</p>
+          <h3>Total material moved</h3>
+          <p>Add ore mined and waste stripped. Only ore goes to the plant.</p>
           <p className="formula">
             {ore} + {waste} = <b>{moved} t</b>
           </p>
-          <h3>Hệ số bóc (stripping ratio)</h3>
-          <p>Số tấn đất đá cần bóc cho mỗi tấn quặng khai thác.</p>
+          <h3>Stripping ratio</h3>
+          <p>Tonnes of waste stripped per tonne of ore mined.</p>
           <p className="formula">
             {selected.strippingRatio === null ? (
               <>
-                <b>—</b> Không xác định vì năm này không có quặng.
+                <b>—</b> Undefined because no ore is mined this year.
               </>
             ) : (
               <>
@@ -64,59 +64,58 @@ export function Method({
               </>
             )}
           </p>
-          <h3>Đồng trong quặng và đồng thu hồi</h3>
+          <h3>Contained and recovered copper</h3>
           <p>
-            Hàm lượng (grade) cho biết tỷ lệ Cu trong quặng. Nhân lượng Cu chứa (contained copper)
-            với thực thu (recovery) {recovery}% để biết lượng Cu thu hồi sau tuyển.
+            Copper grade is the percentage of copper in the ore by mass. Multiply contained copper
+            by the recovery rate of {recovery}% to find how much copper the plant recovers.
           </p>
           <p className="formula">
             {ore} × {grade}% = <b>{quantity(selected.containedCuT)} t Cu</b>
             <br />
             {ore} × {grade}% × {recovery}% = <b>{recovered} t Cu</b>
           </p>
-          <h3>Doanh thu</h3>
+          <h3>Revenue</h3>
           <p>
-            Bán toàn bộ đồng thu hồi với giá <span>{price} USD/t Cu</span>.
+            All recovered copper sells for <span>{price} USD/t Cu</span>.
           </p>
           <p className="formula">
             {recovered} × {price} = <b>{revenue} USD</b>
           </p>
         </div>
         <div>
-          <h3>Công suất mỏ và tuyển (capacity)</h3>
+          <h3>Mine capacity and plant capacity</h3>
           <p>
-            Mỏ tính cả quặng và đất đá. Nhà máy chỉ tính quặng. Chia khối lượng trong năm cho giới
-            hạn tương ứng (t/năm) để biết tỷ lệ sử dụng. Đúng 100% vẫn đạt.
+            Mine capacity covers ore and waste. Plant capacity covers ore alone. Divide each annual
+            tonnage by its limit (t/year) to find capacity use. Exactly 100% is within the limit.
           </p>
           {capacityUsage(selected, assumptions).map(({ type, usedT, limitT, usedPct, marginT }) => (
             <p className="formula" key={type}>
-              <b>{type === 'mining' ? 'Mỏ' : 'Tuyển'}</b> ·{' '}
+              <b>{type === 'mining' ? 'Mine' : 'Plant'}</b> ·{' '}
               {marginT === 0
-                ? 'Chạm ngưỡng'
-                : (marginT < 0 ? 'Vượt ' : 'Còn ') + quantity(Math.abs(marginT)) + ' t'}
+                ? 'At capacity'
+                : (marginT < 0 ? 'Over by ' : 'Remaining ') + quantity(Math.abs(marginT)) + ' t'}
               <br />
               {quantity(usedT)} ÷ {quantity(limitT)} → <b>{utilization(usedPct)}</b>
             </p>
           ))}
 
-          <h3>Chi phí vận hành</h3>
+          <h3>Operating cost</h3>
           <p>
-            Cộng chi phí khai thác, tuyển và chi phí cố định. Mỏ vẫn chịu chi phí cố định khi không
-            có quặng.
+            Add mining, processing and fixed costs. Fixed costs still apply in years with no ore.
           </p>
           <div className="cost-formulas">
             <p>
-              Khai thác · {miningRate} USD/t vật liệu
+              Mining cost · {miningRate} USD/t moved
               <br />
               {moved} × {miningRate} = <b>{mining} USD</b>
             </p>
             <p>
-              Tuyển quặng · {processingRate} USD/t quặng
+              Processing cost · {processingRate} USD/t ore
               <br />
               {ore} × {processingRate} = <b>{processing} USD</b>
             </p>
             <p>
-              Cố định · <b>{fixed} USD/năm</b>
+              Fixed cost · <b>{fixed} USD/year</b>
             </p>
             <p className="formula">
               {mining} + {processing} + {fixed} = <b>{operating} USD</b>
@@ -124,37 +123,39 @@ export function Method({
           </div>
         </div>
         <div>
-          <h3>Dòng tiền trước thuế · Năm {selected.year}</h3>
+          <h3>Pre-tax cash flow · Year {selected.year}</h3>
           <p>
-            Dòng tiền (cash flow, CF) bằng doanh thu trừ chi phí vận hành.
-            {selected.closureCostUsd > 0 && ' Cuối năm này, trừ thêm chi phí đóng mỏ.'}
+            Subtract operating cost from revenue to get cash flow (CF).
+            {selected.closureCostUsd > 0 && ' Also deduct closure cost at the end of this year.'}
           </p>
           <p className="formula">
             {revenue} − {operating}
             {selected.closureCostUsd > 0 && ` − ${quantity(selected.closureCostUsd)}`} ={' '}
             <b>{quantity(selected.cashFlowUsd)} USD</b>
           </p>
-          <h3>Giá trị hiện tại (present value, PV)</h3>
-          <p>Khoản tiền cuối năm {selected.year} đáng giá bao nhiêu ở năm 0?</p>
+          <h3>Present value (PV)</h3>
+          <p>What is the cash flow at the end of Year {selected.year} worth in Year 0?</p>
           <p className="formula">
             {quantity(selected.cashFlowUsd)} ÷ (1 + {quantity(assumptions.discount_rate_pct)}%)
             <sup>{selected.year}</sup> ≈ <b>{number(selected.presentValueUsd, 2)} USD</b>
           </p>
         </div>
         <div>
-          <h3>Giá trị hiện tại ròng (NPV) · Toàn dự án</h3>
+          <h3>Pre-tax net present value (NPV)</h3>
           <p>
-            Quy dòng tiền về năm 0 ở mức {quantity(assumptions.discount_rate_pct)}%/năm. Cộng PV năm
-            1–5 rồi trừ vốn {quantity(assumptions.initial_capex_usd)} USD.
+            Discount cash flows to Year 0 at {quantity(assumptions.discount_rate_pct)}%/year. Add
+            the PVs for Years 1–5 and subtract the initial capital expenditure of{' '}
+            {quantity(assumptions.initial_capex_usd)} USD.
           </p>
           <p className="formula">
-            NPV trước thuế ≈ <b>{number(project.npvUsd, 2)} USD</b>
+            Pre-tax NPV ≈ <b>{number(project.npvUsd, 2)} USD</b>
           </p>
         </div>
       </div>
       <p className="hint">
-        Các phép tính dùng số chưa làm tròn. Chi phí vận hành chưa gồm vốn đầu tư và đóng mỏ. Mẫu An
-        Sơn là giả lập. Đạt công suất chưa đảm bảo có thể tiếp cận quặng theo lịch bóc đất đá.
+        Calculations use unrounded values. Operating cost excludes initial capital expenditure and
+        closure cost. An Son uses synthetic data. Meeting capacity limits does not guarantee that
+        the stripping schedule gives access to the ore.
       </p>
     </Dialog>
   )

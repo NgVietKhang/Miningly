@@ -30,9 +30,9 @@ export function App() {
         path="*"
         element={
           <main className="container missing">
-            <title>Không tìm thấy trang | Miningly</title>
-            <h1>Không tìm thấy trang</h1>
-            <Link to="/">Về trang chủ</Link>
+            <title>Page not found | Miningly</title>
+            <h1>Page not found</h1>
+            <Link to="/">Back to home</Link>
           </main>
         }
       />

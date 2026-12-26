@@ -9,7 +9,7 @@ type Props = ProjectView & { onReview: ReviewCapacity }
 function CapacityReadings({ project, selected, onReview }: Props) {
   const usage = capacityUsage(selected, project.assumptions)
   return (
-    <div className="capacity-readings" role="group" aria-label={`Công suất năm ${selected.year}`}>
+    <div className="capacity-readings" role="group" aria-label={`Year ${selected.year} capacity`}>
       {usage.map(({ type, usedT, limitT, usedPct, marginT }) => {
         const violation = project.capacityViolations.find(
           (v) => v.year === selected.year && v.type === type,
@@ -18,24 +18,24 @@ function CapacityReadings({ project, selected, onReview }: Props) {
         return (
           <div className="capacity-line" key={type}>
             <span>
-              <b>{mining ? 'Mỏ' : 'Tuyển'}</b> · {mining ? 'Quặng + đất đá' : 'Chỉ quặng'}
+              <b>{mining ? 'Mine' : 'Plant'}</b> · {mining ? 'Ore + waste' : 'Ore only'}
             </span>
             <span className="capacity-tonnes">
-              <span className="sr-only">Đã dùng </span>
+              <span className="sr-only">Used </span>
               {number(usedT)} / {quantity(limitT)} t
             </span>
             <b>{utilization(usedPct)}</b>
             {violation ? (
               <button onClick={() => onReview(violation)}>
-                Vượt {quantity(violation.excessT)} t <ArrowDownRight size={16} />
+                Over by {quantity(violation.excessT)} t <ArrowDownRight size={16} />
                 <span className="sr-only">{reviewAction(violation)}</span>
               </button>
             ) : marginT === 0 ? (
               <span className="at-limit">
-                <Check size={16} /> Chạm ngưỡng
+                <Check size={16} /> At capacity
               </span>
             ) : (
-              <span>Còn {quantity(marginT)} t</span>
+              <span>Remaining {quantity(marginT)} t</span>
             )}
           </div>
         )
@@ -48,11 +48,8 @@ function CapacityReadings({ project, selected, onReview }: Props) {
 function plotLabel(millions: number, tick = false) {
   if (millions >= 1000) return millions.toExponential(0).replace('e+', 'e')
   if (tick || millions >= 100) return number(millions)
-  if (millions > 0 && millions < 0.01) return '<0,01'
-  return millions.toLocaleString('vi-VN', {
-    minimumFractionDigits: 1,
-    maximumFractionDigits: millions >= 10 ? 1 : 2,
-  })
+  if (millions > 0 && millions < 0.01) return '<0.01'
+  return quantity(millions, 1, millions >= 10 ? 1 : 2)
 }
 
 export function ProductionChart(props: Props) {
@@ -70,28 +67,28 @@ export function ProductionChart(props: Props) {
       <div className="legend">
         <span>
           <i className="ore" />
-          Quặng
+          Ore
         </span>
         <span>
           <i className="waste" />
-          Đất đá bóc
+          Waste stripped
         </span>
         <span>
           <i className="mining" />
           <span className="limit-label">
-            <span>Công suất </span>mỏ
+            Mine<span> capacity</span>
           </span>
         </span>
         <span>
           <i className="plant" />
           <span className="limit-label">
-            <span>Công suất </span>tuyển
+            Plant<span> capacity</span>
           </span>
         </span>
-        <span className="chart-unit">Triệu tấn</span>
+        <span className="chart-unit">Million tonnes</span>
       </div>
       {plant === mining && (
-        <p className="shared-limit">Hai ngưỡng trùng nhau ở {quantity(mining)} t/năm</p>
+        <p className="shared-limit">Both limits coincide at {quantity(mining)} t/year</p>
       )}
       <div
         className="plot"
@@ -118,15 +115,15 @@ export function ProductionChart(props: Props) {
                 title={warning || undefined}
                 onClick={() => selectYear(plan.year)}
               >
-                <span className="bar-year">Năm {plan.year}</span>
-                <span className="sr-only">Tổng khai thác</span>
+                <span className="bar-year">Year {plan.year}</span>
+                <span className="sr-only">Total material moved</span>
                 <span className="bar-total">
                   {warning && <TriangleAlert size={15} />}
                   {plotLabel(plan.movedT / 1e6)}
                 </span>
                 <span className="sr-only">
-                  triệu tấn, gồm {number(plan.ore_t)} tấn quặng và {number(plan.waste_t)} tấn đất đá
-                  bóc
+                  million tonnes, including {number(plan.ore_t)} tonnes of ore and{' '}
+                  {number(plan.waste_t)} tonnes of waste
                 </span>
                 <span className="waste" style={{ height: height(plan.waste_t) }} />
                 <span aria-hidden="true" className="ore" style={{ height: height(plan.ore_t) }}>

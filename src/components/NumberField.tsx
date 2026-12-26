@@ -1,3 +1,4 @@
+import { fieldText } from './format'
 import { useId, useLayoutEffect, useRef, useState } from 'react'
 import { fieldId, fieldValue, isTonnes, type Draft, type Target } from '../data/draft'
 
@@ -25,11 +26,6 @@ export function NumberField({ editor, target, label, hint, onFocus }: NumberFiel
 
   const edit = editor.draft.edits[fieldId(target)]
   const value = fieldValue(editor.draft.inputs, target)
-  const formatted = value.toLocaleString('vi-VN', {
-    minimumFractionDigits: target.field === 'cu_grade_pct' ? 2 : 0,
-    maximumFractionDigits: 20,
-    useGrouping: !focused,
-  })
 
   return (
     <span className="number-field">
@@ -44,7 +40,7 @@ export function NumberField({ editor, target, label, hint, onFocus }: NumberFiel
         aria-invalid={!!edit?.error}
         aria-describedby={edit?.error || hint ? descriptionId : undefined}
         data-changed={value !== fieldValue(editor.draft.base, target) || undefined}
-        value={edit && (focused || edit.error) ? edit.text : formatted}
+        value={fieldText(value, focused, edit, target.field === 'cu_grade_pct' ? 2 : 0)}
         onFocus={() => {
           setFocused(true)
           onFocus?.()

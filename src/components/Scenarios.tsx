@@ -2,8 +2,9 @@ import { navigateChoices } from './choices'
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { ArrowDownRight, ArrowRight, Copy, RotateCcw, TriangleAlert } from 'lucide-react'
 import { changeRoute, moveOre, type Alternative, type Comparison } from '../data/scenarios'
+import { money } from './format'
 import { cashLabel } from './cashFlow'
-import { reviewAction, violationLabel, type ReviewCapacity } from './capacity'
+import { excessLabel, reviewAction, violationLabel, type ReviewCapacity } from './capacity'
 import { capacityUsage, type CalculatedProject } from '../domain/production'
 import { millions, number, quantity } from './shared'
 
@@ -19,12 +20,12 @@ export function Balance({ comparison }: { comparison: Comparison }) {
     <p className="balance" role="status">
       {deltaOreT === 0 && deltaCuT === 0 ? (
         <>
-          A và B cùng có <b>{number(total.oreT)} t quặng</b> và{' '}
-          <b>{quantity(total.containedCuT)} t Cu chứa</b>.
+          A and B each have <b>{number(total.oreT)} t of ore</b> and{' '}
+          <b>{quantity(total.containedCuT)} t of contained copper</b>.
         </>
       ) : (
         <strong>
-          Tổng B − A · Quặng {signed(deltaOreT, number(deltaOreT))} t · Cu chứa{' '}
+          Total B − A · Ore {signed(deltaOreT, number(deltaOreT))} t · Contained copper{' '}
           {signed(deltaCuT, quantity(deltaCuT))} t
         </strong>
       )}
@@ -46,12 +47,12 @@ export function ScenarioBar({ active, comparison, select, reset, children }: Pro
   const npvB = millions(b.npvUsd)
   const delta = Math.abs(deltaNpvUsd) < 0.005 ? 0 : deltaNpvUsd
   return (
-    <section className="scenario-bar" aria-label="So sánh NPV trước thuế">
+    <section className="scenario-bar" aria-label="Compare pre-tax NPV">
       <div
         className="years scenario-switch"
         onKeyDown={navigateChoices}
         role="group"
-        aria-label="Chọn phương án"
+        aria-label="Choose scenario"
       >
         {(['A', 'B'] as const).map((key) => (
           <button
@@ -60,7 +61,7 @@ export function ScenarioBar({ active, comparison, select, reset, children }: Pro
             aria-pressed={active === key}
             onClick={() => select(key)}
           >
-            Phương án {key}
+            Scenario {key}
           </button>
         ))}
       </div>
@@ -79,12 +80,12 @@ export function ScenarioBar({ active, comparison, select, reset, children }: Pro
         <span>
           B − A <b>{cashLabel(delta)}</b>
         </span>
-        <small>Triệu USD · Trước thuế</small>
-        <small>{signed(delta, number(delta, 2))} USD</small>
+        <small>Million USD · Pre-tax</small>
+        <small>{money(delta, true)}</small>
       </div>
       <div className="scenario-actions">{children}</div>
       <button className="reset" onClick={reset}>
-        <RotateCcw size={15} /> Trả B về A
+        <RotateCcw size={15} /> Reset B to A
       </button>
     </section>
   )
@@ -107,13 +108,13 @@ export function ComparisonNotice({
     <div className="comparison-notice" role="status">
       {over.length > 0 && (
         <p className="limit-note">
-          <TriangleAlert size={16} /> {over.join(' và ')} vượt công suất ·{' '}
+          <TriangleAlert size={16} /> {over.join(' and ')} over capacity ·{' '}
           {violations.length === 1 && violationLabel(violations[0]) + '. '}
-          Kết quả so sánh chỉ để tham khảo.
+          Comparison for reference only.
         </p>
       )}
       {hasError && (
-        <p className="field-error">So sánh dùng giá trị hợp lệ gần nhất của ô có lỗi.</p>
+        <p className="field-error">The comparison uses the last valid values for invalid fields.</p>
       )}
     </div>
   )
@@ -122,7 +123,7 @@ export function ComparisonNotice({
 export function CreateAlternative({ onCopy }: { onCopy: () => void }) {
   return (
     <button className="copy-plan" onClick={onCopy}>
-      <Copy size={17} /> Tạo B từ A <span>Thử chuyển quặng</span>
+      <Copy size={17} /> Create B from A <span>Try an ore transfer</span>
     </button>
   )
 }
@@ -135,11 +136,11 @@ interface TransferProps {
   finishEdit: () => void
 }
 
-// A dot can also be a decimal separator. Only offer a correction for a complete
-// Vietnamese grouping, and run it through the same checks as a manual edit.
+// Either mark can be decimal. Only suggest consistently grouped whole tonnes.
+// Validate against the source schedule before asking for confirmation.
 function suggestTonnes(b: Alternative) {
-  if (!b.error || !/^[1-9]\d{0,2}(\.\d{3})+$/.test(b.text.trim())) return
-  const corrected = moveOre(b, b.text.trim().replaceAll('.', ''))
+  if (!b.error || !/^[1-9]\d{0,2}([.,])\d{3}(?:\1\d{3})*$/.test(b.text.trim())) return
+  const corrected = moveOre(b, b.text.trim().replace(/[.,]/g, ''))
   if (!corrected.error) return corrected
 }
 
@@ -171,29 +172,29 @@ export function Transfer({ b, project, onReview, update, finishEdit }: TransferP
     const from = field === 'fromYear'
     return (
       <select
-        aria-label={from ? 'Năm nguồn' : 'Năm đích'}
+        aria-label={from ? 'Source year' : 'Target year'}
         value={b[field]}
         onChange={(event) => update(changeRoute(b, { ...b, [field]: Number(event.target.value) }))}
       >
         {before.map(({ year }) => (
           <option key={year} value={year} disabled={year === (from ? toYear : fromYear)}>
-            Năm {year}
+            Year {year}
           </option>
         ))}
       </select>
     )
   }
   return (
-    <section className="transfer" aria-label="Chuyển quặng trên B">
+    <section className="transfer" aria-label="Ore transfer in B">
       <fieldset disabled={blocked}>
-        <legend className="sr-only">Chuyển quặng trên B</legend>
+        <legend className="sr-only">Ore transfer in B</legend>
         <div className="transfer-route">
-          <b>Chuyển quặng</b>
+          <b>Ore transfer</b>
           {yearSelect('fromYear')} <ArrowRight size={17} /> {yearSelect('toYear')}
         </div>
         <div className="transfer-track">
           <input
-            aria-label="Thử chuyển quặng (t)"
+            aria-label="Try an ore transfer (t)"
             type="range"
             min={0}
             max={max}
@@ -202,8 +203,8 @@ export function Transfer({ b, project, onReview, update, finishEdit }: TransferP
             value={slider}
             aria-valuetext={
               slider === tonnes
-                ? number(slider) + ' tấn'
-                : `Vạch ${number(slider)} tấn. Đang chuyển ${number(tonnes)} tấn.`
+                ? number(slider) + ' tonnes'
+                : `Tick at ${number(slider)} tonnes. Transferring ${number(tonnes)} ${tonnes === 1 ? 'tonne' : 'tonnes'}.`
             }
             aria-describedby="transfer-limit"
             onPointerDown={finishEdit}
@@ -221,11 +222,11 @@ export function Transfer({ b, project, onReview, update, finishEdit }: TransferP
             onChange={(event) => chooseTick(event.currentTarget.valueAsNumber)}
           />
           <span>0 t</span>
-          {slider !== tonnes && <span>Đã nhập {number(tonnes)} t</span>}
+          {slider !== tonnes && <span>Entered {number(tonnes)} t</span>}
           <span>{number(max)} t</span>
         </div>
         <label className="number-field transfer-input">
-          <span>Số tấn chuyển</span>
+          <span>Tonnes to transfer</span>
           <input
             ref={input}
             inputMode="numeric"
@@ -249,7 +250,7 @@ export function Transfer({ b, project, onReview, update, finishEdit }: TransferP
       {error && (
         <div ref={feedback} className="transfer-error">
           <span id="transfer-error" className="field-error" role="alert">
-            {error} Vẫn chuyển {number(tonnes)} t.
+            {error} Still transferring {number(tonnes)} t.
           </span>
           {correction && (
             <button
@@ -258,7 +259,7 @@ export function Transfer({ b, project, onReview, update, finishEdit }: TransferP
                 result.current?.focus()
               }}
             >
-              Bỏ dấu chấm và chuyển {number(correction.tonnes)} t
+              Remove separators and transfer {number(correction.tonnes)} t
             </button>
           )}
         </div>
@@ -267,14 +268,14 @@ export function Transfer({ b, project, onReview, update, finishEdit }: TransferP
         ref={result}
         className="transfer-capacity"
         role="group"
-        aria-label={`Công suất B năm ${toYear}`}
+        aria-label={`B capacity in Year ${toYear}`}
         aria-live="polite"
         aria-atomic="true"
         tabIndex={-1}
       >
-        <b>Năm {toYear}</b>
+        <b>Year {toYear}</b>
         {usage.map(({ type, marginT }) => {
-          const label = type === 'mining' ? 'Mỏ' : 'Tuyển'
+          const label = type === 'mining' ? 'Mine' : 'Plant'
           const violation = project.capacityViolations.find(
             (v) => v.type === type && v.year === toYear,
           )
@@ -284,33 +285,40 @@ export function Transfer({ b, project, onReview, update, finishEdit }: TransferP
               onClick={() => onReview(violation)}
               aria-description={reviewAction(violation)}
             >
-              {label} vượt {quantity(violation.excessT)} t <ArrowDownRight size={16} />
+              {excessLabel(violation)} <ArrowDownRight size={16} />
             </button>
           ) : (
             <span key={type}>
-              {label} {marginT === 0 ? <strong>chạm ngưỡng</strong> : `còn ${quantity(marginT)} t`}
+              {label}{' '}
+              {marginT === 0 ? (
+                <strong>at capacity</strong>
+              ) : (
+                `has ${quantity(marginT)} t remaining`
+              )}
             </span>
           )
         })}
         <span id="transfer-limit">
           {limit < 0 ? (
-            'Đã vượt công suất trước khi chuyển'
+            'Capacity already exceeded before transfer'
           ) : (
             <>
-              Chuyển tối đa <strong>{number(limit)} t</strong> để tránh quá tải
+              Transfer up to <strong>{number(limit)} t</strong> to stay within both limits
             </>
           )}
         </span>
       </div>
       <div className="transfer-help" id="transfer-hint">
         {blocked && (
-          <span className="field-error">Sửa ô lỗi trong lịch B để tiếp tục chuyển quặng.</span>
+          <span className="field-error">
+            Correct the errors in schedule B to continue transferring ore.
+          </span>
         )}
         <span>
-          Nguồn ban đầu có {number(source.ore_t)} t. Nhập liền chữ số. Đổi năm nguồn hoặc đích sẽ
-          đặt lại số tấn về 0.
+          The source year started with {number(source.ore_t)} t. Enter digits only. Changing either
+          year resets the transfer to 0 t.
         </span>
-        <span>Giữ nguyên lịch bóc đất đá là giả định học tập.</span>
+        <span>This educational model assumes a fixed waste stripping schedule.</span>
       </div>
     </section>
   )

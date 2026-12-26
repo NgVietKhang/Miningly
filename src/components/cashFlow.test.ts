@@ -11,12 +11,12 @@ describe('Dòng tiền và giá trị hiện tại trên bản nháp từ A', ()
     expect(flows.map((row) => row.year)).toEqual([0, 1, 2, 3, 4, 5])
     const values = flows.map((row) => row.cashFlowUsd)
     expect(values.map((usd) => cashLabel(usd))).toEqual([
-      '−120,00',
-      '+24,56',
-      '+50,12',
-      '+44,00',
-      '+52,40',
-      '+8,40',
+      '−120.00',
+      '+24.56',
+      '+50.12',
+      '+44.00',
+      '+52.40',
+      '+8.40',
     ])
     const axis = cashAxis(values)
     expect(axis.ticks).toContain(0)
@@ -45,7 +45,7 @@ describe('Dòng tiền và giá trị hiện tại trên bản nháp từ A', ()
     const draft = editDraft(createDraft(sampleProject), grade, '0')
     const invalid = editDraft(draft, grade, '0,')
     const first = calculateProject(invalid.inputs).schedule[0]
-    expect(cashLabel(first.cashFlowUsd)).toBe('−31,60')
+    expect(cashLabel(first.cashFlowUsd)).toBe('−31.60')
     expect(first.presentValueUsd).toBeCloseTo(-28_727_272.73)
     const fixed = editDraft(invalid, grade, '0,65')
     expect(calculateProject(fixed.inputs).npvUsd).toBeCloseTo(17_812_255.75)
@@ -55,7 +55,7 @@ describe('Dòng tiền và giá trị hiện tại trên bản nháp từ A', ()
     const draft = editDraft(createDraft(sampleProject), { field: 'initial_capex_usd' }, '0')
     const edited = editDraft(draft, { field: 'closure_cost_usd' }, '16400000')
     const project = calculateProject(edited.inputs)
-    expect(cashLabel(project.yearZero.cashFlowUsd)).toBe('0,00')
+    expect(cashLabel(project.yearZero.cashFlowUsd)).toBe('0.00')
     expect(project.schedule.map((row) => row.closureCostUsd)).toEqual([0, 0, 0, 0, 16_400_000])
     expect(project.schedule[4]).toMatchObject({ cashFlowUsd: 0, presentValueUsd: 0 })
     expect(project.totalCashFlowUsd).toBe(171_080_000)

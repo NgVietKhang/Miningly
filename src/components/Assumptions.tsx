@@ -17,21 +17,21 @@ export function Assumptions({ project, selected, editor, onReview, scenario }: P
   )
   return (
     <Dialog
-      title="Giả định kinh tế"
+      title="Economic assumptions"
       className="outline-button"
       trigger={
         <>
           <SlidersHorizontal size={16} />
-          Giả định{hasError && ' (!)'}
+          Assumptions{hasError && ' (!)'}
         </>
       }
       headerExtra={<DraftResults project={project} selected={selected} />}
     >
       <p>
-        <b>Phương án {scenario} · Giả định dùng chung cho A và B.</b> Nhập số liền, dùng dấu phẩy
-        hoặc chấm cho phần thập phân. Giá và chi phí tính theo USD cố định.
+        <b>Scenario {scenario} · A and B share these assumptions.</b> Enter numbers without
+        grouping. Use a decimal point or comma. Prices and costs are in constant USD.
       </p>
-      {hasError && <p className="field-error">Ô có lỗi vẫn dùng giá trị hợp lệ gần nhất.</p>}
+      {hasError && <p className="field-error">Invalid fields use their last valid values.</p>}
       {assumptionGroups.map(({ title, fields }, index) => (
         <fieldset className="assumptions" key={title}>
           <legend className="eyebrow">{title}</legend>
@@ -47,7 +47,7 @@ export function Assumptions({ project, selected, editor, onReview, scenario }: P
         </fieldset>
       ))}
       <p className="hint">
-        Planner tính lại ngay với số hợp lệ gần nhất. Kiểm tra trạng thái lưu ở đầu trang.
+        Planner recalculates with each valid entry. Check the save status at the top of the page.
       </p>
     </Dialog>
   )

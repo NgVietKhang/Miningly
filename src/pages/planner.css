@@ -127,6 +127,7 @@
   color: var(--muted);
 }
 .npv-open small {
+  white-space: nowrap;
   font-size: 19px;
 }
 .project-summary p {
@@ -1274,7 +1275,7 @@ details[open] .amount svg {
     font-size: 12px;
   }
 }
-@media (max-width: 375px) {
+@media (max-width: 400px) {
   .planner-nav {
     gap: 10px;
   }
@@ -1287,6 +1288,8 @@ details[open] .amount svg {
   .planner-nav .outline-button svg {
     display: none;
   }
+}
+@media (max-width: 375px) {
   .table-heading h2 {
     font-size: 18px;
   }

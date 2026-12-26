@@ -21,11 +21,17 @@ test('bản demo mở trực tiếp Planner, tải lại và giữ năm qua hai 
   const direct = await page.goto('/planner?year=3')
   expect(direct?.status()).toBe(200)
   expect(await direct?.text()).toBe(await index.text())
-  const year = page.getByRole('heading', { name: 'Năm 3', exact: true })
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en')
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute(
+    'content',
+    /five-year open-pit mine plan with synthetic data/,
+  )
+  await expect(page).toHaveTitle('Planner · An Son Copper Mine · Synthetic data | Miningly')
+  const year = page.getByRole('heading', { name: 'Year 3', exact: true })
   await expect(year).toBeVisible()
   await page.reload()
   await expect(year).toBeVisible()
-  await expect(page.locator('.cash-flow strong')).toHaveText('44,00 triệu USD')
+  await expect(page.locator('.cash-flow strong')).toHaveText('44.00 million USD')
 
   async function follow(name: string) {
     const link = page.getByRole('link', { name })
@@ -33,20 +39,22 @@ test('bản demo mở trực tiếp Planner, tải lại và giữ năm qua hai 
     else await link.press('Enter')
   }
 
-  await follow('Miningly · Trang chủ')
+  await follow('Miningly · Home')
   await expect(page).toHaveURL('/?year=3')
-  await expect(page.getByRole('button', { pressed: true })).toHaveText('Năm 3')
+  await expect(page).toHaveTitle('Miningly · Mine planning')
+  await expect(page.getByRole('button', { pressed: true })).toHaveText('Year 3')
   await expect
     .poll(() => page.locator('.pit-map img').evaluate((img: HTMLImageElement) => img.naturalWidth))
     .toBeGreaterThan(0)
-  await follow('Mở mỏ mẫu')
+  await follow('Open sample mine')
   await expect(page).toHaveURL('/planner?year=3')
   await expect(year).toBeVisible()
   await page.goto('/sai/duong-dan')
-  await expect(page.getByRole('heading', { name: 'Không tìm thấy trang' })).toBeVisible()
-  await page.getByRole('link', { name: 'Về trang chủ' }).press('Enter')
+  await expect(page).toHaveTitle('Page not found | Miningly')
+  await expect(page.getByRole('heading', { name: 'Page not found' })).toBeVisible()
+  await page.getByRole('link', { name: 'Back to home' }).press('Enter')
   await expect(page).toHaveURL('/')
-  await expect(page.getByRole('link', { name: 'Mở mỏ mẫu' })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Open sample mine' })).toBeVisible()
   await page.evaluate(() => document.fonts.ready)
   expect(errors).toEqual([])
 })

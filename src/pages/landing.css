@@ -472,6 +472,12 @@
   .hero-actions .primary-button {
     padding-inline: 14px;
   }
+  .metric {
+    gap: 12px;
+  }
+  .reading {
+    font-size: min(26px, 7vw);
+  }
   .sample-name h2 {
     font-size: 20px;
   }

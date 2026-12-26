@@ -17,12 +17,12 @@ export function parsePaste(text: string): { errors: string[]; schedule?: AnnualP
   if (hasHeader && first.join('\t') !== header) {
     const wrong = columns.findIndex((name, i) => first[i] !== name)
     errors.push(
-      `Dòng 1, cột ${wrong < 0 ? 5 : wrong + 1} · Sai tiêu đề. Dùng đúng ${columns.join(', ')} hoặc bỏ dòng tên cột.`,
+      `Row 1, column ${wrong < 0 ? 5 : wrong + 1} · Invalid header. Use ${columns.join(', ')} or omit the header.`,
     )
   }
   if (rows.length > OPERATING_YEARS) {
     errors.push(
-      `Dòng ${OPERATING_YEARS + 1 + Number(hasHeader)}, cột 1 · Thừa dòng. Chỉ dán 5 năm vận hành.`,
+      `Row ${OPERATING_YEARS + 1 + Number(hasHeader)}, column 1 · Extra row. Paste only five operating years.`,
     )
   }
   for (const [index, row] of rows.slice(0, OPERATING_YEARS).entries()) {
@@ -30,21 +30,21 @@ export function parsePaste(text: string): { errors: string[]; schedule?: AnnualP
     const cells = row.split('\t').map((cell) => cell.trim())
     if (cells.length !== columns.length) {
       errors.push(
-        `Dòng ${line}, cột ${Math.min(cells.length, 4) + 1} · Có ${cells.length} cột. Dán đúng 4 cột cách nhau bằng Tab.`,
+        `Row ${line}, column ${Math.min(cells.length, 4) + 1} · Found ${cells.length} column${cells.length === 1 ? '' : 's'}. Paste exactly four tab-separated columns.`,
       )
     }
     function read(column: number) {
       const key = columns[column]
       const cell = cells[column] ?? ''
       const value = key === 'year' ? Number(cell) : parseField(key, cell)
-      const location = `Dòng ${line}, cột ${column + 1} (${key}) · `
-      if (!cell) errors.push(location + 'Ô trống. Điền giá trị cho ô này.')
+      const location = `Row ${line}, column ${column + 1} (${key}) · `
+      if (!cell) errors.push(location + 'Empty cell. Enter a value.')
       else if (typeof value === 'string') errors.push(location + value)
       else if (key !== 'year') return value
       else if (!/^\d+$/.test(cell) || value < 1 || value > OPERATING_YEARS)
-        errors.push(location + 'Nhập năm nguyên từ 1 đến 5.')
+        errors.push(location + 'Enter a whole year from 1 to 5.')
       else if (seen.has(value))
-        errors.push(location + `Trùng năm ${value}. Đổi sang năm còn thiếu.`)
+        errors.push(location + `Duplicate year ${value}. Replace it with the missing year.`)
       else {
         seen.add(value)
         return value
@@ -58,6 +58,8 @@ export function parsePaste(text: string): { errors: string[]; schedule?: AnnualP
     (year) => !seen.has(year),
   )
   if (missing.length)
-    errors.push(`Cột 1 (year) · Bổ sung năm còn thiếu (${missing.join(', ')}). Cần đủ 5 dòng.`)
+    errors.push(
+      `Column 1 (year) · Add the missing year${missing.length === 1 ? '' : 's'} (${missing.join(', ')}). Provide all five rows.`,
+    )
   return errors.length ? { errors } : { errors, schedule: schedule.sort((a, b) => a.year - b.year) }
 }

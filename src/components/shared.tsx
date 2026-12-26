@@ -1,3 +1,4 @@
+import { number } from './format'
 import { navigateChoices } from './choices'
 import { Fragment, useId, useRef, useState, type MouseEvent, type ReactNode } from 'react'
 import { Link } from 'react-router'
@@ -10,20 +11,7 @@ export interface ProjectView {
   selectYear: (year: number) => void
 }
 
-export const number = (value: number, decimals = 0) =>
-  value.toLocaleString('vi-VN', {
-    minimumFractionDigits: decimals,
-    maximumFractionDigits: decimals,
-  })
-
-// Keep fractional grades, rates and results visible without showing floating-point noise.
-export const quantity = (value: number, minDecimals = 0) =>
-  value.toLocaleString('vi-VN', {
-    minimumFractionDigits: minDecimals,
-    maximumFractionDigits: 8,
-  })
-
-export const millions = (value: number) => number(value === 0 ? 0 : value / 1e6, 2)
+export { number, quantity, millions } from './format'
 
 export const formatStrippingRatio = (ratio: number | null) =>
   ratio === null ? '—' : `${number(ratio, 2)} t/t`
@@ -33,7 +21,7 @@ export function Brand({ year }: { year: number }) {
     <Link
       className="brand"
       to={`/?year=${year}`}
-      aria-label="Miningly · Trang chủ"
+      aria-label="Miningly · Home"
       onClick={() => window.scrollTo(0, 0)}
     >
       <img src={import.meta.env.BASE_URL + 'miningly.svg'} width="42" height="34" alt="" />
@@ -42,7 +30,7 @@ export function Brand({ year }: { year: number }) {
   )
 }
 
-export function SampleLabel({ label = 'Dữ liệu giả lập' }: { label?: string }) {
+export function SampleLabel({ label = 'Synthetic data' }: { label?: string }) {
   return (
     <span className="sample-label">
       <Database size={14} />
@@ -53,7 +41,12 @@ export function SampleLabel({ label = 'Dữ liệu giả lập' }: { label?: str
 
 export function Years({ project, selected, selectYear }: ProjectView) {
   return (
-    <div role="group" aria-label="Chọn năm khai thác" className="years" onKeyDown={navigateChoices}>
+    <div
+      role="group"
+      aria-label="Choose operating year"
+      className="years"
+      onKeyDown={navigateChoices}
+    >
       {project.schedule.map(({ year }) => (
         <button
           key={year}
@@ -61,7 +54,7 @@ export function Years({ project, selected, selectYear }: ProjectView) {
           aria-pressed={year === selected.year}
           onClick={() => selectYear(year)}
         >
-          Năm {year}
+          Year {year}
         </button>
       ))}
     </div>
@@ -74,21 +67,10 @@ interface DialogProps {
   title: string
   headerExtra?: ReactNode
   lazy?: boolean
-  lang?: string
-  closeLabel?: string
   children: ReactNode
 }
 
-export function Dialog({
-  trigger,
-  className,
-  title,
-  headerExtra,
-  children,
-  lazy,
-  lang,
-  closeLabel = 'Đóng',
-}: DialogProps) {
+export function Dialog({ trigger, className, title, headerExtra, children, lazy }: DialogProps) {
   const ref = useRef<HTMLDialogElement>(null)
   const heading = useId()
   const [session, setSession] = useState(0)
@@ -103,11 +85,10 @@ export function Dialog({
 
   return (
     <>
-      <button lang={lang} className={className} aria-haspopup="dialog" onClick={openDialog}>
+      <button className={className} aria-haspopup="dialog" onClick={openDialog}>
         {trigger}
       </button>
       <dialog
-        lang={lang}
         ref={ref}
         aria-labelledby={heading}
         onClose={(event) => {
@@ -124,7 +105,7 @@ export function Dialog({
               <h2 id={heading}>{title}</h2>
               <button
                 className="close-button"
-                aria-label={closeLabel}
+                aria-label="Close"
                 onClick={() => ref.current?.close()}
               >
                 <X size={21} />

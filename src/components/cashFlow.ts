@@ -1,4 +1,4 @@
-import { millions, quantity } from './shared'
+import { millions, quantity } from './format'
 
 // Use a common USD scale on both sides of zero, including the initial investment.
 export function cashAxis(values: number[]) {
@@ -20,12 +20,12 @@ export function cashAxis(values: number[]) {
 
 // Keep the sign visible even when the value is too small for two decimal places.
 export function cashLabel(usd: number, tick = false) {
-  if (usd === 0) return tick ? '0' : '0,00'
+  if (usd === 0) return tick ? '0' : '0.00'
   const sign = usd < 0 ? '−' : tick ? '' : '+'
   const value = Math.abs(usd)
   if (value >= 999_995_000 || value < 5_000) {
     const compact = (value / 1e6).toExponential(1).replace('.0e', 'e').replace('e+', 'e')
-    return sign + compact.replace('.', ',')
+    return sign + compact
   }
   return sign + (tick ? quantity(value / 1e6) : millions(value))
 }

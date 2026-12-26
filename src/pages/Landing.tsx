@@ -9,9 +9,9 @@ import { PitMap } from '../components/PitMap'
 import './landing.css'
 
 const metrics = [
-  { key: 'ore_t', name: 'Quặng khai thác', unit: 'tấn', decimals: 0 },
-  { key: 'waste_t', name: 'Đất đá bóc', unit: 'tấn', decimals: 0 },
-  { key: 'cu_grade_pct', name: 'Hàm lượng Cu', unit: '%', decimals: 2 },
+  { key: 'ore_t', name: 'Ore mined', unit: 'tonnes', decimals: 0 },
+  { key: 'waste_t', name: 'Waste stripped', unit: 'tonnes', decimals: 0 },
+  { key: 'cu_grade_pct', name: 'Copper grade', unit: '%', decimals: 2 },
 ] as const
 
 function Sample(props: ProjectView & { resume: boolean }) {
@@ -20,7 +20,7 @@ function Sample(props: ProjectView & { resume: boolean }) {
     <section className="sample container" id="mo-mau" aria-labelledby="sample-name">
       <div className="sample-head">
         <div>
-          <div className="eyebrow">Dự án mẫu</div>
+          <div className="eyebrow">Sample project</div>
           <div className="sample-name">
             <h2 id="sample-name">{project.name}</h2>
             <SampleLabel />
@@ -29,7 +29,7 @@ function Sample(props: ProjectView & { resume: boolean }) {
         <Years {...props} />
       </div>
       <div className="metrics" aria-live="polite" aria-atomic="true">
-        <span className="sr-only">Năm {selected.year}</span>
+        <span className="sr-only">Year {selected.year}</span>
         {metrics.map(({ key, name, unit, decimals }) => {
           const peak = Math.max(...project.schedule.map((plan) => plan[key]))
           return (
@@ -59,11 +59,11 @@ function Sample(props: ProjectView & { resume: boolean }) {
       <div className="sample-foot">
         <p>
           {props.resume
-            ? 'Trang này hiển thị mẫu An Sơn. Planner sẽ mở dự án đã lưu ở năm bạn chọn.'
-            : 'Chọn năm rồi mở kế hoạch để xem dòng tiền và NPV toàn dự án.'}
+            ? 'This page shows the An Son sample. Planner will open your saved project at the selected year.'
+            : 'Choose a year and open the plan to see annual cash flow and project NPV.'}
         </p>
         <Link className="text-link" to={`/planner?year=${selected.year}`}>
-          Xem kế hoạch 5 năm <ArrowRight size={18} />
+          View five-year plan <ArrowRight size={18} />
         </Link>
       </div>
     </section>
@@ -78,7 +78,7 @@ export function Landing(props: ProjectView) {
   const planner = `/planner?year=${selected.year}`
   return (
     <>
-      <title>Miningly · Lập kế hoạch khai thác mỏ</title>
+      <title>Miningly · Mine planning</title>
       <header
         className="site-header"
         id="tong-quan"
@@ -105,22 +105,22 @@ export function Landing(props: ProjectView) {
             className="menu-button"
             aria-expanded={menuOpen}
             aria-controls="main-nav"
-            aria-label={menuOpen ? 'Đóng menu' : 'Mở menu'}
+            aria-label={menuOpen ? 'Close menu' : 'Open menu'}
             onClick={() => setMenuOpen(!menuOpen)}
           >
             {menuOpen ? <X /> : <Menu />}
           </button>
-          <nav aria-label="Điều hướng chính" id="main-nav" className={menuOpen ? 'open' : ''}>
+          <nav aria-label="Main navigation" id="main-nav" className={menuOpen ? 'open' : ''}>
             <a href="#tong-quan" aria-current="page" onClick={() => setMenuOpen(false)}>
-              Tổng quan
+              Overview
             </a>
             <a href="#mo-mau" onClick={() => setMenuOpen(false)}>
-              Mỏ mẫu
+              Sample mine
             </a>
             <Method {...props} />
           </nav>
           <Link className="outline-button" to={planner}>
-            Mở Planner <ArrowUpRight size={18} />
+            Open Planner <ArrowUpRight size={18} />
           </Link>
         </div>
       </header>
@@ -130,20 +130,20 @@ export function Landing(props: ProjectView) {
             <div className="hero-copy">
               <div className="eyebrow">Open-pit mine planning</div>
               <h1 id="headline">
-                Lập kế hoạch
+                Plan your
                 <br />
-                <em>khai thác mỏ.</em>
+                <em>open-pit mine.</em>
               </h1>
               <p>
-                Nếu chuyển quặng từ năm 4 lên năm 1, dòng tiền sẽ thay đổi thế nào? Khám phá kế
-                hoạch 5 năm của mỏ đồng An Sơn cùng Miningly.
+                How would moving ore from Year 4 to Year 1 change cash flow? Explore the five-year
+                plan for An Son Copper Mine using synthetic data.
               </p>
               <div className="hero-actions">
                 <Link className="primary-button" to={planner}>
-                  {resume ? 'Tiếp tục dự án' : 'Mở mỏ mẫu'} <ArrowRight size={21} />
+                  {resume ? 'Resume my plan' : 'Open sample mine'} <ArrowRight size={21} />
                 </Link>
                 <a className="text-link" href="#mo-mau">
-                  Xem dữ liệu <ArrowDown size={18} />
+                  View data <ArrowDown size={18} />
                 </a>
               </div>
             </div>
@@ -155,9 +155,9 @@ export function Landing(props: ProjectView) {
       <footer className="site-footer">
         <div className="container">
           <Brand year={selected.year} />
-          <span>Miningly giúp sinh viên và kỹ sư mỏ đọc kế hoạch khai thác theo năm.</span>
+          <span>Miningly helps students and mining engineers read annual mine plans.</span>
           <a href="#tong-quan" className="text-link">
-            Đầu trang <ArrowDown size={16} />
+            Back to top <ArrowDown size={16} />
           </a>
         </div>
       </footer>

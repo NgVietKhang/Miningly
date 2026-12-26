@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { Download, TriangleAlert } from 'lucide-react'
 import { projectCsv, sourceLabel, type Decimal, type Report } from '../data/export'
-import { money, percent, tonnes } from './format'
+import { violationLabel } from './capacity'
+import { money, percent } from './format'
 import { Dialog } from './shared'
 import './export.css'
 
@@ -22,10 +23,7 @@ function ExportForm({ report }: { report: Report }) {
   const plans = [{ name: 'A', project: a, source: imported.A }]
   if (comparison) plans.push({ name: 'B', project: comparison.b, source: imported.B })
   const warnings = plans.flatMap(({ name, project }) =>
-    project.capacityViolations.map(
-      ({ year, type, excessT }) =>
-        `${name} · Year ${year} · ${type === 'mining' ? 'Mine' : 'Plant'} capacity exceeded by ${tonnes(excessT)}`,
-    ),
+    project.capacityViolations.map((violation) => `${name} · ${violationLabel(violation)}`),
   )
   return (
     <form
@@ -97,8 +95,6 @@ export function ExportCsv({ report, issues }: { report: Report; issues: string[]
   return (
     <Dialog
       lazy
-      lang="en"
-      closeLabel="Close"
       className="outline-button export-open"
       title={report.comparison ? 'Export CSV · A and B' : 'Export CSV · A'}
       trigger={

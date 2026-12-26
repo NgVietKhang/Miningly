@@ -4,7 +4,7 @@ import { expect, test, type Page } from '@playwright/test'
 
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true })
 const open = (page: Page) => button(page, 'Export CSV')
-const tonnes = (page: Page) => page.getByRole('textbox', { name: 'Số tấn chuyển' })
+const tonnes = (page: Page) => page.getByRole('textbox', { name: 'Tonnes to transfer' })
 const saved = (page: Page) => page.evaluate(() => localStorage.getItem('miningly.project'))
 
 async function download(page: Page, filename: string, touch = false) {
@@ -72,13 +72,13 @@ test('chỉ A, dán năm không quặng, sửa giả định, tải lại và ch
   hasTouch,
 }) => {
   await page.goto('/planner?year=3')
-  await button(page, 'Dán từ Excel').click()
-  await button(page, 'Thử mẫu An Sơn').click()
-  const entry = page.getByRole('textbox', { name: 'Lịch 5 năm' })
+  await button(page, 'Paste from Excel').click()
+  await button(page, 'Try the An Son sample').click()
+  const entry = page.getByRole('textbox', { name: 'Five-year schedule' })
   await entry.fill((await entry.inputValue()).replace('1200000\t3200000', '0\t1000000'))
-  await button(page, 'Áp dụng cho A').click()
-  await button(page, 'Giả định').click()
-  await page.getByRole('textbox', { name: /Giá đồng/ }).fill('8500,25')
+  await button(page, 'Apply to A').click()
+  await button(page, 'Assumptions').click()
+  await page.getByRole('textbox', { name: /Copper price/ }).fill('8500,25')
   await page.keyboard.press('Escape')
   await page.reload()
   await open(page).press('Enter')
@@ -105,15 +105,15 @@ test('chỉ A, dán năm không quặng, sửa giả định, tải lại và ch
 for (const amount of [400000, 700000]) {
   test(`reconcile both formats at 10% and 0% after moving ${amount} t`, async ({ page }) => {
     await page.goto('/planner?year=4')
-    await page.getByRole('button', { name: /Tạo B từ A/ }).click()
+    await page.getByRole('button', { name: /Create B from A/ }).click()
     await tonnes(page).fill(String(amount))
     await tonnes(page).press('Enter')
     await page.reload()
-    await button(page, 'Phương án A').click()
+    await button(page, 'Scenario A').click()
     for (const rate of [10, 0]) {
       if (rate === 0) {
-        await button(page, 'Giả định').click()
-        await page.getByRole('textbox', { name: /Chiết khấu thực/ }).fill('0')
+        await button(page, 'Assumptions').click()
+        await page.getByRole('textbox', { name: /Real discount rate/ }).fill('0')
         await page.keyboard.press('Escape')
       }
       for (const format of ['point', 'comma']) {
@@ -129,15 +129,15 @@ for (const amount of [400000, 700000]) {
         if (format === 'comma') await select.selectOption(',')
         const csv = await download(page, `miningly-ab-5y-decimal-${format}.csv`)
         reconcile(csv, rate, amount, format === 'comma' ? ';' : ',')
-        await expect(button(page, 'Phương án A')).toHaveAttribute('aria-pressed', 'true')
+        await expect(button(page, 'Scenario A')).toHaveAttribute('aria-pressed', 'true')
       }
     }
-    await button(page, 'Hoàn tác').click()
+    await button(page, 'Undo').click()
     await expect(page.locator('.scenario-values small').last()).toHaveText(
-      amount === 400000 ? '+2.875.705,21 USD' : '+5.032.484,12 USD',
+      amount === 400000 ? '+2,875,705.21 USD' : '+5,032,484.12 USD',
     )
-    await button(page, 'Phương án B').click()
-    await expect(tonnes(page)).toHaveValue(amount === 400000 ? '400.000' : '700.000')
+    await button(page, 'Scenario B').click()
+    await expect(tonnes(page)).toHaveValue(amount === 400000 ? '400,000' : '700,000')
     await expect(page).toHaveURL(/year=4$/)
   })
 }
@@ -148,7 +148,7 @@ test('chạm rồi vượt ngưỡng, cảnh báo cả khi xem A, kiểm tra axe
 }, info) => {
   if (info.project.name === 'mobile') await page.setViewportSize({ width: 360, height: 760 })
   await page.goto('/planner?year=1')
-  await page.getByRole('button', { name: /Tạo B từ A/ }).click()
+  await page.getByRole('button', { name: /Create B from A/ }).click()
   await tonnes(page).fill('600000')
   await open(page).click()
   const file = 'miningly-ab-5y-decimal-point.csv'
@@ -156,7 +156,7 @@ test('chạm rồi vượt ngưỡng, cảnh báo cả khi xem A, kiểm tra axe
   expect(limit).toContain('B,Total material moved,t,,5000000,')
   expect(limit).not.toContain('For reference only')
   await tonnes(page).fill('700000')
-  await button(page, 'Phương án A').click()
+  await button(page, 'Scenario A').click()
   await open(page).click()
   const dialog = page.getByRole('dialog')
   await expect(dialog).toContainText('B · Year 1 · Mine capacity exceeded by 100,000 t')
@@ -169,18 +169,18 @@ test('chạm rồi vượt ngưỡng, cảnh báo cả khi xem A, kiểm tra axe
   expect(csv).toContain('B,Plant capacity excess,t,,0,0,0,0,0,0,')
   expect(csv).toMatch(/B − A,Present value .*For reference only/)
   expect(csv).toMatch(/A,Present value .*,Within annual capacity limits/)
-  await button(page, 'Phương án B').click()
-  await button(page, 'Hoàn tác').click()
-  await expect(tonnes(page)).toHaveValue('600.000')
+  await button(page, 'Scenario B').click()
+  await button(page, 'Undo').click()
+  await expect(tonnes(page)).toHaveValue('600,000')
 })
 
 test('lỗi ở phương án ẩn và giả định chặn tải, Esc giữ chuỗi sai', async ({ page }) => {
   await page.goto('/planner?year=1')
-  await page.getByRole('button', { name: /Tạo B từ A/ }).click()
+  await page.getByRole('button', { name: /Create B from A/ }).click()
   await tonnes(page).fill('3000000')
-  await button(page, 'Phương án A').click()
-  await button(page, 'Giả định').click()
-  await page.getByRole('textbox', { name: /Giá đồng/ }).fill('0,')
+  await button(page, 'Scenario A').click()
+  await button(page, 'Assumptions').click()
+  await page.getByRole('textbox', { name: /Copper price/ }).fill('0,')
   await page.keyboard.press('Escape')
   await open(page).click()
   const dialog = page.getByRole('dialog')
@@ -188,8 +188,8 @@ test('lỗi ở phương án ẩn và giả định chặn tải, Esc giữ chu�
   await expect(dialog).toContainText('Shared assumptions')
   await expect(button(page, 'Download CSV')).toHaveCount(0)
   await page.keyboard.press('Escape')
-  await button(page, 'Hoàn tác').click()
-  await button(page, 'Phương án B').click()
+  await button(page, 'Undo').click()
+  await button(page, 'Scenario B').click()
   await expect(tonnes(page)).toHaveValue('3000000')
   await open(page).click()
   await expect(dialog).not.toContainText('Shared assumptions')
@@ -208,7 +208,7 @@ test('mở lại ngay trước khi nhận sự kiện đóng vẫn có biểu m�
       dialog.addEventListener('close', () => resolve(), { once: true }),
     )
     dialog.close()
-    if (!(trigger instanceof HTMLButtonElement)) throw new Error('Thiếu nút mở')
+    if (!(trigger instanceof HTMLButtonElement)) throw new Error('Missing trigger')
     trigger.click()
     await closed
   })

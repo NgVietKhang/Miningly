@@ -1,6 +1,6 @@
 # Miningly · Tiến độ qua các phiên
 
-**Tiếp theo — P03** · [Mở prompt](PROMPTS.md#p03) · [Đọc phạm vi](PHASES.md) · [Quy tắc bàn giao](README.md)
+**Tiếp theo — P04** · [Mở prompt](PROMPTS.md#p04) · [Đọc phạm vi](PHASES.md) · [Quy tắc bàn giao](README.md)
 
 **Mốc gốc** — DAY 15, `68b4e70`. Đã chuẩn bị kế hoạch, kiểm tra hai đường dẫn public và tính các số tham chiếu trên dữ liệu giả lập. P01 giữ nguyên UI, mô hình, định dạng lưu và cấu hình phát hành.
 
@@ -8,8 +8,8 @@
 | --- | --- | --- | --- |
 | [P01](PROMPTS.md#p01) | Bảo vệ kết quả trước khi đổi ngôn ngữ | Đã kiểm tra | [Bản lưu v1](../../tests/fixtures/day15-v1.json) · [B ở năm 3](../../tests/paste.spec.ts) · ΔNPV +2,875,705.21 USD. |
 | [P02](PROMPTS.md#p02) | Báo cáo tiếng Anh cho Excel | Đã kiểm tra | [Bốn CSV](../../README.md#xuat-csv) · [Tải và tính lại](../../tests/export.spec.ts) · 700,000 t vượt mỏ 100,000 t. |
-| [P03](PROMPTS.md#p03) | Chuyển toàn bộ giao diện sang tiếng Anh | Tiếp theo | Toàn bộ đường đi, gồm 404 và lỗi lưu, dùng tiếng Anh. |
-| [P04](PROMPTS.md#p04) | Biến GitHub thành tài liệu kiểm chứng | Chưa làm | Thử được 400k, 0% và 700k từ README tiếng Anh. |
+| [P03](PROMPTS.md#p03) | Chuyển toàn bộ giao diện sang tiếng Anh | Đã kiểm tra | [Tiêu đề và 404](../../tests/release.spec.ts) · [Lỗi lưu và grade](../../tests/paste.spec.ts) · 180/180 E2E. |
+| [P04](PROMPTS.md#p04) | Biến GitHub thành tài liệu kiểm chứng | Tiếp theo | Thử được 400k, 0% và 700k từ README tiếng Anh. |
 | [P05](PROMPTS.md#p05) | Cho người mới thử ngay trên trang chủ | Chưa làm | Mở demo 700k thấy quá tải. Bản lưu cá nhân nguyên vẹn. |
 | [P06](PROMPTS.md#p06) | Portfolio đầu tiên và câu chuyện người làm | Chưa làm | Có bài ngắn, giới hạn, bằng chứng và liên kết thử mẫu. |
 | [P07](PROMPTS.md#p07) | Tìm lần chuyển quặng tốt nhất | Chưa làm | Y4 → Y1 ở 10%, Y5 → Y1 ở 5%, giữ A ở 0%. |
@@ -35,6 +35,14 @@
 - Kết thúc bằng một khối prompt từ [danh sách](PROMPTS.md). Nếu đang chặn, ghi cụ thể cách tiếp tục cùng phase. Khi kết thúc P14, giữ bản ổn định và chỉ cung cấp prompt P15 cho lần mở rộng sau. Sau P20 dùng prompt bảo trì.
 
 ## Nhật ký kiểm chứng
+
+### P03 · Giao diện tiếng Anh
+
+- **Phạm vi.** [Home](../../src/pages/Landing.tsx), [Planner](../../src/pages/Planner.tsx), [404](../../src/App.tsx), siêu dữ liệu, biểu đồ, hộp thoại, tên truy cập và lỗi dùng tiếng Anh. Dùng chung [nhãn giả định](../../src/data/assumptions.ts), [cảnh báo công suất](../../src/components/capacity.ts) và [định dạng en-US](../../src/components/format.ts) với ngăn CSV. Giữ công thức, URL, cấu trúc v1, fixture và tệp CSV mẫu. Tài liệu đối ngoại và ảnh lịch sử thuộc P04.
+- **Nhập liệu.** [Kiểm thử chuyển quặng](../../tests/transfer.spec.ts) kiểm tra nhóm ba chữ số, cùng dấu phân cách và lượng quặng nguồn. Thử dán thật `400,000` và `400.000` vào B bằng clipboard Chromium. Bản lưu giữ 0 t đến khi xác nhận, sau đó ΔNPV +2,875,705.21 USD ở 10%. Undo trả về 0 t. Không gợi ý cho `1.5`, nhóm lẫn dấu hoặc vượt nguồn. [Khôi phục DAY 15](../../tests/paste.spec.ts) kiểm tra B ở năm 3, grade năm 1 sau reload là 0.66 và 0.6600000266666488% Cu khi chuyển 300,000 và 300,001 t từ năm 2.
+- **Kiểm tra trực quan.** Rà DOM, title, description, aria, tooltip, lỗi nhập, lỗi lưu, menu, ba chú thích moong và câu giải thích chuyển sớm một năm. Xem ảnh Chromium ở 1440, 768, 360, 390 và 844 × 390 px. Chỉnh ngắt dòng nút tạo B và điều hướng điện thoại. Lượt E2E đầu đạt 178/180. Sửa CSS cho [biểu đồ nhỏ ở 320 px](../../tests/planning.spec.ts) và [tiêu điểm cảnh báo khi zoom 200%](../../tests/interactions.spec.ts). Cả hai ca đạt khi chạy lại. Chưa thử thiết bị thật hoặc Microsoft Excel.
+- **Hồi quy.** Node 24.22.3, Chromium 156. Đạt `npm ci`, `npm run lint`, `npm test` (172/172) và `npm run build`. Chạy lại toàn bộ bằng `MININGLY_DEMO_DIR="$PWD" npm run test:e2e -- --workers=2 --timeout=90000 --trace off --reporter=list` đạt 180/180, gồm [axe](../../tests/accessibility.ts), bàn phím, chạm, Undo và [CSV](../../tests/export.spec.ts) trên desktop, tablet và mobile.
+- **Pages.** Đạt `npm run build:pages` và `npm run test:pages -- --workers=1 --timeout=90000` (3/3 cục bộ). HTML của Home, Planner và 404 khớp từng byte. Trước push, [website thật](PAGES.md) đạt 3/3 bằng smoke P01 tại `250e984`. Home, Planner năm 3, SVG, JS và CSS vẫn khớp `gh-pages@07cbe1c` (DAY 15). P03 đã kiểm tra cục bộ, chưa phát hành. Giữ nguyên cấu hình và nhánh phục vụ.
 
 ### P02 · Báo cáo tiếng Anh cho Excel
 

@@ -25,7 +25,7 @@ export function isOriginal(state: Scenarios) {
 }
 
 function requireValid(condition: unknown): asserts condition {
-  if (!condition) throw new Error('Bản lưu bị hỏng.')
+  if (!condition) throw new Error('The saved project is corrupt.')
 }
 
 function readSchedule(input: unknown): AnnualPlan[] {
@@ -51,7 +51,7 @@ class UnsupportedVersion extends Error {}
 export function deserialize(text: string): Scenarios {
   const data = JSON.parse(text)
   requireValid(data && typeof data.version === 'number')
-  if (data.version !== version) throw new UnsupportedVersion('Phiên bản chưa hỗ trợ.')
+  if (data.version !== version) throw new UnsupportedVersion('Unsupported version.')
   const { a, b, active, imported } = data
   requireValid(active === 'A' || (active === 'B' && b))
   requireValid(typeof imported?.A === 'boolean' && typeof imported.B === 'boolean')
@@ -85,7 +85,7 @@ export function loadProject() {
   try {
     text = localStorage.getItem(projectKey)
   } catch {
-    return { current, warning: 'Không đọc được bộ nhớ trình duyệt.' }
+    return { current, warning: 'Cannot read browser storage.' }
   }
   if (text === null) return { current }
   try {
@@ -93,8 +93,8 @@ export function loadProject() {
   } catch (error) {
     const warning =
       error instanceof UnsupportedVersion
-        ? 'Phiên bản bản lưu chưa được hỗ trợ.'
-        : 'Bản lưu bị hỏng.'
+        ? 'Unsupported saved project version.'
+        : 'The saved project is corrupt.'
     return { current, warning }
   }
 }
@@ -105,7 +105,7 @@ export function saveProject(payload: string | null) {
     else localStorage.setItem(projectKey, payload)
   } catch (error) {
     return error instanceof DOMException && error.name === 'QuotaExceededError'
-      ? 'Hết dung lượng trình duyệt.'
-      : 'Trình duyệt chặn lưu dữ liệu.'
+      ? 'Browser storage is full.'
+      : 'The browser blocked saving.'
   }
 }

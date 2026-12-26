@@ -16,15 +16,15 @@ export function NpvExplanation({ project, selected, hasError, scenario, exercise
     <Dialog
       lazy
       className="npv-open"
-      title="Giải thích NPV"
+      title="Explain NPV"
       trigger={
         <>
           <strong>
-            {millions(npvUsd)} <small>triệu USD</small>
+            {millions(npvUsd)} <small>million USD</small>
           </strong>
           <span>
             <CircleHelp size={17} />
-            <span>Giải thích</span>
+            <span>Explain</span>
             <span className="sr-only"> NPV</span>
           </span>
         </>
@@ -32,34 +32,36 @@ export function NpvExplanation({ project, selected, hasError, scenario, exercise
     >
       <div className="npv-guide">
         {project.capacityViolations.length > 0 && (
-          <div className="limit-note">Vượt công suất. Kết quả tài chính chỉ để tham khảo.</div>
+          <div className="limit-note">
+            Capacity exceeded. Financial results are for reference only.
+          </div>
         )}
-        {hasError && <div className="field-error">Ô có lỗi vẫn dùng giá trị hợp lệ gần nhất.</div>}
+        {hasError && <div className="field-error">Invalid fields use their last valid values.</div>}
         <div>
-          <b>Phương án {scenario}.</b> Giá trị hiện tại ròng (net present value, NPV) trước thuế là
-          tổng giá trị hiện tại (PV) của các dòng tiền (CF) từ năm 0 đến năm 5. Vốn đầu tư chi ngay
-          ở năm 0 nên không cần chiết khấu.
+          <b>Scenario {scenario}.</b> Pre-tax net present value (NPV) is the sum of the present
+          values (PV) of cash flows (CF) from Year 0 to Year 5. The initial investment occurs in
+          Year 0, so it needs no discounting.
         </div>
         <DiscountExercise {...exercise} />
         <div className="npv-example">
           <b>
-            Năm {selected.year} · Chiết khấu {rate}%/năm
+            Year {selected.year} · Discount rate {rate}%/year
           </b>
           <div>
-            PV = CF ÷ (1 + tỷ lệ chiết khấu)<sup>số năm</sup>
+            PV = CF ÷ (1 + discount rate)<sup>year</sup>
           </div>
           <div>
             {millions(selected.cashFlowUsd)} ÷ (1 + {rate}%)<sup>{selected.year}</sup> ≈{' '}
-            <b>{millions(selected.presentValueUsd)} triệu USD</b>
+            <b>{millions(selected.presentValueUsd)} million USD</b>
           </div>
         </div>
         <table className="npv-table">
-          <caption>Dòng tiền trước thuế · Triệu USD</caption>
+          <caption>Pre-tax cash flow · Million USD</caption>
           <thead>
             <tr>
-              <th scope="col">Năm</th>
-              <th scope="col">Dòng tiền (CF)</th>
-              <th scope="col">Giá trị hiện tại (PV)</th>
+              <th scope="col">Year</th>
+              <th scope="col">Cash flow (CF)</th>
+              <th scope="col">Present value (PV)</th>
             </tr>
           </thead>
           <tbody>
@@ -67,7 +69,7 @@ export function NpvExplanation({ project, selected, hasError, scenario, exercise
               <tr key={year} className={year === selected.year ? 'active' : ''}>
                 <th scope="row" aria-current={year === selected.year ? 'true' : undefined}>
                   {year}
-                  {year === 0 && ' · Vốn'}
+                  {year === 0 && ' · Capital'}
                 </th>
                 <td>{millions(cashFlowUsd)}</td>
                 <td>{millions(presentValueUsd)}</td>
@@ -76,27 +78,27 @@ export function NpvExplanation({ project, selected, hasError, scenario, exercise
           </tbody>
           <tfoot>
             <tr>
-              <th scope="row">Tổng</th>
+              <th scope="row">Total</th>
               <td>{millions(totalCashFlowUsd)}</td>
               <td>{millions(npvUsd)}</td>
             </tr>
           </tfoot>
         </table>
         <div className="npv-result">
-          NPV trước thuế <b>{number(npvUsd, 2)} USD</b>
+          Pre-tax NPV <b>{number(npvUsd, 2)} USD</b>
         </div>
         <div>
           {assumptions.discount_rate_pct === 0
-            ? 'Ở 0%, PV từng năm bằng CF nên NPV bằng tổng dòng tiền chưa chiết khấu.'
-            : 'Với cùng một khoản thu, nhận càng muộn thì PV càng thấp. Đổi riêng tỷ lệ chiết khấu chỉ làm thay đổi PV và NPV, còn sản lượng và dòng tiền giữ nguyên.'}
+            ? 'At 0%, PV equals CF each year, so NPV equals total undiscounted cash flow.'
+            : 'The later you receive a payment, the lower its PV. Changing only the discount rate affects PV and NPV while production and cash flows stay the same.'}
         </div>
         <div className="npv-closure">
-          <b>Năm {last.year}</b> · Trừ chi phí đóng mỏ một lần sau chi phí vận hành.
+          <b>Year {last.year}</b> · Deduct closure cost once, after operating cost.
           <br />
           {millions(last.revenueUsd)} − {millions(last.operatingCostUsd)} −{' '}
-          {millions(last.closureCostUsd)} ≈ <b>{millions(last.cashFlowUsd)} triệu USD</b>
+          {millions(last.closureCostUsd)} ≈ <b>{millions(last.cashFlowUsd)} million USD</b>
         </div>
-        <small>Các tổng được tính từ số chưa làm tròn.</small>
+        <small>Totals use unrounded values.</small>
       </div>
     </Dialog>
   )

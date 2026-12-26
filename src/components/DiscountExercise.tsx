@@ -21,8 +21,8 @@ function Result({ trial, comparison }: { trial: Trial; comparison?: Comparison }
   if (!comparison || !alternative)
     return (
       <div>
-        Ở 0%, mỗi dòng tiền (CF) giữ nguyên giá trị khi quy về năm 0 (PV). Cộng cả vốn năm 0, NPV
-        của A bằng tổng CF là <b>{usd(zero)} USD</b>.
+        At 0%, each cash flow (CF) equals its present value (PV). Including the Year 0 investment, A
+        has a total cash flow and NPV of <b>{usd(zero)} USD</b>.
       </div>
     )
 
@@ -40,31 +40,32 @@ function Result({ trial, comparison }: { trial: Trial; comparison?: Comparison }
   return (
     <>
       <div>
-        Ở 0%, PV từng năm bằng dòng tiền (CF). <b>ΔNPV = tổng CF của B − tổng CF của A.</b>{' '}
+        At 0%, each year’s PV equals its cash flow (CF).{' '}
+        <b>ΔNPV = total CF of B − total CF of A.</b>{' '}
         {atCent(zero)
-          ? 'Hai tổng khác nhau nên chênh lệch vẫn còn.'
-          : 'Hai tổng bằng nhau đến cent nên hai NPV bằng nhau ở mức này.'}
+          ? 'The totals differ, so the difference in NPV remains.'
+          : 'The totals match to the cent, so both NPVs are equal at this rate.'}
       </div>
       {timing && (
         <div>
-          Dòng tiền của B tăng {usd(Math.abs(first.cash.delta))} USD ở năm{' '}
-          {first.cash.delta > 0 ? first.year : last.year} và giảm đúng khoản đó ở năm{' '}
-          {first.cash.delta < 0 ? first.year : last.year}. Ở {quantity(referenceRate)}%/năm, chênh
-          lệch PV năm {first.year} và {last.year} lần lượt là {deltaPV(first.year)} và{' '}
-          {deltaPV(last.year)} USD. Khoản thu sớm có giá trị hiện tại cao hơn.
+          Cash flow in B rises by {usd(Math.abs(first.cash.delta))} USD in Year{' '}
+          {first.cash.delta > 0 ? first.year : last.year} and falls by the same amount in Year{' '}
+          {first.cash.delta < 0 ? first.year : last.year}. At {quantity(referenceRate)}%/year, the
+          changes in PV for Years {first.year} and {last.year} are {deltaPV(first.year)} and{' '}
+          {deltaPV(last.year)} USD, respectively. Earlier receipts have a higher present value.
         </div>
       )}
       {wasteOnly && (
         <div>
-          Tổng quặng và Cu chứa giữ nguyên. B bóc {totals.waste.delta < 0 ? 'ít' : 'nhiều'} hơn{' '}
-          {quantity(Math.abs(totals.waste.delta))} t đất đá. Với giá khai thác{' '}
-          {quantity(base.assumptions.mining_cost_usd_per_t_moved)} USD/t, chi phí khai thác{' '}
-          {totals.waste.delta < 0 ? 'giảm' : 'tăng'} {usd(Math.abs(zero))} USD.
+          Total ore and contained copper are unchanged. B strips{' '}
+          {quantity(Math.abs(totals.waste.delta))} t {totals.waste.delta < 0 ? 'less' : 'more'}{' '}
+          waste. At a mining cost of {quantity(base.assumptions.mining_cost_usd_per_t_moved)} USD/t,
+          mining costs {totals.waste.delta < 0 ? 'fall by' : 'rise by'} {usd(Math.abs(zero))} USD.
         </div>
       )}
       <small>
-        Giữ nguyên hoặc giảm lượng bóc chưa chắc đủ để tiếp cận quặng. Cần kiểm tra trình tự khai
-        thác.
+        Check the mining sequence. Keeping waste stripping fixed or reducing it may leave ore
+        inaccessible.
       </small>
     </>
   )
@@ -78,8 +79,8 @@ function Exercise({ a, comparison, issues }: ExerciseProps) {
   const { referenceRate, base, alternative, before, zero, answer } = trial
   const rate = quantity(referenceRate) + '%'
   const choices = comparison
-    ? ['B thấp hơn', 'Bằng nhau', 'B cao hơn']
-    : ['Giảm', 'Không đổi', 'Tăng']
+    ? ['B is lower', 'Equal', 'B is higher']
+    : ['Decreases', 'Unchanged', 'Increases']
   const warnings = [
     ...a.capacityViolations.map((v) => 'A · ' + violationLabel(v)),
     ...(alternative?.capacityViolations.map((v) => 'B · ' + violationLabel(v)) ?? []),
@@ -87,24 +88,25 @@ function Exercise({ a, comparison, issues }: ExerciseProps) {
   return (
     <div className="discount-trial">
       <div>
-        Bài tập giữ nguyên dự án và CSV ở mức {quantity(a.assumptions.discount_rate_pct)}%/năm.
-        {!a.assumptions.discount_rate_pct && ' Dùng 10% làm mốc minh họa.'}
+        This exercise keeps the project and CSV at {quantity(a.assumptions.discount_rate_pct)}
+        %/year.
+        {!a.assumptions.discount_rate_pct && ' The example uses 10% for comparison.'}
       </div>
       {issues.length > 0 && (
-        <div className="field-error">
-          Dùng giá trị hợp lệ gần nhất của ô có lỗi · {issues.join(', ')}.
-        </div>
+        <div className="field-error">Using the last valid values for {issues.join(', ')}.</div>
       )}
       {warnings.length > 0 && (
-        <div className="limit-note">Vượt công suất · Chỉ để tham khảo. {warnings.join('. ')}.</div>
+        <div className="limit-note">
+          Capacity exceeded · For reference only. {warnings.join('. ')}.
+        </div>
       )}
       <table>
-        <caption>NPV trước thuế · USD</caption>
+        <caption>Pre-tax NPV · USD</caption>
         <thead>
           <tr>
-            <th scope="col">Lịch</th>
-            <th scope="col">{rate}/năm</th>
-            <th scope="col">0%/năm</th>
+            <th scope="col">Schedule</th>
+            <th scope="col">{rate}/year</th>
+            <th scope="col">0%/year</th>
           </tr>
         </thead>
         <tbody>
@@ -134,8 +136,8 @@ function Exercise({ a, comparison, issues }: ExerciseProps) {
       <fieldset disabled={revealed}>
         <legend>
           {comparison
-            ? 'Ở 0%, NPV của B so với A thế nào?'
-            : 'Ở 0%, NPV của A thay đổi thế nào so với mức ' + rate + '?'}
+            ? 'At 0%, how does the NPV of B compare with A?'
+            : 'At 0%, how does the NPV of A change compared with ' + rate + '?'}
         </legend>
         <div>
           {choices.map((label, index) => (
@@ -159,18 +161,20 @@ function Exercise({ a, comparison, issues }: ExerciseProps) {
         {revealed ? (
           <>
             <RotateCcw size={16} />
-            {a.assumptions.discount_rate_pct ? 'Quay lại mức ' + rate : 'Thử lại'}
+            {a.assumptions.discount_rate_pct ? 'Back to ' + rate : 'Try again'}
           </>
         ) : (
-          'Thử chiết khấu 0%'
+          'Try a 0% discount rate'
         )}
       </button>
       <div role="status">
         {revealed && (
           <>
             <b>
-              {prediction === answer ? 'Bạn đoán đúng.' : 'Kết quả khác dự đoán.'}{' '}
-              {comparison ? 'B − A' : 'NPV A'} ở 0% là {usd(zero, !!comparison)} USD.
+              {prediction === answer
+                ? 'You predicted correctly.'
+                : 'The result differs from your prediction.'}{' '}
+              {comparison ? 'B − A' : 'NPV A'} at 0% is {usd(zero, !!comparison)} USD.
             </b>
             <Result trial={trial} comparison={comparison} />
           </>
@@ -178,8 +182,8 @@ function Exercise({ a, comparison, issues }: ExerciseProps) {
       </div>
       {!comparison && (
         <small>
-          Để so sánh hai lịch, đóng ngăn, chọn <b>Tạo B từ A</b> rồi thử chuyển quặng. Với mẫu An
-          Sơn, chuyển 400.000 tấn từ năm 4 lên năm 1.
+          To compare schedules, close this dialog, select <b>Create B from A</b> and try an ore
+          transfer. In the An Son sample, move 400,000 t from Year 4 to Year 1.
         </small>
       )}
     </div>
@@ -191,7 +195,7 @@ export function DiscountExercise(props: ExerciseProps) {
   return (
     <div className="discount">
       <button className="trial-toggle" aria-expanded={open} onClick={() => setOpen(!open)}>
-        Bài tập · Chiết khấu 0% <ChevronDown size={18} />
+        Exercise · 0% discount rate <ChevronDown size={18} />
       </button>
       {open && <Exercise {...props} />}
     </div>

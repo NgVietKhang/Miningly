@@ -8,20 +8,20 @@ export function DraftResults({ project, selected }: Results) {
   return (
     <div className="draft-results" aria-live="polite" aria-atomic="true">
       <span>
-        NPV dự án{' '}
+        Project NPV{' '}
         <strong>
-          {millions(project.npvUsd)} <small>triệu USD</small>
+          {millions(project.npvUsd)} <small>million USD</small>
         </strong>
       </span>
       <span>
-        Dòng tiền năm {selected.year}{' '}
+        Cash flow for Year {selected.year}{' '}
         <strong>
-          {millions(selected.cashFlowUsd)} <small>triệu USD</small>
+          {millions(selected.cashFlowUsd)} <small>million USD</small>
         </strong>
       </span>
       {project.capacityViolations.length > 0 && (
         <span className="limit-note">
-          <TriangleAlert size={15} /> Vượt công suất · Chỉ tham khảo
+          <TriangleAlert size={15} /> Capacity exceeded · For reference only
           <span className="sr-only">
             {project.capacityViolations.map(violationLabel).join('. ')}
           </span>
@@ -38,9 +38,9 @@ export function CapacityNotice({ project, onReview }: NoticeProps) {
   return (
     <div className="capacity-notice">
       <strong>
-        <TriangleAlert size={17} /> Vượt công suất
+        <TriangleAlert size={17} /> Capacity exceeded
       </strong>
-      <span>Giữ nguyên sản lượng. Kết quả tài chính chỉ để tham khảo.</span>
+      <span>Production is unchanged. Financial results are for reference only.</span>
       <ul>
         {project.capacityViolations.map((violation) => (
           <li key={violation.year + violation.type}>
@@ -57,7 +57,8 @@ export function CapacityNotice({ project, onReview }: NoticeProps) {
         ))}
       </ul>
       <span>
-        Chọn cảnh báo mỏ để sửa đất đá bóc, cảnh báo tuyển để sửa quặng. Mỏ tính cả quặng và đất đá.
+        Select a mine warning to edit waste or a plant warning to edit ore. Mine capacity covers
+        both ore and waste.
       </span>
     </div>
   )

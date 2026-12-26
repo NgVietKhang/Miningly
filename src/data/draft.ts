@@ -37,20 +37,21 @@ export function isTonnes(field: Target['field']) {
 
 export function parseField(field: Target['field'], text: string): number | string {
   const raw = text.trim()
-  if (!raw) return 'Cần nhập số.'
-  if (raw.startsWith('-')) return 'Nhập số không âm.'
-  if (isTonnes(field) && !/^\d+$/.test(raw)) return 'Nhập số tấn nguyên, liền chữ số.'
-  if (!/^\d+([.,]\d+)?$/.test(raw)) return 'Nhập số như 0,65 hoặc 0.65.'
+  if (!raw) return 'Enter a number.'
+  if (raw.startsWith('-')) return 'Enter a nonnegative number.'
+  if (isTonnes(field) && !/^\d+$/.test(raw)) return 'Enter whole tonnes using digits only.'
+  if (!/^\d+([.,]\d+)?$/.test(raw)) return 'Enter a number such as 0.65 or 0,65.'
 
   const value = Number(raw.replace(',', '.'))
-  if (value > Number.MAX_SAFE_INTEGER) return 'Số quá lớn để tính chính xác.'
+  if (value > Number.MAX_SAFE_INTEGER)
+    return 'This number is too large for an accurate calculation.'
   if ((field === 'cu_grade_pct' || field === 'cu_recovery_pct') && value > 100)
-    return 'Nhập từ 0 đến 100%.'
+    return 'Enter a value from 0 to 100%.'
   if (
     (field === 'mining_capacity_t_per_year' || field === 'plant_capacity_t_per_year') &&
     value === 0
   )
-    return 'Công suất phải lớn hơn 0.'
+    return 'Capacity must be greater than 0.'
   return value
 }
 

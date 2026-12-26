@@ -1,4 +1,5 @@
 .copy-plan {
+  white-space: nowrap;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -15,6 +16,7 @@
   background: #ffa868;
 }
 .copy-plan span {
+  white-space: normal;
   border-left: 1px solid #10362f70;
   padding-left: 10px;
   font-size: 13px;
@@ -303,6 +305,10 @@
   }
   .transfer-capacity button {
     justify-self: start;
+    /* Keep the focused warning in view at 200% zoom. */
+    max-width: 48vw;
+    text-align: left;
+    text-wrap: balance;
   }
 }
 

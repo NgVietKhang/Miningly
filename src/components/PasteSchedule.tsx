@@ -1,3 +1,4 @@
+import { fieldText } from './format'
 import { useState } from 'react'
 import { ClipboardPaste, TriangleAlert } from 'lucide-react'
 import csv from '../../examples/miningly-cu-5y.csv?raw'
@@ -25,9 +26,9 @@ function PasteForm({ scenario, inputs, apply }: Props) {
     <form method="dialog" className="paste-form">
       <div className="paste-entry">
         <div className="paste-label">
-          <label htmlFor="paste-data">Lịch 5 năm</label>
+          <label htmlFor="paste-data">Five-year schedule</label>
           <button type="button" onClick={() => setText(example)}>
-            Thử mẫu An Sơn
+            Try the An Son sample
           </button>
         </div>
         <textarea
@@ -38,18 +39,18 @@ function PasteForm({ scenario, inputs, apply }: Props) {
           wrap="off"
           aria-describedby="paste-guide paste-feedback"
           aria-invalid={errors.length > 0}
-          placeholder="Dán 4 cột từ Excel…"
+          placeholder="Paste four columns from Excel…"
           value={text}
           onChange={(event) => setText(event.target.value)}
         />
         <p id="paste-guide">
-          Dán 5 dòng cách cột bằng Tab, có thể kèm tiêu đề{' '}
-          <code>year, ore_t, waste_t, cu_grade_pct</code>. Nhập tấn nguyên liền chữ số. 0,65 hoặc
-          0.65 nghĩa là 0,65% Cu.
+          Paste five tab-separated rows. You can include the header{' '}
+          <code>year, ore_t, waste_t, cu_grade_pct</code>. Enter whole tonnes using digits only.
+          Both 0.65 and 0,65 mean 0.65% Cu.
         </p>
       </div>
       <div className="paste-preview">
-        <h3>Xem trước · Phương án {scenario}</h3>
+        <h3>Preview · Scenario {scenario}</h3>
         <div id="paste-feedback" aria-live="polite">
           {errors.length > 0 && (
             <ul className="paste-errors">
@@ -58,15 +59,15 @@ function PasteForm({ scenario, inputs, apply }: Props) {
               ))}
             </ul>
           )}
-          {!text && <p>Năm · Quặng (t) · Đất đá (t) · Hàm lượng Cu (%)</p>}
+          {!text && <p>Year · Ore mined (t) · Waste stripped (t) · Copper grade (% Cu)</p>}
           {schedule && preview && warnings && (
             <>
-              <table aria-label={`Lịch mới của phương án ${scenario}`}>
+              <table aria-label={`New schedule for Scenario ${scenario}`}>
                 <thead>
                   <tr>
-                    <th scope="col">Năm</th>
-                    <th scope="col">Quặng (t)</th>
-                    <th scope="col">Đất đá (t)</th>
+                    <th scope="col">Year</th>
+                    <th scope="col">Ore (t)</th>
+                    <th scope="col">Waste (t)</th>
                     <th scope="col">Cu (%)</th>
                   </tr>
                 </thead>
@@ -76,30 +77,25 @@ function PasteForm({ scenario, inputs, apply }: Props) {
                       <th scope="row">{row.year}</th>
                       <td>{number(row.ore_t)}</td>
                       <td>{number(row.waste_t)}</td>
-                      <td>
-                        {row.cu_grade_pct.toLocaleString('vi-VN', {
-                          minimumFractionDigits: 2,
-                          maximumFractionDigits: 20,
-                        })}
-                      </td>
+                      <td>{fieldText(row.cu_grade_pct, false, undefined, 2)}</td>
                     </tr>
                   ))}
                 </tbody>
               </table>
               <div className="paste-result">
-                NPV trước thuế <b>{number(preview.npvUsd, 2)} USD</b>
+                Pre-tax NPV <b>{number(preview.npvUsd, 2)} USD</b>
               </div>
               {warnings.length ? (
                 <div className="paste-warnings">
                   <b>
-                    <TriangleAlert size={16} /> Vượt công suất · Chỉ để tham khảo
+                    <TriangleAlert size={16} /> Capacity exceeded · For reference only
                   </b>
                   {warnings.map((w) => (
                     <div key={w.year + w.type}>{violationLabel(w)}</div>
                   ))}
                 </div>
               ) : (
-                <p>Cả 5 năm đều đạt công suất mỏ và tuyển.</p>
+                <p>Within annual capacity limits for all five years.</p>
               )}
             </>
           )}
@@ -107,17 +103,17 @@ function PasteForm({ scenario, inputs, apply }: Props) {
       </div>
       <div className="paste-actions">
         <p>
-          Chỉ thay lịch {scenario}, giữ giả định chung.{' '}
-          {scenario === 'B' && 'Đặt lại lần chuyển về 0 tấn. '}Có thể hoàn tác một lần.
+          Replace only schedule {scenario} and keep the shared assumptions.{' '}
+          {scenario === 'B' && 'Reset the transfer to 0 t. '}You can undo this once.
         </p>
-        <button type="submit">Hủy</button>
+        <button type="submit">Cancel</button>
         <button
           type="submit"
           className="primary-button"
           disabled={!schedule}
           onClick={() => schedule && apply(schedule)}
         >
-          Áp dụng cho {scenario}
+          Apply to {scenario}
         </button>
       </div>
     </form>
@@ -129,11 +125,11 @@ export function PasteSchedule(props: Props) {
     <Dialog
       lazy
       className="outline-button paste-open"
-      title={`Dán từ Excel · ${props.scenario}`}
+      title={`Paste from Excel · ${props.scenario}`}
       trigger={
         <>
           <ClipboardPaste size={17} />
-          Dán từ Excel
+          Paste from Excel
         </>
       }
     >

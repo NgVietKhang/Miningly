@@ -1,5 +1,4 @@
 import type { AnnualResult, CalculatedProject, CapacityViolation } from '../domain/production'
-import type { EconomicAssumptions } from '../domain/project'
 import { assumptionGroups } from './assumptions'
 import type { Comparison, Scenarios } from './scenarios'
 
@@ -26,19 +25,6 @@ export function exportIssues({ a, b }: Scenarios) {
 
 export const sourceLabel = (imported: boolean) =>
   imported ? 'Imported schedule' : 'An Son Copper Mine · Synthetic data'
-
-const assumptionLabels: Record<keyof EconomicAssumptions, [string, string]> = {
-  mining_capacity_t_per_year: ['Mine capacity', 't/year'],
-  plant_capacity_t_per_year: ['Plant capacity', 't/year'],
-  cu_recovery_pct: ['Recovery', '%'],
-  cu_price_usd_per_t: ['Copper price', 'USD/t Cu'],
-  mining_cost_usd_per_t_moved: ['Mining cost', 'USD/t moved'],
-  processing_cost_usd_per_t_ore: ['Processing cost', 'USD/t ore'],
-  fixed_cost_usd_per_year: ['Fixed cost', 'USD/year'],
-  initial_capex_usd: ['Initial capital expenditure (Year 0)', 'USD'],
-  closure_cost_usd: ['Closure cost (end of Year 5)', 'USD'],
-  discount_rate_pct: ['Real discount rate', '%/year'],
-}
 
 const ore = 'Ore mined'
 const waste = 'Waste stripped'
@@ -172,8 +158,7 @@ export function projectCsv({ a, comparison, imported }: Report, decimal: Decimal
     ],
   ]
   for (const { fields } of assumptionGroups) {
-    for (const [key] of fields) {
-      const [label, unit] = assumptionLabels[key]
+    for (const [key, label, unit] of fields) {
       rows.push([
         'Shared assumptions',
         label,

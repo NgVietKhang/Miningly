@@ -6,32 +6,29 @@ import './pit-map.css'
 const points = [
   {
     id: 'bench',
-    name: 'Tầng khai thác',
-    term: 'Bench',
-    text: 'Bờ mỏ được chia thành nhiều bậc. Mỗi tầng tạo mặt bằng cho thiết bị khoan, xúc và vận tải. Chiều cao tầng và chiều rộng mặt tầng phụ thuộc vào địa chất và thiết bị sử dụng.',
+    name: 'Bench',
+    text: 'Benches divide the pit wall into steps. Each provides a working surface for drilling, loading and hauling. Geology and equipment influence bench height and width.',
   },
   {
     id: 'road',
-    name: 'Đường vận tải',
-    term: 'Haul road',
-    text: 'Xe tải đi theo tuyến đường nối các tầng để đưa quặng đến nhà máy và đất đá ra bãi thải. Khi mỏ xuống sâu, quãng đường vận tải thường dài hơn. Mô hình mẫu dùng đơn giá khai thác cố định cho mỗi tấn vật liệu.',
+    name: 'Haul road',
+    text: 'Trucks use this road to carry ore to the plant and waste to the dump. Haul distances usually increase as the pit deepens. The sample assumes a constant mining cost per tonne moved.',
   },
   {
     id: 'floor',
-    name: 'Đáy moong',
-    term: 'Pit floor',
-    text: 'Đây là phần thấp nhất của moong tại một thời điểm khai thác. Muốn tiếp cận quặng ở sâu hơn, mỏ cần bóc đất đá phía trên và duy trì đường xuống an toàn.',
+    name: 'Pit floor',
+    text: 'The pit floor is the lowest working surface at a given stage of mining. To reach deeper ore, miners must strip the overlying waste and maintain a safe route down.',
   },
 ]
 
 export function PitMap() {
   return (
-    <figure className="pit-map" aria-label="Sơ đồ minh họa mỏ lộ thiên">
+    <figure className="pit-map" aria-label="Open-pit mine illustration">
       <img
         src={image}
         width="1536"
         height="1024"
-        alt="Minh họa mỏ đồng lộ thiên với các tầng và tuyến xe tải xuống đáy moong"
+        alt="Open-pit copper mine with benches and a haul road leading to the pit floor"
         fetchPriority="high"
       />
       <div className="survey" aria-hidden="true" />
@@ -67,12 +64,11 @@ export function PitMap() {
               </>
             }
           >
-            <span className="eyebrow">{point.term}</span>
             <p>{point.text}</p>
           </Dialog>
         </div>
       ))}
-      <figcaption>Hình minh họa</figcaption>
+      <figcaption>Illustration</figcaption>
     </figure>
   )
 }

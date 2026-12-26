@@ -19,7 +19,7 @@ import {
 } from '../components/Scenarios'
 import { usePlanner } from '../data/usePlanner'
 import { ExportCsv } from '../components/ExportCsv'
-import { exportIssues } from '../data/export'
+import { exportIssues, sourceLabel } from '../data/export'
 import { PasteSchedule } from '../components/PasteSchedule'
 import { calculateProject } from '../domain/production'
 import { CapacityNotice } from '../components/DraftResults'
@@ -56,7 +56,7 @@ import '../components/npv.css'
 import '../components/scenarios.css'
 import '../components/comparison.css'
 
-const millionUsd = (usd: number) => `${millions(usd)} triệu USD`
+const millionUsd = (usd: number) => `${millions(usd)} million USD`
 
 function ProjectSummary(
   props: Pick<ProjectView, 'project' | 'selected'> & {
@@ -74,14 +74,14 @@ function ProjectSummary(
       aria-labelledby="npv-title"
     >
       <h2 id="npv-title" className="eyebrow">
-        NPV toàn dự án
+        Project NPV
       </h2>
       <NpvExplanation {...props} />
       <p>
-        Trước thuế <span>Chiết khấu {quantity(project.assumptions.discount_rate_pct)}%/năm</span>
+        Pre-tax <span>Discount rate {quantity(project.assumptions.discount_rate_pct)}%/year</span>
       </p>
       {project.capacityViolations.length > 0 && (
-        <p className="limit-note">Vượt công suất · NPV chỉ để tham khảo</p>
+        <p className="limit-note">Capacity exceeded · NPV for reference only</p>
       )}
       {props.onCopy && <CreateAlternative onCopy={props.onCopy} />}
     </section>
@@ -99,61 +99,61 @@ function YearSummary({ project, selected, selectYear }: ProjectView) {
   return (
     <section
       className="year-summary"
-      aria-label="Chi tiết năm"
+      aria-label="Year details"
       aria-live="polite"
       aria-atomic="true"
     >
       <div className="summary-heading">
-        <h2>Năm {selected.year}</h2>
+        <h2>Year {selected.year}</h2>
         <div className="year-arrows">
-          <button aria-label="Năm trước" onClick={() => step(-1)}>
+          <button aria-label="Previous year" onClick={() => step(-1)}>
             <ChevronLeft size={19} />
           </button>
-          <button aria-label="Năm tiếp theo" onClick={() => step(1)}>
+          <button aria-label="Next year" onClick={() => step(1)}>
             <ChevronRight size={19} />
           </button>
         </div>
       </div>
       <div className="economics">
         <div className="amount">
-          <span>Doanh thu</span>
+          <span>Revenue</span>
           <strong>{millionUsd(selected.revenueUsd)}</strong>
         </div>
         <details>
           <summary className="amount">
             <span>
-              Chi phí vận hành <ChevronDown size={16} />
+              Operating cost <ChevronDown size={16} />
             </span>
             <strong>{millionUsd(selected.operatingCostUsd)}</strong>
           </summary>
           <dl>
             <div>
-              <dt>Khai thác</dt>
+              <dt>Mining cost</dt>
               <dd>{millionUsd(selected.miningCostUsd)}</dd>
             </div>
             <div>
-              <dt>Tuyển quặng</dt>
+              <dt>Processing cost</dt>
               <dd>{millionUsd(selected.processingCostUsd)}</dd>
             </div>
             <div>
-              <dt>Cố định</dt>
+              <dt>Fixed cost</dt>
               <dd>{millionUsd(selected.fixedCostUsd)}</dd>
             </div>
           </dl>
         </details>
         <div className="amount">
-          <span>Chi phí đóng mỏ</span>
+          <span>Closure cost</span>
           <strong>{millionUsd(selected.closureCostUsd)}</strong>
         </div>
         <div className="cash-flow">
-          <span>Dòng tiền trước thuế</span>
+          <span>Pre-tax cash flow</span>
           <strong>
-            {millions(selected.cashFlowUsd)} <small>triệu USD</small>
+            {millions(selected.cashFlowUsd)} <small>million USD</small>
           </strong>
         </div>
         {warning && (
           <p className="limit-note">
-            <TriangleAlert size={15} /> Dòng tiền năm {selected.year} chỉ để tham khảo
+            <TriangleAlert size={15} /> Cash flow for Year {selected.year} for reference only
           </p>
         )}
       </div>
@@ -167,7 +167,7 @@ function ProductionSummary({ selected }: Pick<ProjectView, 'selected'>) {
       <div className="yield">
         <MaterialIcon metric="cu_grade_pct" />
         <div>
-          <h2 id="output-title">Đồng thu hồi · Năm {selected.year}</h2>
+          <h2 id="output-title">Recovered copper · Year {selected.year}</h2>
           <strong>
             {quantity(selected.recoveredCuT)} <small>t Cu</small>
           </strong>
@@ -175,27 +175,27 @@ function ProductionSummary({ selected }: Pick<ProjectView, 'selected'>) {
       </div>
       <dl>
         <div>
-          <dt>Quặng khai thác</dt>
+          <dt>Ore mined</dt>
           <dd>{number(selected.ore_t)} t</dd>
         </div>
         <div>
-          <dt>Đất đá bóc</dt>
+          <dt>Waste stripped</dt>
           <dd>{number(selected.waste_t)} t</dd>
         </div>
         <div>
-          <dt>Tổng khai thác</dt>
+          <dt>Total material moved</dt>
           <dd>{number(selected.movedT)} t</dd>
         </div>
         <div>
-          <dt>Hệ số bóc</dt>
+          <dt>Stripping ratio</dt>
           <dd>{formatStrippingRatio(selected.strippingRatio)}</dd>
         </div>
         <div>
-          <dt>Hàm lượng Cu</dt>
+          <dt>Copper grade</dt>
           <dd>{quantity(selected.cu_grade_pct, 2)}%</dd>
         </div>
         <div>
-          <dt>Đồng trong quặng</dt>
+          <dt>Contained copper</dt>
           <dd>{quantity(selected.containedCuT)} t Cu</dd>
         </div>
       </dl>
@@ -276,10 +276,10 @@ export function Planner({ year, selectYear }: Pick<ProjectView, 'selectYear'> & 
         if (state.b) returnToComparison()
         else document.getElementById('plan-title')?.focus()
       }}
-      title={last ? 'Hoàn tác · ' + last.label + ' (Ctrl/⌘ + Z)' : 'Chưa có chỉnh sửa'}
+      title={last ? 'Undo · ' + last.label + ' (Ctrl/⌘ + Z)' : 'No edits yet'}
       aria-description={last?.label}
     >
-      <Undo2 size={16} /> Hoàn tác
+      <Undo2 size={16} /> Undo
     </button>
   )
   const { a, b, active } = state
@@ -291,7 +291,7 @@ export function Planner({ year, selectYear }: Pick<ProjectView, 'selectYear'> & 
       : comparison.b
     : calculateProject(a.inputs)
   const imported = state.imported[active]
-  const project = imported ? { ...calculated, name: 'Dự án của bạn' } : calculated
+  const project = imported ? { ...calculated, name: 'Your project' } : calculated
   const selected = project.schedule.find((plan) => plan.year === year) ?? project.schedule[0]
   const props = { project, selected, selectYear, scenario: active }
   const pendingField = useRef<Target | null>(null)
@@ -315,13 +315,13 @@ export function Planner({ year, selectYear }: Pick<ProjectView, 'selectYear'> & 
   const issues = exportIssues(state)
   const comparisonError = issues.length > 0
   const copy = () =>
-    setHistory(b ? record(history, copyA(state), 'Trả B về A') : { current: copyA(state) })
+    setHistory(b ? record(history, copyA(state), 'Reset B to A') : { current: copyA(state) })
   const select = (active: 'A' | 'B') =>
     setHistory((h) => ({ ...h, current: { ...h.current, active } }))
   const editor = {
     draft,
     onEdit(target: Target, text: string) {
-      const label = target.year ? `Lịch ${active} · Năm ${target.year}` : 'Giả định chung'
+      const label = target.year ? `Schedule ${active} · Year ${target.year}` : 'Shared assumptions'
       setHistory((h) => record(h, editScenario(h.current, target, text), label, fieldId(target)))
     },
   }
@@ -348,7 +348,7 @@ export function Planner({ year, selectYear }: Pick<ProjectView, 'selectYear'> & 
         finishEdit()
       }}
     >
-      <title>{`Planner · ${project.name} | Miningly`}</title>
+      <title>{`Planner · ${sourceLabel(imported)} | Miningly`}</title>
       <header className="planner-header">
         <Contours />
         <div className="container">
@@ -362,18 +362,16 @@ export function Planner({ year, selectYear }: Pick<ProjectView, 'selectYear'> & 
             <div>
               <div className="project-title">
                 <h1>{project.name}</h1>
-                <SampleLabel
-                  label={imported ? 'Lịch từ Excel' : original ? undefined : 'Từ mẫu An Sơn'}
-                />
+                <SampleLabel label={imported ? sourceLabel(true) : undefined} />
               </div>
               <p className="project-subtitle">
-                Mỏ lộ thiên <span>·</span> 5 năm <span>·</span>
+                Open-pit mine <span>·</span> 5 years <span>·</span>
                 {b ? (
-                  <strong>Phương án {active}</strong>
+                  <strong>Scenario {active}</strong>
                 ) : !original ? (
-                  <strong>A · Bản nháp đã sửa</strong>
+                  <strong>A · Edited draft</strong>
                 ) : (
-                  'Phương án gốc A'
+                  'Baseline A'
                 )}
               </p>
             </div>
@@ -384,7 +382,7 @@ export function Planner({ year, selectYear }: Pick<ProjectView, 'selectYear'> & 
                   inputs={a.inputs}
                   apply={(schedule) =>
                     setHistory((h) =>
-                      record(h, replaceSchedule(h.current, schedule), 'Dán lịch ' + active),
+                      record(h, replaceSchedule(h.current, schedule), 'Paste schedule ' + active),
                     )
                   }
                 />
@@ -395,14 +393,15 @@ export function Planner({ year, selectYear }: Pick<ProjectView, 'selectYear'> & 
               </div>
               <div role="status" className="save-state">
                 {warning
-                  ? warning + ' Tạm ngừng lưu. Khôi phục mẫu A để xóa bản cũ và thử lại.'
+                  ? warning +
+                    ' Saving paused. Restore sample A to delete the old project and try again.'
                   : failure
-                    ? 'Chưa lưu. ' + failure
+                    ? 'Not saved. ' + failure
                     : comparisonError
-                      ? 'Chỉ tự lưu số hợp lệ gần nhất.'
+                      ? 'Only the last valid values are saved.'
                       : original
-                        ? 'Tự lưu khi chỉnh sửa'
-                        : 'Đã lưu trên trình duyệt này'}
+                        ? 'Autosaves as you edit'
+                        : 'Saved in this browser'}
               </div>
             </div>
           </div>
@@ -436,7 +435,7 @@ export function Planner({ year, selectYear }: Pick<ProjectView, 'selectYear'> & 
                 record(
                   h,
                   { ...h.current, b },
-                  group ? 'Chuyển quặng' : 'Đổi năm chuyển quặng',
+                  group ? 'Ore transfer' : 'Change transfer years',
                   group,
                 ),
               )
@@ -466,7 +465,7 @@ export function Planner({ year, selectYear }: Pick<ProjectView, 'selectYear'> & 
           action={
             b ? (
               <button className="back-to-comparison" onClick={returnToComparison}>
-                <ArrowUp size={16} /> Về so sánh A/B
+                <ArrowUp size={16} /> Back to A/B comparison
               </button>
             ) : (
               undoButton
@@ -478,9 +477,9 @@ export function Planner({ year, selectYear }: Pick<ProjectView, 'selectYear'> & 
       <footer className="container">
         <Link className="text-link" to={`/?year=${selected.year}`}>
           <ArrowLeft size={17} />
-          Về trang chủ
+          Back to home
         </Link>
-        <span>Chỉ lưu một dự án trên trình duyệt này. Xóa dữ liệu trang sẽ mất bản lưu.</span>
+        <span>This browser stores one project. Clearing site data deletes it.</span>
       </footer>
     </div>
   )
