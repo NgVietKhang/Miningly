@@ -1,4 +1,9 @@
 import { Fragment, useState, type KeyboardEvent } from 'react'
+import { alreadyApplied, canApply, type Move } from '../data/applyTransfer'
+import { sourceLabel } from '../data/export'
+import type { Scenarios } from '../data/scenarios'
+import { violationLabel } from './capacity'
+import { Dialog } from './shared'
 import { sampleProject } from '../data/sample'
 import { timingSample, trials } from '../data/timing'
 import {
@@ -13,9 +18,8 @@ import { money, percent, quantity, tonnes, usd } from './format'
 import { navigateChoices } from './choices'
 
 type Results = Extract<TransferSearch, { ok: true }>
-type Move = Extract<TransferCandidate, { kind: 'transfer' }>
 type Pair = Move | Results['blocked'][number]
-type Props = { result: Results; project: MineProject; hasB: boolean }
+type Props = { result: Results; state: Scenarios; apply: (move: Move) => void }
 
 const route = (p: Pick<Pair, 'fromYear' | 'toYear'>) => `Y${p.fromYear} → Y${p.toYear}`
 const choice = (c: TransferCandidate) => (c.kind === 'unchanged' ? 'Keep A' : route(c))
@@ -37,15 +41,17 @@ function status(pair: Pair, result: Results) {
   return pair.deltaNpvUsd > 0 ? 'Gain' : 'No gain'
 }
 
-function Decision({ result, project, hasB }: Props) {
+function Decision({ result, state }: Props) {
+  const project = state.a.inputs
   const { baseline, best, ranked } = result
   const next = ranked[1]
   const rate = project.assumptions.discount_rate_pct
   return (
     <>
       <p className="search-scope">
-        <b>Read only · Baseline A</b> · {percent(rate)} discount rate.{' '}
-        {hasB && 'Scenario B is excluded and stays unchanged.'}
+        <b>Preview · Baseline A</b> · {percent(rate)} discount rate.{' '}
+        {state.b &&
+          'Scenario B is excluded from the search. You can review changes before replacing it.'}
       </p>
       <div className="search-verdict">
         <div>
@@ -199,15 +205,109 @@ function timingReason(move: Move, rate: number) {
     : 'Waiting reduces the present value of this margin.'
 }
 
-function PairDetail({
-  pair,
-  project,
-  result,
-}: {
-  pair: Pair
-  project: MineProject
-  result: Results
-}) {
+function ApplyChoice({ state, move, apply }: Props & { move: Move }) {
+  const { a, b, imported } = state
+  const action = 'Apply to B'
+  if (alreadyApplied(state, move)) return <p>B already uses this transfer from A.</p>
+  if (!b)
+    return (
+      <div className="apply-choice">
+        Create B from A. A stays unchanged.
+        <button
+          className="primary-button"
+          onClick={(event) => {
+            event.currentTarget.closest('dialog')?.close()
+            apply(move)
+          }}
+        >
+          {action}
+        </button>
+      </div>
+    )
+
+  const current = calculateProject({ ...a.inputs, schedule: b.schedule })
+  return (
+    <div className="apply-choice">
+      Preview a new B based on A.
+      <Dialog
+        lazy
+        className="primary-button"
+        title="Replace scenario B?"
+        trigger={action}
+        onClose={(dialog) => {
+          // Rotation can hide the original trigger while the confirmation is open.
+          const search = dialog.closest('.transfer-results')
+          if (
+            !search?.closest('dialog')?.open ||
+            dialog.previousElementSibling?.getClientRects().length
+          )
+            return
+          const buttons = search.querySelectorAll<HTMLButtonElement>('.apply-choice > button')
+          Array.from(buttons)
+            .find((button) => button.getClientRects().length)
+            ?.focus()
+        }}
+      >
+        <p>
+          The new transfer starts from A and replaces all edits and transfers in B. A stays
+          unchanged.
+        </p>
+        <div className="replacement-values">
+          <div>
+            <span>
+              Current B · {sourceLabel(imported.B)}
+              <small>{b.tonnes ? tonnes(b.tonnes) + ' · ' + route(b) : 'No active transfer'}</small>
+            </span>
+            <b>{money(current.npvUsd)}</b>
+          </div>
+          <div>
+            <span>
+              New B · {sourceLabel(imported.A)}
+              <small>
+                {tonnes(move.tonnes)} · {route(move)}
+              </small>
+            </span>
+            <b>{money(move.npvUsd)}</b>
+          </div>
+          <div>
+            <span>Change in pre-tax NPV vs current B</span>
+            <b>{money(move.npvUsd - current.npvUsd, true)}</b>
+          </div>
+        </div>
+        {current.capacityViolations.length > 0 && (
+          <p className="rejected-trial">
+            Current B is for reference only.{' '}
+            {current.capacityViolations.map(violationLabel).join('. ')}.
+          </p>
+        )}
+        <p>
+          New B meets both annual limits. Check ore access separately. Undo is available until your
+          next edit or reload.
+        </p>
+        <div className="replace-actions">
+          <button onClick={(event) => event.currentTarget.closest('dialog')?.close()}>
+            Cancel
+          </button>
+          <button
+            className="primary-button"
+            onClick={(event) => {
+              const confirmation = event.currentTarget.closest('dialog')!
+              confirmation.close()
+              confirmation.parentElement?.closest('dialog')?.close()
+              apply(move)
+            }}
+          >
+            Replace B
+          </button>
+        </div>
+      </Dialog>
+    </div>
+  )
+}
+
+function PairDetail(props: Props & { pair: Pair }) {
+  const { pair, result, state } = props
+  const project = state.a.inputs
   const source = project.schedule.find((r) => r.year === pair.fromYear)!
   const move = 'kind' in pair ? pair : undefined
   const amount = move?.tonnes ?? 0
@@ -257,6 +357,15 @@ function PairDetail({
           <p>
             Pre-tax NPV <b>{money(move.npvUsd)}</b>
           </p>
+          {canApply(result, move) ? (
+            <ApplyChoice {...props} move={move} />
+          ) : (
+            <p>
+              {result.best.kind === 'unchanged'
+                ? 'Keep A under the current assumptions.'
+                : 'This transfer does not improve on A.'}
+            </p>
+          )}
         </>
       ) : (
         <p>No whole tonne can move. Keeping A gives ΔNPV {money(0)}.</p>
@@ -285,7 +394,7 @@ function navigateMatrix(event: KeyboardEvent<HTMLTableElement>) {
 }
 
 export function TransferResults(props: Props) {
-  const { project, result } = props
+  const { result } = props
   const { ranked, blocked, baseline } = result
   const moves = ranked.filter((c): c is Move => c.kind === 'transfer')
   const pairs: Pair[] = [...moves, ...blocked]
@@ -293,7 +402,7 @@ export function TransferResults(props: Props) {
   const [list, setList] = useState(false)
   const current = pairs.find((p) => route(p) === selected)!
   const years = baseline.margins.map((r) => r.year)
-  const detail = <PairDetail pair={current} project={project} result={result} />
+  const detail = <PairDetail {...props} pair={current} />
 
   function pairButton(pair: Pair, matrix: boolean) {
     const label = status(pair, result)

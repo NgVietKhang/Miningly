@@ -67,10 +67,19 @@ interface DialogProps {
   title: string
   headerExtra?: ReactNode
   lazy?: boolean
+  onClose?: (dialog: HTMLDialogElement) => void
   children: ReactNode
 }
 
-export function Dialog({ trigger, className, title, headerExtra, children, lazy }: DialogProps) {
+export function Dialog({
+  trigger,
+  className,
+  title,
+  headerExtra,
+  children,
+  lazy,
+  onClose,
+}: DialogProps) {
   const ref = useRef<HTMLDialogElement>(null)
   const heading = useId()
   const [session, setSession] = useState(0)
@@ -93,7 +102,10 @@ export function Dialog({ trigger, className, title, headerExtra, children, lazy 
         aria-labelledby={heading}
         onClose={(event) => {
           // A queued close event can arrive after the next showModal().
-          if (!event.currentTarget.open) setSession(0)
+          if (!event.currentTarget.open) {
+            setSession(0)
+            onClose?.(event.currentTarget)
+          }
         }}
         onClick={(event) => {
           if (event.target === event.currentTarget) ref.current?.close()

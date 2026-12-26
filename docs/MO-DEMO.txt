@@ -41,10 +41,13 @@ capacity. Try 700000. The mine exceeds its limit by 100,000 t even though
 the plant has 100,000 t remaining. Reject this trial. Meeting both annual
 limits still leaves one question open. Can the mine reach the ore in time?
 
-Choose Find best transfer. The search uses A and leaves B unchanged.
+Choose Find best transfer. Previewing a pair leaves A and B unchanged.
 At 10%, Year 4 to Year 1 leads Year 5 to Year 1 by USD 60,174.73.
 Select either pair in the matrix or ranked list to check the calculation.
-Press Esc to close.
+Select Year 4 to Year 1 and choose Apply to B. Check the change from
+the current B. Cancel or Esc returns to your selection. Choose Replace B
+to start from A and move 600,000 t. B now gains USD 4,313,557.82 over A.
+Undo before your next edit or reload to restore the 700,000 t warning.
 
 Choose Export CSV, select the Excel number format and choose Download CSV.
 With B present, cell J52 gives the change in NPV and E46 gives the Year 1

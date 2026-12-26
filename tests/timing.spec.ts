@@ -108,7 +108,13 @@ test('v1 stays byte-identical through sample edits, undo, CSV, reload, back and 
   await expect(page.locator('.save-state')).toContainText('Reload to restart at 700,000 t')
   await page.getByRole('link', { name: 'Miningly · Home' }).click()
   await expect(page).toHaveURL('/?demo=timing&tonnes=700000&year=4')
-  await button(page, 'Year 3').click()
+  // Planner can still show its chart and table while the router switches to Home.
+  const years = page.getByRole('group', { name: 'Choose operating year' })
+  await expect(years.getByRole('button', { name: 'Year 4', exact: true })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  )
+  await years.getByRole('button', { name: 'Year 3', exact: true }).click()
   await expect(sample(page)).toHaveAttribute('href', trialUrl(700000, 3))
   await page.goBack()
   await expect(amount(page)).toHaveValue('700,000')

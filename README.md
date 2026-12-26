@@ -56,13 +56,24 @@ The article's top link keeps the transfer and year selected on Home. The links i
 
 ### Find the best single transfer
 
-In Planner, choose **Find best transfer**. The read-only view compares keeping A with 20 source and target year pairs under the current assumptions. You can open it even when B exceeds capacity. B stays unchanged. Correct any unfinished entries and any capacity violations in A first.
+In Planner, choose **Find best transfer**. The search compares keeping A with 20 source and target year pairs under the current assumptions. Browsing leaves both plans unchanged, even when B exceeds capacity. Correct any unfinished entries and any capacity violations in A first.
 
 At 10%, compare **Y4 → Y1** with **Y5 → Y1**. Both can move 600,000 t. Year 5 brings cash forward by one more year, but Year 4 contributes USD 31.80/t against USD 24.60/t. Year 4 wins by **USD 60,174.73**. Select a pair to inspect its limits and calculation. On a phone, use the ranked list. Press Esc to return to Planner.
 
 Set **Assumptions → Real discount rate** to `5` and search again. Year 5 now wins. At `0`, all eight possible transfers tie with A, so keep A. The [method](docs/roadmap/EXPERIMENT.md#checking-the-single-transfer-search) assumes fixed stripping and immediate processing. Ore access needs a separate check.
 
-[Transfer matrix on desktop](docs/screenshots/best-transfer-1440.png) · [Year 5 calculation on a phone](docs/screenshots/runner-up-360.png) · [Read-only tests](tests/transfer-search.spec.ts)
+### Apply a transfer and undo it
+
+Open the [700,000 t trial](http://127.0.0.1:4173/planner?demo=timing&tonnes=700000&year=1). Choose **Find best transfer**, select **Y4 → Y1**, then choose **Apply to B**. Check which comparison you are reading.
+
+- **Against current B**, the proposed 600,000 t transfer lowers NPV by USD 718,926.30. The old B exceeded Year 1 mine capacity by 100,000 t.
+- **Against A**, the new B gains USD 4,313,557.82. Choose **Replace B**. The mine is at capacity and the plant has 200,000 t left. **Undo** restores the rejected trial and its warning.
+
+You can apply any improving pair when the search favors a transfer. With only A, **Apply to B** creates B immediately. With B present, **Cancel** or Esc returns to the selected pair. Each transfer starts from A and copies its schedule source. Undo restores the previous plan in one step until another edit or reload.
+
+To check persistence, open the [personal Planner](http://127.0.0.1:4173/planner?year=1) in a fresh private window. Apply the same move, check **Saved in this browser**, then export before and after reload. Both reports should show **J27 = 17,812,255.75**, **J45 = 22,125,813.56** and **J52 = +4,313,557.82** USD to the cent. The sample link always restarts its preset on reload.
+
+[Matrix and Apply to B](docs/screenshots/apply-transfer-1440.png) · [Replacement on a phone](docs/screenshots/replace-b-360.png) · [Search tests](tests/transfer-search.spec.ts) · [Apply and Undo tests](tests/apply-transfer.spec.ts)
 
 ## Check the arithmetic
 

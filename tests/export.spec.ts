@@ -38,6 +38,7 @@ function reconcile(csv: string, rate: number, amount: number, delimiter: string)
     expect(raw).not.toBe('')
     return Number(raw.replace(',', '.'))
   }
+  expect(rows[0].slice(3, 9)).toEqual(['Year 0', 'Year 1', 'Year 2', 'Year 3', 'Year 4', 'Year 5'])
   expect(cell(11, 10)).toBe(rate)
   expect(cell(30, 5) - cell(12, 5)).toBe(amount)
   expect(cell(12, 8) - cell(30, 8)).toBe(amount)
@@ -45,11 +46,20 @@ function reconcile(csv: string, rate: number, amount: number, delimiter: string)
   expect(cell(47, 5)).toBe(0)
   const totals = [26, 44].map((cf) => {
     expect(cell(cf, 4)).toBe(-cell(9, 10))
+    expect(cell(cf - 14, 10)).toBe(8000000)
+    expect(cell(cf - 9, 10)).toBe(50900)
+    expect(cell(cf - 8, 10)).toBe(45810)
     let total = 0
     for (let year = 0; year <= 5; year++) {
       if (year > 0) {
         const ore = cell(cf - 14, 4 + year)
         const waste = cell(cf - 13, 4 + year)
+        const col = 4 + year
+        const copper = (ore * cell(cf - 12, col)) / 100
+        const revenue = ((copper * cell(4, 10)) / 100) * cell(5, 10)
+        const cost = (ore + waste) * cell(6, 10) + ore * cell(7, 10) + cell(8, 10)
+        expect(cell(cf - 9, col)).toBeCloseTo(copper, 8)
+        expect(cell(cf, col)).toBeCloseTo(revenue - cost - (year === 5 ? cell(10, 10) : 0), 6)
         expect(cell(cf + 2, 4 + year)).toBe(Math.max(0, ore + waste - cell(2, 10)))
         expect(cell(cf + 3, 4 + year)).toBe(Math.max(0, ore - cell(3, 10)))
       }
@@ -62,9 +72,13 @@ function reconcile(csv: string, rate: number, amount: number, delimiter: string)
   })
   expect(totals[0]).toBeCloseTo(rate ? 17812255.75 : 59480000)
   const over = amount === 700000
-  expect(totals[1]).toBeCloseTo(rate ? (over ? 22844739.87 : 20687960.96) : 59480000)
+  expect(totals[1]).toBeCloseTo(
+    rate ? (over ? 22844739.87 : amount === 600000 ? 22125813.56 : 20687960.96) : 59480000,
+  )
   expect(cell(52, 10)).toBeCloseTo(totals[1] - totals[0], 6)
-  expect(cell(52, 10)).toBeCloseTo(rate ? (over ? 5032484.12 : 2875705.21) : 0)
+  expect(cell(52, 10)).toBeCloseTo(
+    rate ? (over ? 5032484.12 : amount === 600000 ? 4313557.82 : 2875705.21) : 0,
+  )
 }
 
 test('chỉ A, dán năm không quặng, sửa giả định, tải lại và chọn dấu chấm', async ({
@@ -215,4 +229,41 @@ test('mở lại ngay trước khi nhận sự kiện đóng vẫn có biểu m�
   await expect(decimal).toHaveValue('.')
   await decimal.selectOption(',')
   await download(page, 'miningly-a-5y-decimal-comma.csv')
+})
+
+test('both CSV formats preserve a search transfer exactly across personal reload', async ({
+  page,
+  hasTouch,
+}) => {
+  await page.goto('/planner?year=1')
+  await page.getByRole('button', { name: /Create B from A/ }).click()
+  await button(page, 'Paste from Excel').click()
+  await button(page, 'Try the An Son sample').click()
+  await button(page, 'Apply to B').click()
+  await tonnes(page).fill('700000')
+  await button(page, 'Find best transfer').click()
+  await button(page, 'Apply to B').click()
+  await button(page, 'Replace B').click()
+  async function reports() {
+    await expect(tonnes(page)).toHaveValue('600,000')
+    await expect(page.getByRole('group', { name: 'B capacity in Year 1' })).toContainText(
+      'Mine at capacity',
+    )
+    const files = []
+    for (const format of ['point', 'comma']) {
+      await open(page).click()
+      if (format === 'comma')
+        await page.getByRole('combobox', { name: 'Excel number format' }).selectOption(',')
+      const data = await download(page, `miningly-ab-5y-decimal-${format}.csv`, hasTouch)
+      reconcile(data, 10, 600000, format === 'point' ? ',' : ';')
+      expect(data.match(/An Son Copper Mine · Synthetic data/g)).toHaveLength(36)
+      expect(data).not.toMatch(/Imported schedule|For reference only/)
+      files.push(data)
+    }
+    return files
+  }
+  const before = await reports()
+  await page.reload()
+  await expect(button(page, 'Undo')).toBeDisabled()
+  expect(await reports()).toEqual(before)
 })

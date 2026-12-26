@@ -2,6 +2,7 @@ import type { ExerciseProps } from '../components/DiscountExercise'
 import { useEffect, useLayoutEffect, useRef } from 'react'
 import { TransferSearchDialog, type SearchReview } from '../components/TransferSearchDialog'
 import { ComparisonDialog } from '../components/Comparison'
+import { applyTransfer } from '../data/applyTransfer'
 import { finish, record, undo } from '../data/history'
 import { fieldId, type Target } from '../data/draft'
 import {
@@ -264,6 +265,8 @@ export function Planner({
         return
       event.preventDefault()
       setHistory(undo)
+      if (!last?.before.b && last?.restoreActive)
+        document.querySelector<HTMLButtonElement>('.search-open')?.focus()
     }
     window.addEventListener('keydown', shortcut)
     return () => window.removeEventListener('keydown', shortcut)
@@ -281,7 +284,9 @@ export function Planner({
       onClick={() => {
         setHistory(undo)
         // The undo button becomes disabled. Keep the next keyboard step nearby.
-        if (state.b) returnToComparison()
+        if (state.b && !last?.before.b)
+          document.querySelector<HTMLButtonElement>('.search-open')?.focus()
+        else if (state.b) returnToComparison()
         else document.getElementById('plan-title')?.focus()
       }}
       title={last ? 'Undo · ' + last.label + ' (Ctrl/⌘ + Z)' : 'No edits yet'}
@@ -401,7 +406,11 @@ export function Planner({
             </div>
             <div className="project-tools">
               <div className="file-actions">
-                <TransferSearchDialog state={state} review={reviewSearch} />
+                <TransferSearchDialog
+                  state={state}
+                  review={reviewSearch}
+                  apply={(move) => setHistory((h) => applyTransfer(h, state, move))}
+                />
                 <PasteSchedule
                   scenario={active}
                   inputs={a.inputs}

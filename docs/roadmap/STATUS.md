@@ -1,6 +1,6 @@
 # Miningly · Tiến độ qua các phiên
 
-**Tiếp theo — P09** · [Mở prompt](PROMPTS.md#p09) · [Đọc phạm vi](PHASES.md) · [Quy tắc bàn giao](README.md)
+**Tiếp theo — P10** · [Mở prompt](PROMPTS.md#p10) · [Đọc phạm vi](PHASES.md) · [Quy tắc bàn giao](README.md)
 
 **Mốc gốc** — DAY 15, `68b4e70`. Đã chuẩn bị kế hoạch, kiểm tra hai đường dẫn public và tính các số tham chiếu trên dữ liệu giả lập. P01 giữ nguyên UI, mô hình, định dạng lưu và cấu hình phát hành.
 
@@ -14,8 +14,8 @@
 | [P06](PROMPTS.md#p06) | Portfolio đầu tiên và câu chuyện người làm | Đã kiểm tra | [Bài và demo](../../README.md#read-the-case-study) · [Kiểm thử](../../tests/case-study.spec.ts) · 207/207 E2E. Bản cục bộ, chưa phát hành. |
 | [P07](PROMPTS.md#p07) | Tìm lần chuyển quặng tốt nhất | Đã kiểm tra | [Hàm tìm kiếm](../../src/domain/bestTransfer.ts) · [Vét cạn](../../src/domain/bestTransfer.exhaustive.test.ts) · Y4 → Y1 ở 10%, Y5 → Y1 ở 5%, giữ A ở 0%. |
 | [P08](PROMPTS.md#p08) | Giải thích vì sao một phương án thắng | Đã kiểm tra | [Ma trận](../screenshots/best-transfer-1440.png) · [Danh sách](../screenshots/runner-up-360.png) · [Kiểm thử](../../tests/transfer-search.spec.ts) · Y4 hơn Y5 60,174.73 USD ở 10%. |
-| [P09](PROMPTS.md#p09) | Áp dụng vào B và hoàn tác | Tiếp theo | Hoàn tác khôi phục cả trường hợp ban đầu chỉ có A. |
-| [P10](PROMPTS.md#p10) | Tìm khi nào quyết định đổi chiều | Chưa làm | Nhìn thấy đổi hạng tại khoảng 6.6452% và ca NPV âm. |
+| [P09](PROMPTS.md#p09) | Áp dụng vào B và hoàn tác | Đã kiểm tra | [Áp dụng](../screenshots/apply-transfer-1440.png) · [Xác nhận](../screenshots/replace-b-360.png) · [Undo](../../tests/apply-transfer.spec.ts) · [CSV và reload](../../tests/export.spec.ts). |
+| [P10](PROMPTS.md#p10) | Tìm khi nào quyết định đổi chiều | Tiếp theo | Nhìn thấy đổi hạng tại khoảng 6.6452% và ca NPV âm. |
 | [P11](PROMPTS.md#p11) | Kiểm chứng độc lập và tái lập | Chưa làm | Một lệnh kiểm chứng đúng đến cent và phát hiện sai lệch. |
 | [P12](PROMPTS.md#p12) | Hoàn thiện bài phân tích chính | Chưa làm | Một bài chính dẫn được tới demo, dữ liệu, mã và giới hạn. |
 | [P13](PROMPTS.md#p13) | Kiểm tra độc lập và chốt bản có thể gửi | Chưa làm | Có URL đã kiểm tra, bản in và gói chạy cục bộ. |
@@ -35,6 +35,16 @@
 - Kết thúc bằng một khối prompt từ [danh sách](PROMPTS.md). Nếu đang chặn, ghi cụ thể cách tiếp tục cùng phase. Khi kết thúc P14, giữ bản ổn định và chỉ cung cấp prompt P15 cho lần mở rộng sau. Sau P20 dùng prompt bảo trì.
 
 ## Nhật ký kiểm chứng
+
+### P09 · Áp dụng từ A và hoàn tác một bước
+
+- **Quyết định.** [Apply to B](../../README.md#apply-a-transfer-and-undo-it) dùng cặp đang chọn nếu ΔNPV dương và P07 không ưu tiên giữ A. Có thể thử cả hạng hai. Cặp bị chặn, giảm giá trị, kết quả ở 0% của mẫu và lần chuyển giống hệt B chỉ cho xem. [Kiểm tra lại](../../src/data/applyTransfer.ts) bản nháp, snapshot bất biến và cận của cặp trước khi dùng `copyA`, `changeRoute`, `moveOre`. A, thuật toán xếp hạng, schema v1 và fixture giữ nguyên.
+- **Xác nhận.** Khi B có sẵn, [so nguồn lịch, lượng, tuyến và NPV](../../src/components/TransferResults.tsx) với B hiện tại. Hủy hoặc Esc giữ nguyên cặp, lịch sử và bản lưu. Thay 700,000 t bằng 600,000 t Y4 → Y1 giảm 718,926.30 USD so với B quá tải, đưa mỏ về đúng giới hạn và còn 200,000 t công suất tuyển. Ở 10%, A vẫn 17,812,255.75 USD, B đạt 22,125,813.56 USD, tăng 4,313,557.82 USD so với A. Cần kiểm tra riêng khả năng tiếp cận quặng.
+- **Khôi phục.** [Undo](../../src/data/history.ts) sau Apply trả cả tab cũ, nguồn lịch, lần chuyển và grade, kể cả A riêng, B sửa tay hoặc B nhập từ Excel. Các thao tác cũ vẫn giữ tab đang xem. [Vitest](../../src/data/applyTransfer.test.ts) khôi phục 0.6600000266666488% Cu sau khi áp dụng 300,001 t Y2 → Y1 trên A đã sửa. [Playwright](../../tests/apply-transfer.spec.ts) thử bản v1, cảnh báo, lỗi đọc và ghi, phím, chạm, Esc và demo không truy cập localStorage. Reload dự án dựng lại B đúng một lần, reload demo trở về preset. Không giữ Undo qua reload.
+- **CSV và dự phòng.** Giải nén [ZIP ngoài Git](../phat-hanh.md#build-an-offline-zip), so từng tệp, chỉ cho trình duyệt dùng máy chủ demo. Tạo B từ A ghi đúng một lần. Khi A nhập từ bảng, cả hai lịch mang nguồn Imported schedule. Tải bốn CSV trước và sau reload, mỗi định dạng khớp từng byte. Đối chiếu bằng Decimal từ báo cáo cho các năm 0–5, hai công suất, CF, PV, NPV và ΔNPV, sai lệch tiền dưới 0.000001 USD. Mỗi lịch giữ 8,000,000 t quặng, 50,900 t Cu chứa, 45,810 t Cu thu hồi và 59,480,000 USD tổng dòng tiền.
+- **Giao diện.** Xem ảnh production ở 1440, 768, 390, 360 và 844 × 390 px. Giới hạn CSS ma trận vào ô dữ liệu để nút đóng không che xác nhận. Lượt thử riêng có một lần chờ hiệu ứng tablet bị hủy trước axe. Chờ giao diện ổn định rồi kiểm tra lại. Dừng lượt hồi quy sau 63 ca đạt để sửa mất focus khi xoay từ danh sách sang ma trận rồi hủy. Đã thử lại trên ZIP. Chưa thử Microsoft Excel, thiết bị thật, trình đọc màn hình hay người dùng mới.
+- **Kiểm tra.** Node 24.22.3, Chromium 156. Đạt `npm ci`, `npm run lint`, `npm test` (226/226), `npm run build`. Chạy đủ `MININGLY_DEMO_DIR="$PWD" npm run test:e2e -- --workers=2 --timeout=90000 --trace off --reporter=list` đạt 242/243, gồm 18/18 ca mới và axe. [Test quay lại Home](../../tests/timing.spec.ts) tìm “Year 3” khi Planner còn hiển thị hai nút khớp. Chờ đúng nhóm chọn năm trên Home ở năm 4 rồi chọn chính xác năm 3, giữ nguyên kiểm tra bản lưu từng byte. Chạy lại `tests/timing.spec.ts` đạt 9/9 trên ZIP và 9/9 trong repo. Sau lượt đầy đủ chỉ sửa test và tài liệu, chạy lại lint, unit và build. Bản dựng khớp ZIP từng byte.
+- **Pages.** Đạt `npm run build:pages` và `npm run test:pages -- --workers=1 --timeout=90000` (3/3 cục bộ từ bản sao Git index, gồm Apply, Replace và Undo trong demo). Trước push, [website thật](PAGES.md) đạt 3/3 với smoke P01 tại `250e984`. Home, Planner năm 3, SVG, JS và CSS khớp từng byte với DAY 15 tại `gh-pages@07cbe1c`. Bài công khai trả 404. [Run P08](https://github.com/NgVietKhang/Miningly/actions/runs/51912048357) đạt build và upload, deploy bị từ chối, verify bị bỏ qua. Giữ nguyên cấu hình, quyền và nhánh phục vụ.
 
 ### P08 · Giải thích lựa chọn từ A
 

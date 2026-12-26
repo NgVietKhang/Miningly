@@ -1,3 +1,5 @@
+import { useState } from 'react'
+import type { Move } from '../data/applyTransfer'
 import { ArrowDownRight, Search as SearchIcon } from 'lucide-react'
 import { assumptionGroups } from '../data/assumptions'
 import { fieldId, type Target } from '../data/draft'
@@ -9,7 +11,7 @@ import { TransferResults } from './TransferResults'
 import './transfer-search.css'
 
 export type SearchReview = (scenario: Scenarios['active'], target: Target | 'transfer') => void
-type Props = { state: Scenarios; review: SearchReview }
+type Props = { state: Scenarios; review: SearchReview; apply: (move: Move) => void }
 
 function editLabel(scenario: Scenarios['active'], target: Target) {
   if (target.year === undefined)
@@ -20,7 +22,11 @@ function editLabel(scenario: Scenarios['active'], target: Target) {
   return `${scenario} · Year ${target.year} · ${label[target.field]}`
 }
 
-function Search({ state, review }: Props) {
+function Search({ state, review, apply }: Props) {
+  const [snapshot] = useState(state)
+  if (snapshot !== state)
+    return <p role="alert">The plan has changed. Close and reopen the search to review it.</p>
+
   function fix(scenario: Scenarios['active'], target: Target | 'transfer', label: string) {
     return (
       <button
@@ -55,7 +61,7 @@ function Search({ state, review }: Props) {
     )
 
   const result = bestTransfer(a.inputs)
-  if (result.ok) return <TransferResults result={result} project={a.inputs} hasB={!!b} />
+  if (result.ok) return <TransferResults result={result} state={state} apply={apply} />
   if (result.reason === 'over-capacity')
     return (
       <div className="search-errors">
