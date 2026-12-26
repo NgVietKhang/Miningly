@@ -130,10 +130,36 @@ After `npm ci`, run `npm test -- src/domain/study2` to check the [two reference 
 
 For H, 300,000 t × 0.90% Cu × 90% recovery yields 2,430 t of recovered copper. Its contribution is 2,430 × 8,000 − 300,000 × (3 + 12) = USD 14,940,000. WH costs 300,000 × 3 = USD 900,000. Discount each year's combined contribution by dividing by `(1 + discount_rate_pct / 100)^year`. Sum before rounding.
 
-A cycle or a missing predecessor is invalid input. A 250,000 t/year plant makes this case infeasible because no ore package fits. A rejected schedule alone says nothing about other assignments. For example, **L + WM / H + WH / M** meets both limits but fails because H is still covered at the start of Year 2. These tests check supplied schedules only. They do not establish the optimum or count feasible assignments.
+A cycle or a missing predecessor is invalid input. A 250,000 t/year plant makes this case infeasible because no ore package fits. A rejected schedule alone says nothing about other assignments. For example, **L + WM / H + WH / M** meets both limits but fails because H is still covered at the start of Year 2.
+
+### Compare the two strategies
+
+Run `npm test -- src/domain/study2Search` after `npm ci`. The [search](../../src/domain/study2Search.ts) checks the input with `checkStudy2`. It records the policy's choices and reasons for each year. For the exact search, each of five base-three digits selects a year for one package in ID order. Both strategies use `checkSchedule` to check feasibility and value accepted schedules. The [tests](../../src/domain/study2Search.test.ts) verify all 243 distinct assignments and repeat the comparison with the package order reversed.
+
+**Why only two schedules?** There are three 300,000 t ore packages and three years of plant capacity. Each year must process exactly one. Only L is exposed in Year 1. Its 300,000 t leaves room to strip either WM or WH, but both together weigh 500,000 t. Skipping stripping would leave no accessible ore in Year 2. The first waste choice therefore fixes the Year 2 ore. The other waste package must also move in Year 2 to expose the last ore for Year 3. Both choices fit.
+
+| First waste package | Year 1 (USD) | Year 2 (USD) | Year 3 (USD) | PV at 10% (USD) |
+| --- | ---: | ---: | ---: | ---: |
+| WM | 4,620,000 | 7,560,000 | 14,940,000 | 21,672,577.01 |
+| WH | 4,320,000 | 14,340,000 | 8,460,000 | 22,134,635.61 |
+| WH first minus WM first | −300,000 | +6,780,000 | −6,480,000 | +462,058.60 |
+
+Discounting the difference gives `−300,000 / 1.10 + 6,780,000 / 1.10² − 6,480,000 / 1.10³`. The search ranks unrounded PV and keeps every schedule at the maximum. At 0% both tie. An incomplete policy has no PV or gap. The search can still find a feasible schedule if the policy fails.
+
+**241 rejected assignments.** Each row below counts the exact combination of broken rules. A schedule appears once even when both stripping requirements fail.
+
+| Violations | Assignments |
+| --- | ---: |
+| Precedence only | 34 |
+| Mine capacity only | 2 |
+| Plant capacity only | 13 |
+| Precedence and mine capacity | 16 |
+| Precedence and plant capacity | 41 |
+| Mine and plant capacity | 10 |
+| All three | 125 |
 
 ### Checks and limits
 
-- Enumerate all 3⁵ assignments for this fixed example. Cross-check by hand using the two possible first-year waste decisions. Show the feasibility count, rejected reasons and the two annual contribution series. Test a cycle and a missing predecessor separately from valid but infeasible inputs.
+- The search covers only these five packages and three years. The 250,000 t/year plant fails the package size check before enumeration. With a 500,000 t/year mine and the original plant, every package fits individually but all 243 assignments fail.
 - A deliberately relaxed run can remove only precedence, keeping every other input fixed. Report it as an upper bound and identify inaccessible ore. Never treat it as a mineable plan.
 - This miniature case illustrates the value of access constraints. It provides no evidence about real slope stability, reserve classification or industrial solver performance. A larger benchmark requires a separately documented data licence, reference solution and computational budget.
