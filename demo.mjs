@@ -19,7 +19,7 @@ const assets = readdirSync(new URL('assets/', dist)).map((name) => 'assets/' + n
 const files = new Map()
 for (const path of ['index.html', 'miningly.svg', 'licenses.txt', ...assets]) {
   const type = types[extname(path)]
-  if (!type) throw new Error('Tệp không hỗ trợ trong bản demo: ' + path)
+  if (!type) throw new Error('Unsupported file in the demo build: ' + path)
   files.set('/' + path, { type, body: readFileSync(new URL(path, dist)) })
 }
 

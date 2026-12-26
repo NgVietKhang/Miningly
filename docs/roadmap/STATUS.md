@@ -1,6 +1,6 @@
 # Miningly · Tiến độ qua các phiên
 
-**Tiếp theo — P04** · [Mở prompt](PROMPTS.md#p04) · [Đọc phạm vi](PHASES.md) · [Quy tắc bàn giao](README.md)
+**Tiếp theo — P05** · [Mở prompt](PROMPTS.md#p05) · [Đọc phạm vi](PHASES.md) · [Quy tắc bàn giao](README.md)
 
 **Mốc gốc** — DAY 15, `68b4e70`. Đã chuẩn bị kế hoạch, kiểm tra hai đường dẫn public và tính các số tham chiếu trên dữ liệu giả lập. P01 giữ nguyên UI, mô hình, định dạng lưu và cấu hình phát hành.
 
@@ -9,8 +9,8 @@
 | [P01](PROMPTS.md#p01) | Bảo vệ kết quả trước khi đổi ngôn ngữ | Đã kiểm tra | [Bản lưu v1](../../tests/fixtures/day15-v1.json) · [B ở năm 3](../../tests/paste.spec.ts) · ΔNPV +2,875,705.21 USD. |
 | [P02](PROMPTS.md#p02) | Báo cáo tiếng Anh cho Excel | Đã kiểm tra | [Bốn CSV](../../README.md#xuat-csv) · [Tải và tính lại](../../tests/export.spec.ts) · 700,000 t vượt mỏ 100,000 t. |
 | [P03](PROMPTS.md#p03) | Chuyển toàn bộ giao diện sang tiếng Anh | Đã kiểm tra | [Tiêu đề và 404](../../tests/release.spec.ts) · [Lỗi lưu và grade](../../tests/paste.spec.ts) · [Dán và xác nhận](../../tests/transfer.spec.ts) · 186/186 E2E. |
-| [P04](PROMPTS.md#p04) | Biến GitHub thành tài liệu kiểm chứng | Tiếp theo | Thử được 400k, 0% và 700k từ README tiếng Anh. |
-| [P05](PROMPTS.md#p05) | Cho người mới thử ngay trên trang chủ | Chưa làm | Mở demo 700k thấy quá tải. Bản lưu cá nhân nguyên vẹn. |
+| [P04](PROMPTS.md#p04) | Biến GitHub thành tài liệu kiểm chứng | Đã kiểm tra | [Thử từ README](../../README.md#run-the-sample) · [Phương pháp](../mo-hinh.md) · [Lỗi và nhãn tiếng Anh](../../tests/english.spec.ts) · [Gói offline](../phat-hanh.md). |
+| [P05](PROMPTS.md#p05) | Cho người mới thử ngay trên trang chủ | Tiếp theo | Mở demo 700k thấy quá tải. Bản lưu cá nhân nguyên vẹn. |
 | [P06](PROMPTS.md#p06) | Portfolio đầu tiên và câu chuyện người làm | Chưa làm | Có bài ngắn, giới hạn, bằng chứng và liên kết thử mẫu. |
 | [P07](PROMPTS.md#p07) | Tìm lần chuyển quặng tốt nhất | Chưa làm | Y4 → Y1 ở 10%, Y5 → Y1 ở 5%, giữ A ở 0%. |
 | [P08](PROMPTS.md#p08) | Giải thích vì sao một phương án thắng | Chưa làm | Giải thích chênh lệch 60,174.73 USD giữa hai lựa chọn. |
@@ -35,6 +35,14 @@
 - Kết thúc bằng một khối prompt từ [danh sách](PROMPTS.md). Nếu đang chặn, ghi cụ thể cách tiếp tục cùng phase. Khi kết thúc P14, giữ bản ổn định và chỉ cung cấp prompt P15 cho lần mở rộng sau. Sau P20 dùng prompt bảo trì.
 
 ## Nhật ký kiểm chứng
+
+### P04 · Tài liệu kiểm chứng bằng tiếng Anh
+
+- **Tài liệu.** [README](../../README.md), [mô hình và cách tính lại CSV](../mo-hinh.md), [dữ liệu mẫu](../../examples/README.md), [demo offline](../MO-DEMO.txt) và [phát hành](../phat-hanh.md) dùng tiếng Anh. Giữ [lịch sử DAY 01–15](../history/README.md), đường dẫn cũ và các neo liên kết. Kiểm tra đích liên kết nội bộ và mở được 49 ảnh. Ảnh production mới cho [400,000 t ở 1440 px](../screenshots/transfer-400k-1440.png), [600,000 t ở 768 px](../screenshots/mine-limit-600k-768.png) và [700,000 t ở 390 px](../screenshots/overload-700k-390.png). Không đổi giao diện, phép tính, CSV hay fixture v1.
+- **Phiên sạch.** Giải nén ZIP ngoài repo, so từng tệp với bản dựng. Chỉ cho phép yêu cầu tới máy chủ demo cục bộ trong Chromium. Từ Home tạo B, chuyển Y4 → Y1, thử 0%, thay lượng chuyển, tải báo cáo và mở lại năm 3. Ở 10%, 400,000 t đưa 12.72 triệu USD về sớm ba năm, ΔNPV +2,875,705.21 USD. 600,000 t chạm giới hạn mỏ. 700,000 t vượt mỏ 100,000 t, tuyển còn 100,000 t. Ở 0% khi chỉ chuyển quặng, cả hai đạt 59,480,000 USD. Trên bản sao có tệp không hỗ trợ, [máy chủ](../../demo.mjs) báo lỗi tiếng Anh.
+- **Đối chiếu.** Tải 8 CSV ở cả hai kiểu số cho ba mức chuyển ở 10% và 400,000 t ở 0%. Dùng Python `csv` và `Decimal` tính lại CF, PV, NPV, ΔNPV và mức vượt từng năm. Sai lệch tiền dưới 0.000001 USD. Bốn tệp 400,000 t khớp từng byte với [ví dụ](../../README.md#xuat-csv).
+- **Kiểm tra.** Node 24.22.3, Chromium 156. Đạt `npm ci`, `npm run lint`, `npm test` (174/174), `npm run build`. Trên ZIP giải nén, [lệnh Playwright](../phat-hanh.md#browser-and-accessibility-checks) đạt 54/54 ca release, discount, export và paste. Bộ [English-only](../../tests/english.spec.ts) đạt 6/6 khi chạy lại sau khi sửa kỳ vọng nhóm lỗi trong CSV và đo nhãn bản đồ tại khung chữ thay vì điểm đánh dấu. Gồm axe, lỗi nhập, lỗi lưu, tên truy cập, phản hồi động và tràn ngang với vùng `vi-VN`. Chưa chạy toàn bộ E2E tại P04, chưa thử Microsoft Excel, thiết bị thật hay người dùng mới.
+- **Pages.** Đạt `npm run build:pages` và `npm run test:pages -- --workers=1 --timeout=90000` (3/3 cục bộ). [Website thật](../phat-hanh.md#github-pages) đạt 3/3 với smoke P01 tại `250e984`. Trước push, Home, Planner năm 3, SVG, JS và CSS khớp từng byte với `gh-pages@07cbe1c`. GitHub báo nguồn vẫn là gốc nhánh này và môi trường chỉ cho phép `gh-pages`. [Run P03](https://github.com/NgVietKhang/Miningly/actions/runs/51891672462) đạt build, deploy bị từ chối, verify bị bỏ qua. Bản tiếng Anh đã kiểm tra cục bộ. Không thay đổi quyền, cấu hình hay nhánh phục vụ.
 
 ### P03 · Giao diện tiếng Anh
 

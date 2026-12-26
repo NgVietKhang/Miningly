@@ -1,26 +1,39 @@
-Miningly · Demo mỏ đồng An Sơn (dữ liệu giả lập)
+Miningly | An Son Copper Mine | Synthetic data
 
-1. Giải nén toàn bộ gói. Giữ demo.mjs cạnh thư mục dist.
-2. Với Node.js 22.12+ thuộc nhánh 22 hoặc Node.js 24+, mở terminal
-   trong thư mục vừa giải nén và chạy
+Run the English demo offline
+
+1. Install Node.js 24 before going offline. Extract the entire ZIP.
+   Keep demo.mjs beside dist/ and leave the files inside dist/ in place.
+2. Open a terminal in the folder containing demo.mjs and run
 
    node demo.mjs
 
-3. Dùng cửa sổ riêng tư mới mở http://127.0.0.1:4173/
-   Thử tải lại http://127.0.0.1:4173/planner?year=3 để xem năm 3.
-   Nhấn Ctrl+C trong terminal để dừng máy chủ.
+3. In a fresh private window, open http://127.0.0.1:4173/
+   Keep the terminal open. Press Ctrl+C there to stop the local server.
+   The packaged demo needs no npm install or internet connection.
+   Opening index.html as a file will bypass the server and break routing.
 
-Từ trang chủ, chọn Mở mỏ mẫu → Tạo B từ A. Giữ năm 4 → năm 1.
-Nhập 400000 vào Số tấn chuyển rồi nhấn Enter. Chọn So sánh theo năm.
-Ở 10%, B nhận 12,72 triệu USD sớm hơn ba năm nên NPV trước thuế
-cao hơn A 2.875.705,21 USD. Thử 600000 để chạm công suất mỏ,
-rồi 700000 để thấy mỏ vượt 100.000 tấn và tuyển còn 100.000 tấn.
+Try an ore transfer
 
-Chỉ dùng dữ liệu giả lập. Đạt công suất khi giữ lịch bóc chưa bảo đảm
-tiếp cận được quặng. Bài tập 0% chỉ xem thử. Đổi trong Giả định nếu
-muốn xuất CSV ở 0%. Trình duyệt lưu một dự án tại địa chỉ đang dùng.
-Đóng phiên riêng tư có thể mất bản lưu. CSV dùng để đối chiếu số liệu.
+Select Open sample mine, then Create B from A. Keep Year 4 to Year 1.
+Type 400000 in Tonnes to transfer and press Enter. Choose Compare by year.
+B receives USD 12.72 million three years earlier. At 10% this increases
+pre-tax net present value (NPV) by USD 2,875,705.21.
 
-Máy chủ chỉ chạy trên máy cá nhân. Khi triển khai, dùng riêng nội dung
-dist ở gốc website. Chuyển đường dẫn trang như /planner tới index.html,
-giữ nguyên URL, trả 404 cho tài nguyên thiếu. Giữ kèm licenses.txt.
+Open Exercise · 0% discount rate, choose Equal and select Try a 0% discount
+rate. Both plans give USD 59,480,000. This preview leaves the project at
+10%. Use Assumptions > Real discount rate to change the actual rate.
+
+Close the dialog. At 10%, replace 400000 with 600000 to reach Year 1 mine
+capacity. Try 700000. The mine exceeds its limit by 100,000 t even though
+the plant has 100,000 t remaining. Reject this trial. Meeting both annual
+limits still leaves one question open. Can the mine reach the ore in time?
+
+Choose Export CSV, select the Excel number format and choose Download CSV.
+With B present, cell J52 gives the change in NPV and E46 gives the Year 1
+mine excess in tonnes. Keep your inputs separately. The report contains
+values and cannot restore the project.
+
+Check a direct link by reloading http://127.0.0.1:4173/planner?year=3
+Year 3 pre-tax cash flow is USD 44 million on the sample. The browser saves
+one project per origin. Closing a private session may erase it.
