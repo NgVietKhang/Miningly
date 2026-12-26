@@ -28,6 +28,13 @@ Read the method and Download the inputs work offline. Choose Schedule
 CSV and Assumptions JSON to save both source files. GitHub links need
 internet access. Use Ctrl+P or Command+P to print all four rates.
 
+Explore ore access in the three-year example
+
+Open http://127.0.0.1:4173/sequencing-lab/ and select H in Year 1.
+Choose Year 2. Compare WM first with WH first. Only WH first exposes H
+before Year 2 starts. Use the package table for the same information.
+Reload to keep your selection. The lab leaves the saved plan untouched.
+
 Try an ore transfer
 
 On Home, compare 0, 400,000, 600,000 and 700,000 t from Year 4 to Year 1.

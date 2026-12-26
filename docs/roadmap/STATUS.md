@@ -1,6 +1,6 @@
 # Miningly · Tiến độ qua các phiên
 
-**Tiếp theo — [P17](PROMPTS.md#p17) khi chủ repo xác nhận kết thúc giữ ổn định hoặc cho phép làm sớm riêng P17.** Chủ repo đã cho phép làm sớm riêng P16 trên main. Giữ [bản tiếng Anh](../phat-hanh.md#github-pages) tại `gh-pages@01cd4fc`. Dùng [prompt bảo trì](PROMPTS.md#bảo-trì) nếu cần sửa lỗi.
+**Tiếp theo — [P18](PROMPTS.md#p18) khi chủ repo xác nhận kết thúc giữ ổn định hoặc cho phép làm sớm riêng P18.** Chủ repo đã cho phép làm sớm riêng P17 trên main. Giữ [bản tiếng Anh](../phat-hanh.md#github-pages) tại `gh-pages@01cd4fc`. Dùng [prompt bảo trì](PROMPTS.md#bảo-trì) nếu cần sửa lỗi.
 
 **Mốc gốc** — DAY 15, `68b4e70`. Đã chuẩn bị kế hoạch, kiểm tra hai đường dẫn public và tính các số tham chiếu trên dữ liệu giả lập. P01 giữ nguyên UI, mô hình, định dạng lưu và cấu hình phát hành.
 
@@ -22,7 +22,7 @@
 | [P14](PROMPTS.md#p14) | Thử với người mới và khóa phạm vi | Đã kiểm tra | [Hai lượt tự thử và bảng nghiệm thu](#p14) trên bản tiếng Anh. Chưa đo với người mới. |
 | [P15](PROMPTS.md#p15) | Mô hình hóa quan hệ bóc đất và tiếp cận quặng | Đã kiểm tra | [Dữ liệu](../../src/data/study2.ts) · [Kiểm tra lịch và PV](../../src/domain/study2.ts) · [33 ca](../../src/domain/study2.test.ts). |
 | [P16](PROMPTS.md#p16) | So quy tắc đơn giản với lời giải chính xác | Đã kiểm tra | [Hai chiến lược](../../src/domain/study2Search.ts) · [10 ca](../../src/domain/study2Search.test.ts) · [2/243 lịch đạt](EXPERIMENT.md#compare-the-two-strategies). |
-| [P17](PROMPTS.md#p17) | Cho thấy quặng nào đã tiếp cận được | Tùy chọn | Năm 2 chỉ một lịch tiếp cận được H ngay đầu năm. |
+| [P17](PROMPTS.md#p17) | Cho thấy quặng nào đã tiếp cận được | Đã kiểm tra | [Sequencing lab](../../src/pages/SequencingLab.tsx) · [Hình và bảng](../../tests/sequencing.spec.ts) · Đầu năm 2 chỉ lịch bóc WH trước tiếp cận được H. |
 | [P18](PROMPTS.md#p18) | Định lượng giá trị của điều kiện tiếp cận | Tùy chọn | Giải thích được phần giá trị tăng do nới ràng buộc. |
 | [P19](PROMPTS.md#p19) | Bài phân tích thứ hai và phần đối chiếu | Tùy chọn | Hai bài riêng, phân biệt NPV dự án và PV đóng góp. |
 | [P20](PROMPTS.md#p20) | Phát hành mở rộng và kế hoạch bảo trì | Tùy chọn | Cả hai nghiên cứu tái lập được và URL cũ vẫn dùng được. |
@@ -35,6 +35,14 @@
 - Kết thúc bằng một khối prompt từ [danh sách](PROMPTS.md). Nếu đang chặn, ghi cụ thể cách tiếp tục cùng phase. Khi kết thúc P14, giữ bản ổn định và chỉ cung cấp prompt P15 cho lần mở rộng sau. Sau P20 dùng prompt bảo trì.
 
 ## Nhật ký kiểm chứng
+
+### P17 · So sánh khả năng tiếp cận quặng theo năm
+
+- **Thử tại máy.** Mở [Sequencing lab](../../README.md#explore-ore-access-in-the-local-sequencing-lab) từ Home. Chọn H ở năm 1 để xem yêu cầu bóc WH. Năm 2, [WM trước](../screenshots/sequencing-wm-1440.png) di chuyển 600,000 t gồm cả WH nên đầu năm H vẫn bị phủ. [WH trước](../screenshots/sequencing-wh-390.png) lấy được H, di chuyển 500,000 t và còn dư 100,000 t công suất mỏ. Cả hai tuyển đủ 300,000 t. Bóc WH trước đưa H từ năm 3 về năm 2 và tăng PV đóng góp vận hành ba năm thêm 462,058.60 USD tại 10%. Dữ liệu giả lập, không tính vốn, chi phí cố định hay đóng cửa.
+- **Dữ liệu và thao tác.** [Trạng thái từng gói](../../src/data/sequencing.ts) lấy hai lịch từ `compareStudy2` đã qua `checkStudy2` và `checkSchedule`. [Mặt cắt](../../src/pages/MineSection.tsx) và bảng dùng chung năm, lịch và gói chọn trong URL. [Vitest](../../src/data/sequencing.test.ts) và [Playwright](../../tests/sequencing.spec.ts) đối chiếu 5 gói ở 3 năm × 2 lịch, bàn phím, cảm ứng mô phỏng, focus, axe, tải lại, chặn lưu trữ và giữ bản v1 từng byte. Xem ảnh Chromium ở 1440, 768, 390, 360, 320 và 844 × 390 px. Sửa tràn ngang và tên truy cập của nút trên hình. Thử chạm cả năm gói ở các cỡ trên và 1024 px. Chưa thử thiết bị thật, trình đọc màn hình hay người mới.
+- **Hồi quy.** Node 24, đạt `npm ci`, `npm run lint`, `npm test` (277/277), `npm run build` và `python3 scripts/verify_transfer.py` (37 lượt tìm kiếm, 62 CSV, 96 ca nhỏ). Y2 → Y1 600,000 t ở 10% vẫn tăng 1,755,371.90 USD. Không sửa mô hình, dữ liệu, Planner, schema v1, fixture hay định dạng CSV.
+- **Ngoại tuyến.** Đối chiếu từng tệp [ZIP giải nén](../phat-hanh.md#build-an-offline-zip). `MININGLY_DEMO_DIR="$release/check" npm run test:e2e -- tests/{sequencing,case-study,timing,english,release,planning,paste,export}.spec.ts --workers=2 --timeout=90000 --trace off --reporter=list` đạt 104/105, gồm 6/6 ca lab. Ca desktop của bài Study 1 chưa có focus tại “Try this case” sau Tab, tương tự hiện tượng mobile P15. Chạy lại riêng `tests/case-study.spec.ts` với `--workers=1` trên cùng ZIP đạt 12/12. Chưa xác định nguyên nhân. Không sửa Study 1 hay test đó. Chưa chạy toàn bộ E2E.
+- **Pages.** Đạt `npm run build:pages` và `npm run test:pages -- --workers=1 --timeout=90000` (6/6 cục bộ), gồm mở thẳng và tải lại `/Miningly/sequencing-lab/?year=2&first=WH&package=H` sau khi đổi lịch. Trước push, 24 tệp trên [website thật](../phat-hanh.md#github-pages) khớp từng byte với `gh-pages@01cd4fc`. Smoke P13 tại `cdb8f92` đạt 3/3 với `MININGLY_PAGES_URL=https://ngvietkhang.github.io/Miningly/`. [Run P16](https://github.com/NgVietKhang/Miningly/actions/runs/51956528794) đạt build, deploy bị từ chối, verify bị bỏ qua. Chưa phát hành lab. Giữ nguyên nhánh phục vụ, quyền và cấu hình triển khai.
 
 ### P16 · So quy tắc bóc ít trước với 243 cách gán
 

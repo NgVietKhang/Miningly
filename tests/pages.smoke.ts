@@ -188,3 +188,21 @@ test('Pages · tải lại năm 3, chuyển quặng, lưu B và tải báo cáo'
   expect(await saved()).toBe(before)
   expect(errors).toEqual([])
 })
+
+test('Pages · direct sequencing link and reload retain the strategy, year and selected ore', async ({
+  page,
+  hasTouch,
+}) => {
+  const link = 'sequencing-lab/?year=2&first=WH&package=H'
+  expect((await page.goto(link))?.status()).toBe(200)
+  const detail = page.getByRole('status')
+  await expect(detail).toContainText('Available at the start of Year 2. Mined this year.')
+  const wm = page.getByRole('button', { name: 'WM first' })
+  if (hasTouch) await wm.tap()
+  else await wm.press('Enter')
+  await expect(detail).toContainText('Covered at the start of Year 2. Strip WH first.')
+  await expect(page).toHaveURL('sequencing-lab/?year=2&first=WM&package=H')
+  expect((await page.reload())?.status()).toBe(200)
+  await expect(detail).toContainText('Covered at the start of Year 2. Strip WH first.')
+  expect(await page.evaluate(() => localStorage.getItem('miningly.project'))).toBeNull()
+})

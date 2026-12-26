@@ -190,6 +190,7 @@ export function Landing(props: ProjectView & TrialProps & { home: string }) {
               Sample mine
             </a>
             <Method {...props} />
+            <Link to="/sequencing-lab/">Sequencing lab</Link>
           </nav>
           <Link className="outline-button" to={'/planner' + planSearch(selected.year)}>
             {resume ? 'Resume my plan' : 'Open Planner'} <ArrowUpRight size={18} />

@@ -6,6 +6,7 @@ import { calculateProject } from './domain/production'
 import { CaseStudy } from './pages/CaseStudy'
 import { Landing } from './pages/Landing'
 import { Planner } from './pages/Planner'
+import { SequencingLab } from './pages/SequencingLab'
 
 const project = calculateProject(sampleProject)
 
@@ -34,6 +35,7 @@ export function App() {
   const home = '/' + planSearch(year, trial ?? undefined)
   return (
     <Routes>
+      <Route path="/sequencing-lab" element={<SequencingLab />} />
       <Route
         path="/"
         element={

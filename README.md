@@ -94,6 +94,14 @@ To check persistence, open the [personal Planner](http://127.0.0.1:4173/planner?
 
 [Matrix and Apply to B](docs/screenshots/apply-transfer-1440.png) · [Replacement on a phone](docs/screenshots/replace-b-360.png) · [Search tests](tests/transfer-search.spec.ts) · [Apply and Undo tests](tests/apply-transfer.spec.ts)
 
+## Explore ore access in the local Sequencing lab
+
+The public site still serves Study 1. Run the current source locally and open [Sequencing lab](http://127.0.0.1:4173/sequencing-lab/). This separate three-year example uses synthetic data and leaves your saved Planner project untouched.
+
+1. In Year 1, select **H** in the section or the package table. The mine must strip **WH** in an earlier year.
+2. Select **Year 2**. With **WM first**, the mine moves 600,000 t, including WH. H is still covered at the start of the year. Switch to [WH first in Year 2](http://127.0.0.1:4173/sequencing-lab/?year=2&first=WH&package=H). H is available and mined that year, with 100,000 t of mine capacity left. Both schedules use all 300,000 t of plant capacity.
+3. Compare the [two feasible schedules](docs/roadmap/EXPERIMENT.md#compare-the-two-strategies). Stripping WH first increases the three-year PV of operating contribution by **USD 462,058.60** at 10%. This measure excludes capital, fixed overhead and closure. Use the arrow keys within the year, strategy and section controls. Reload to revisit the same selection.
+
 ## Check the arithmetic
 
 The Year 4 ore contains 0.65% copper by mass. With 90% recovery and a copper price of USD 8,000 per tonne of recovered copper, each tonne of ore contributes the following amount after mining and processing costs.
@@ -155,4 +163,4 @@ Stop the demo server first. Run `npm run lint`, `npm test` and `npm run test:e2e
 
 ## Project history and maintenance
 
-The [DAY 01–15 archive](docs/history/README.md) preserves the Vietnamese instructions, screenshots and release notes. The [maintainer roadmap](docs/roadmap/README.md), [status](docs/roadmap/STATUS.md) and [session prompts](docs/roadmap/PROMPTS.md) are in Vietnamese. The [research plan](docs/roadmap/EXPERIMENT.md) explains the single-transfer search and the proposed sequencing study.
+The [DAY 01–15 archive](docs/history/README.md) preserves the Vietnamese instructions, screenshots and release notes. The [maintainer roadmap](docs/roadmap/README.md), [status](docs/roadmap/STATUS.md) and [session prompts](docs/roadmap/PROMPTS.md) are in Vietnamese. The [research plan](docs/roadmap/EXPERIMENT.md) explains the single-transfer search and the sequencing study.
