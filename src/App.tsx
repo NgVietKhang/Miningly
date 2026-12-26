@@ -3,6 +3,7 @@ import { useLayoutEffect } from 'react'
 import { sampleProject } from './data/sample'
 import { defaultTrial, planSearch, readTrial, type Trial } from './data/timing'
 import { calculateProject } from './domain/production'
+import { AccessStudy } from './pages/AccessStudy'
 import { CaseStudy } from './pages/CaseStudy'
 import { Landing } from './pages/Landing'
 import { Planner } from './pages/Planner'
@@ -35,6 +36,7 @@ export function App() {
   const home = '/' + planSearch(year, trial ?? undefined)
   return (
     <Routes>
+      <Route path="/access-study" element={<AccessStudy />} />
       <Route path="/sequencing-lab" element={<SequencingLab />} />
       <Route
         path="/"

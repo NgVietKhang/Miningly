@@ -613,3 +613,25 @@
     letter-spacing: 0;
   }
 }
+
+.study-index {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr));
+  gap: 16px 4%;
+  padding-block: 24px 40px;
+  border-top: 1px solid var(--line);
+}
+.study-index a {
+  padding-block: 8px;
+}
+.study-index strong {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 8px;
+  font-size: clamp(17px, 1.6vw, 22px);
+}
+.study-index a:hover strong {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}

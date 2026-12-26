@@ -362,6 +362,9 @@ export function SequencingLab() {
               The total excludes capital, fixed overhead and closure. This example is separate from
               the five-year Planner.
             </p>
+            <Link className="text-link" to="/access-study/">
+              Read Study 2 · Why strip more waste in Year 1?
+            </Link>
           </section>
         </div>
       </main>

@@ -1,6 +1,6 @@
 # Miningly · Tiến độ qua các phiên
 
-**Tiếp theo — [P19](PROMPTS.md#p19), bài phân tích thứ hai.** Chủ repo đã xác nhận kết thúc giai đoạn giữ ổn định. P18 đã kiểm tra cục bộ. [Website tiếng Anh](../phat-hanh.md#github-pages) vẫn là P13 tại `gh-pages@01cd4fc`. Chưa phát hành lab.
+**Tiếp theo — [P20](PROMPTS.md#p20), kiểm tra và phát hành mở rộng theo ủy quyền.** Chủ repo đã xác nhận kết thúc giai đoạn giữ ổn định. P19 đã kiểm tra cục bộ. [Website tiếng Anh](../phat-hanh.md#github-pages) vẫn là P13 tại `gh-pages@01cd4fc`. Chưa phát hành bài thứ hai hoặc lab.
 
 **Mốc gốc** — DAY 15, `68b4e70`. Đã chuẩn bị kế hoạch, kiểm tra hai đường dẫn public và tính các số tham chiếu trên dữ liệu giả lập. P01 giữ nguyên UI, mô hình, định dạng lưu và cấu hình phát hành.
 
@@ -24,7 +24,7 @@
 | [P16](PROMPTS.md#p16) | So quy tắc đơn giản với lời giải chính xác | Đã kiểm tra | [Hai chiến lược](../../src/domain/study2Search.ts) · [10 ca](../../src/domain/study2Search.test.ts) · [2/243 lịch đạt](EXPERIMENT.md#compare-the-two-strategies). |
 | [P17](PROMPTS.md#p17) | Cho thấy quặng nào đã tiếp cận được | Đã kiểm tra | [Sequencing lab](../../src/pages/SequencingLab.tsx) · [Hình và bảng](../../tests/sequencing.spec.ts) · Đầu năm 2 chỉ lịch bóc WH trước tiếp cận được H. |
 | [P18](PROMPTS.md#p18) | Định lượng giá trị của điều kiện tiếp cận | Đã kiểm tra | [Đối chứng 36/243](EXPERIMENT.md#what-does-ignoring-access-cost) · [Hai vi phạm](../../tests/sequencing.spec.ts) · Cận trên vượt lịch hợp lệ tốt nhất 1,188,730.28 USD ở 10%. |
-| [P19](PROMPTS.md#p19) | Bài phân tích thứ hai và phần đối chiếu | Tùy chọn | Hai bài riêng, phân biệt NPV dự án và PV đóng góp. |
+| [P19](PROMPTS.md#p19) | Bài phân tích thứ hai và phần đối chiếu | Đã kiểm tra | [Bài và lab](../../README.md#explore-ore-access-in-the-local-sequencing-lab) · [Kiểm thử](../../tests/access-study.spec.ts) · Hai lịch, hai mặt cắt đầu năm 2 và bản in. |
 | [P20](PROMPTS.md#p20) | Phát hành mở rộng và kế hoạch bảo trì | Tùy chọn | Cả hai nghiên cứu tái lập được và URL cũ vẫn dùng được. |
 
 ## Cập nhật trước khi kết thúc
@@ -35,6 +35,14 @@
 - Kết thúc bằng một khối prompt từ [danh sách](PROMPTS.md). Nếu đang chặn, ghi cụ thể cách tiếp tục cùng phase. Khi kết thúc P14, giữ bản ổn định và chỉ cung cấp prompt P15 cho lần mở rộng sau. Sau P20 dùng prompt bảo trì.
 
 ## Nhật ký kiểm chứng
+
+### P19 · Vì sao bóc nhiều đất đá hơn trong năm 1?
+
+- **Bài và điều hướng.** [Home](../../src/pages/Landing.tsx) giữ bài chính ở `/case-study/` và thêm chỉ mục Timing / Access dưới mẫu. [Why strip more waste in Year 1?](../../src/pages/AccessStudy.tsx) ở `/access-study/` dùng kết quả từ [lab](../../src/data/sequencing.ts). Chọn một trong hai [mặt cắt](../../src/pages/MineSection.tsx) để xem H đầu năm 2 với WM trước hoặc WH trước. Giữ nguyên Study 1, ghi nhận hỗ trợ của OpenAI Codex ở cả hai bài. Bốn liên kết nguồn Study 1 và sáu liên kết GitHub Study 2 trả HTTP 200.
+- **Đối chiếu.** Tải JSON ngoại tuyến, dùng Python Decimal riêng duyệt 243 lịch từ tệp đó, kiểm tra bảng và bản in. [Hai lịch hợp lệ](EXPERIMENT.md#compare-the-two-strategies) cho PV đóng góp vận hành 21,672,577.01 và 22,134,635.61 USD tại 10%. Bóc WH trước chi thêm 300,000 USD năm 1, tăng đóng góp năm 2 thêm 6,780,000 USD và giảm năm 3 đi 6,480,000 USD. Lợi ích PV là 462,058.60 USD. [Bỏ điều kiện tiếp cận](EXPERIMENT.md#what-does-ignoring-access-cost) cho 36 lịch đạt công suất, cận trên cao hơn 1,188,730.28 USD nhưng vi phạm cả hai điều kiện. Tại 0% cả 36 cùng đạt 27,120,000 USD. Chỉ so trong từng nghiên cứu. Chưa đánh giá ổn định bờ mỏ.
+- **Trình duyệt.** Xem ảnh Chromium tại 1440, 768, 390, 360, 320 và 844 × 390 px. Kiểm tra chữ và bảng trên bản in A4 và Letter, mỗi khổ hai trang, chỉnh nhãn mặt cắt khi in không có nền. [Playwright](../../tests/access-study.spec.ts) thử phím, chạm mô phỏng, axe, liên kết đúng năm, metadata, tải lại, JSON khớp đầu vào, bản lưu v1 giữ nguyên từng byte. Chưa thử máy in, thiết bị thật, trình đọc màn hình hay người mới.
+- **Hồi quy.** Node 24, đạt `npm ci`, `npm run lint`, `npm test` (281/281), `npm test -- study2 sequencing` (49/49), `npm run build` và [kiểm chứng Study 1](../verify-transfer.md) bằng `python3 scripts/verify_transfer.py` (37 lượt tìm kiếm, 62 CSV, 96 ca nhỏ). Y2 → Y1 600,000 t ở 10% vẫn tăng 1,755,371.90 USD. Trên [ZIP giải nén](../phat-hanh.md#build-an-offline-zip), `MININGLY_DEMO_DIR="$release/check" npm run test:e2e -- tests/{access-study,sequencing,case-study,timing,english,release,planning,paste,export}.spec.ts --workers=2 --timeout=90000 --trace off --reporter=list` đạt 114/114, gồm bài mới 6/6, lab 9/9, bài chính 12/12. Không tái hiện lỗi focus Try this case. Sau khi cập nhật hướng dẫn offline, đóng gói lại và so từng tệp, mã chạy giữ nguyên. Chưa chạy toàn bộ E2E.
+- **Pages.** `npm run build:pages` và `npm run test:pages -- --workers=1 --timeout=90000` đạt [9/9 cục bộ](../../tests/pages.smoke.ts), gồm tải lại `/Miningly/access-study/` rồi mở H năm 2. Trước push, smoke P13 từ `cdb8f92` đạt 3/3 với `MININGLY_PAGES_URL=https://ngvietkhang.github.io/Miningly/`, cả 24 tệp khớp từng byte với `gh-pages@01cd4fc`. [Run P18](https://github.com/NgVietKhang/Miningly/actions/runs/51964204740) đạt build, deploy bị từ chối, verify bị bỏ qua. Không đổi nhánh phục vụ, quyền hay cấu hình.
 
 ### P18 · Giá trị của điều kiện tiếp cận
 

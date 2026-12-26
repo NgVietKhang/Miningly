@@ -224,6 +224,20 @@ export function Landing(props: ProjectView & TrialProps & { home: string }) {
           </div>
         </section>
         <Sample {...props} planner={planner} />
+        <nav className="container study-index" aria-label="Case studies">
+          <Link to={'/case-study' + props.home}>
+            <span className="eyebrow">Study 1 · Timing</span>
+            <strong>
+              Should we mine higher-grade ore first? <ArrowRight size={18} />
+            </strong>
+          </Link>
+          <Link to="/access-study/">
+            <span className="eyebrow">Study 2 · Access</span>
+            <strong>
+              Why strip more waste in Year 1? <ArrowRight size={18} />
+            </strong>
+          </Link>
+        </nav>
       </main>
       <footer className="site-footer">
         <div className="container">

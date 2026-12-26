@@ -1,0 +1,104 @@
+.access-study .study-title::before {
+  display: none;
+}
+.access-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 22px;
+  font-size: 0.94em;
+}
+.access-pair .lab-drawing {
+  margin-block: 10px;
+  min-height: 0;
+  aspect-ratio: 1.45;
+}
+.access-pair .lab-tag {
+  padding: 3px;
+}
+.access-pair .lab-tag strong {
+  font-size: 14px;
+}
+.access-pair a {
+  display: inline-block;
+  line-height: 1.5;
+}
+.access-study table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.94em;
+  text-align: right;
+}
+.access-study caption {
+  font-weight: 750;
+  text-align: left;
+  line-height: 1.5;
+  padding-block: 12px;
+  border-top: 2px solid var(--forest);
+}
+.access-study :is(th, td) {
+  padding: 10px 4px;
+  border-bottom: 1px solid var(--line);
+  line-height: 1.55;
+}
+.access-study th:first-child {
+  text-align: left;
+}
+.access-study thead {
+  color: var(--muted);
+}
+.access-study tfoot {
+  background: var(--tint);
+  font-weight: 750;
+}
+.access-study .study-columns table {
+  margin-top: 16px;
+}
+.access-study .study-columns p + a {
+  display: inline-block;
+  margin-top: 16px;
+}
+@media screen and (max-width: 540px) {
+  .access-study table {
+    font-size: clamp(12px, 3.65vw, 15px);
+  }
+  .access-study :is(th, td) {
+    padding-inline: 2px;
+  }
+  .access-pair {
+    gap: 8px;
+  }
+  .access-pair .lab-drawing {
+    aspect-ratio: 1;
+  }
+  .access-pair .lab-tag strong {
+    font-size: 12px;
+  }
+}
+@media print {
+  .access-study table,
+  .access-figure {
+    break-inside: avoid;
+    font-size: 9pt;
+  }
+  .access-study :is(th, td) {
+    padding: 3px 1px;
+  }
+  .access-study .study-body {
+    font-size: 10pt;
+    row-gap: 18px;
+  }
+  .access-study .study-columns {
+    row-gap: 24px;
+  }
+  .access-pair .lab-layer .lab-tag {
+    color: black;
+    background: white;
+  }
+  .access-pair .lab-tag strong {
+    font-size: 9pt;
+  }
+  .access-study .study-columns p + a {
+    display: none;
+  }
+}

@@ -96,11 +96,13 @@ To check persistence, open the [personal Planner](http://127.0.0.1:4173/planner?
 
 ## Explore ore access in the local Sequencing lab
 
-The public site still serves Study 1. Run the current source locally and open [Sequencing lab](http://127.0.0.1:4173/sequencing-lab/). This separate three-year example uses synthetic data and leaves your saved Planner project untouched.
+The public site still serves Study 1. [Run the current source locally](#run-the-sample) and choose **Study 2 · Access** below the sample on Home. [Why strip more waste in Year 1?](http://127.0.0.1:4173/access-study/) follows a separate synthetic mine over three years. Its PV of operating contribution excludes capital, fixed costs and closure. Compare the two schedules within this study. The five-year Planner measures pre-tax project NPV.
+
+Print the article or download its JSON inputs offline. After `npm ci`, run `npm test -- study2 sequencing` to check the [five packages](src/data/study2.ts), [schedule rules](src/domain/study2.ts) and [search over 243 assignments](src/domain/study2Search.ts). Recreate the two feasible schedules in the [Sequencing lab](http://127.0.0.1:4173/sequencing-lab/?year=1&first=WM&package=H) without changing your saved plan.
 
 1. In Year 1, select **H** in the section or the package table. The mine must strip **WH** in an earlier year.
 2. Select **Year 2**. With **WM first**, the mine moves 600,000 t, including WH. H is still covered at the start of the year. Switch to [WH first in Year 2](http://127.0.0.1:4173/sequencing-lab/?year=2&first=WH&package=H). H is available and mined that year, with 100,000 t of mine capacity left. Both schedules use all 300,000 t of plant capacity.
-3. Compare the [two feasible schedules](docs/roadmap/EXPERIMENT.md#compare-the-two-strategies). Stripping WH first increases the three-year PV of operating contribution by **USD 462,058.60** at 10%. This measure excludes capital, fixed overhead and closure. Use the arrow keys within the year, strategy and section controls. Reload to revisit the same selection.
+3. Compare the [two feasible schedules](docs/roadmap/EXPERIMENT.md#compare-the-two-strategies). Stripping WH first increases the three-year PV of operating contribution by **USD 462,058.60** at 10%. Use the arrow keys within the year, strategy and section controls. Reload to revisit the same selection.
 4. Under **What if we ignore ore access?**, choose **Inspect Year 1** for H beneath WH or **Inspect Year 2** for M beneath WM. Skipping the earlier-year rule [overstates the best feasible PV by USD 1,188,730.28](docs/roadmap/EXPERIMENT.md#what-does-ignoring-access-cost) at 10%. The upper bound is for comparison only. Close the section to return to your selected schedule.
 
 ## Check the arithmetic

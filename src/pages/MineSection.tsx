@@ -130,6 +130,55 @@ export function MineSection({ row, item, select }: SectionProps) {
   )
 }
 
+// Read-only sections show access before any work in the selected year.
+export function StartSection({
+  row,
+  highlight,
+}: {
+  row: LabYear
+  highlight?: { ore: PackageId; cover: PackageId }
+}) {
+  const prefix = useId()
+  const label = highlight
+    ? `Waste ${highlight.cover} still covers ore ${highlight.ore} at the start of Year ${row.year}`
+    : row.packages.map((p) => p.id + ' ' + p.start).join(', ')
+  return (
+    <div className="lab-drawing" role="img" aria-label={label}>
+      <Rock prefix={prefix} />
+      {row.packages.map((p) => {
+        const [left, top, width, height, points] = shapes[p.id]
+        const visible = !highlight || p.id === highlight.ore || p.id === highlight.cover
+        const past = !highlight && p.start === 'Previously mined'
+        const fill = past ? 'empty' : p.material
+        return (
+          <div
+            key={p.id}
+            className="lab-layer"
+            style={{ left: left + '%', top: top + '%', width: width + '%', height: height + '%' }}
+          >
+            <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+              <polygon
+                points={points}
+                fill={visible ? `url(#${prefix}-${fill})` : 'var(--tint)'}
+                stroke={visible ? 'var(--forest)' : 'var(--line)'}
+                strokeWidth={highlight && visible ? 3 : 1}
+                strokeDasharray={past ? '5 4' : undefined}
+                vectorEffect="non-scaling-stroke"
+              />
+            </svg>
+            {visible && !past && (
+              <span className="lab-tag">
+                <strong>{p.id}</strong>
+                {highlight && (p.id === highlight.ore ? 'Blocked' : 'Waste')}
+              </span>
+            )}
+          </div>
+        )
+      })}
+    </div>
+  )
+}
+
 // Show the contact at the start of the violation year. No mining actions are available here.
 export function BlockedSection({
   row,
@@ -140,47 +189,13 @@ export function BlockedSection({
   ore: PackageId
   cover: PackageId
 }) {
-  const prefix = useId()
   return (
     <figure className="lab-section lab-blocked">
       <figcaption>
         <strong>Section A–A′ · Start of Year {row.year}</strong>
         <span>Schematic · Not to scale</span>
       </figcaption>
-      <div
-        className="lab-drawing"
-        role="img"
-        aria-label={`Waste ${cover} still covers ore ${ore} at the start of Year ${row.year}`}
-      >
-        <Rock prefix={prefix} />
-        {row.packages.map((p) => {
-          const [left, top, width, height, points] = shapes[p.id]
-          const highlight = p.id === ore || p.id === cover
-          return (
-            <div
-              key={p.id}
-              className="lab-layer"
-              style={{ left: left + '%', top: top + '%', width: width + '%', height: height + '%' }}
-            >
-              <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-                <polygon
-                  points={points}
-                  fill={highlight ? `url(#${prefix}-${p.material})` : 'var(--tint)'}
-                  stroke={highlight ? 'var(--forest)' : 'var(--line)'}
-                  strokeWidth={highlight ? 3 : 1}
-                  vectorEffect="non-scaling-stroke"
-                />
-              </svg>
-              {highlight && (
-                <span className="lab-tag">
-                  <strong>{p.id}</strong>
-                  {p.id === ore ? 'Blocked' : 'Waste'}
-                </span>
-              )}
-            </div>
-          )
-        })}
-      </div>
+      <StartSection row={row} highlight={{ ore, cover }} />
     </figure>
   )
 }

@@ -214,3 +214,17 @@ test('Pages · direct sequencing link and reload retain the strategy, year and s
   await expect(page).toHaveURL('sequencing-lab/?year=2&first=WM&package=H')
   expect(await page.evaluate(() => localStorage.getItem('miningly.project'))).toBeNull()
 })
+
+test('Pages · reload the access article and follow its Year 2 section', async ({ page }) => {
+  expect((await page.goto('access-study/'))?.status()).toBe(200)
+  await expect(page.getByRole('heading', { name: 'Why strip more waste in Year 1?' })).toBeVisible()
+  expect((await page.reload())?.status()).toBe(200)
+  await expect(page.getByRole('article')).toContainText('1,188,730.28 USD')
+  await expect(page.getByRole('link', { name: 'Study 1 · Timing' })).toHaveAttribute(
+    'href',
+    '/Miningly/case-study/',
+  )
+  await page.getByRole('link', { name: 'Lab · H available' }).click()
+  await expect(page).toHaveURL('sequencing-lab/?year=2&first=WH&package=H')
+  await expect(page.getByRole('status')).toContainText('WH was stripped in Year 1')
+})

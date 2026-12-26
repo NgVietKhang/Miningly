@@ -107,7 +107,7 @@ npm run build:pages
 npm run test:pages -- --workers=1 --timeout=90000
 ```
 
-[The builder](../build-pages.mjs) sets the base path to `/Miningly/` and creates `planner/index.html`, `case-study/index.html`, `sequencing-lab/index.html` and `404.html`. The P17 lab route is available in local builds. Use the P13 checkout for public smoke tests until a new release is authorized and deployed. The [smoke test](../tests/pages.smoke.ts) uses a local static server on port 4180. Keep this build separate from the root-based `dist/` demo.
+[The builder](../build-pages.mjs) sets the base path to `/Miningly/` and creates `planner/index.html`, `case-study/index.html`, `access-study/index.html`, `sequencing-lab/index.html` and `404.html`. The [Study 2 article and lab](../README.md#explore-ore-access-in-the-local-sequencing-lab) are available in local builds. Use the P13 checkout for public smoke tests until a new release is authorized and deployed. The [smoke test](../tests/pages.smoke.ts) uses a local static server on port 4180. Keep this build separate from the root-based `dist/` demo.
 
 ### Confirm a release
 

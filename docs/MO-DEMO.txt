@@ -30,7 +30,12 @@ internet access. Use Ctrl+P or Command+P to print all four rates.
 
 Explore ore access in the three-year example
 
-Open http://127.0.0.1:4173/sequencing-lab/ and select H in Year 1.
+Choose Study 2 · Access below the sample on Home or open
+http://127.0.0.1:4173/access-study/
+Print the two schedules or download the synthetic inputs as JSON.
+The diagrams link to ore H at the start of Year 2. To start from Year 1,
+choose Sequencing lab in Year 1 or open
+http://127.0.0.1:4173/sequencing-lab/?year=1&first=WM&package=H
 Choose Year 2. Compare WM first with WH first. Only WH first exposes H
 before Year 2 starts. Use the package table for the same information.
 In "What if we ignore ore access?", choose Inspect Year 1 or Inspect
