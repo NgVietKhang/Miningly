@@ -97,15 +97,23 @@ Bài tập chỉ xem thử. Mức chiết khấu trong **Giả định**, bản 
 
 <a id="xuat-csv"></a>
 
-### Xuất CSV và kiểm tra NPV trong Excel
+### Export CSV and verify pre-tax NPV in Excel
 
-1. Mở [Planner](http://localhost:5173/planner?year=1). Với [riêng A](docs/export-mobile.webp), **Xuất CSV** tải một lịch. Sau khi [tạo B và chuyển 400.000 tấn](#thu-b) từ năm 4 lên năm 1, bấm **Xuất CSV** ở cạnh **Dán từ Excel**. Dù đang xem A hay B, [ngăn xuất](docs/export.webp) ghi cả hai lịch, nguồn từng lịch, NPV và chênh lệch **+2.875.705,21 USD**.
-2. Chọn dấu thập phân mà Excel dùng rồi bấm **Tải CSV**. Với `0,65`, cột cách nhau bằng dấu chấm phẩy. Với `0.65`, cột cách nhau bằng dấu phẩy. Có thể thử ngay [CSV giả lập A/B ở 10%](examples/miningly-ab-5y-vi.csv) theo kiểu đầu tiên.
-3. Nếu mở ra chỉ thấy một cột hoặc số bị đọc thành chữ, vào **Dữ liệu → Từ văn bản/CSV**. Chọn UTF-8 và đúng dấu tách cột. Trong Power Query, bỏ bước tự đổi kiểu nếu sai, chọn cột D–J rồi **Thay đổi kiểu → Dùng thiết đặt vùng**. Chọn số thập phân với vùng Việt Nam cho `0,65` hoặc Hoa Kỳ cho `0.65`. Kiểm tra E14 là số 0,65 theo cách viết Việt Nam. Hàm lượng này nghĩa là 0,65% Cu.
-4. Giữ hàng tiêu đề ở dòng 1. Tại ô trống ngoài bảng, nhập `=D26+NPV($J$11/100;E26:I26)` để tính A và `=D44+NPV($J$11/100;E44:I44)` để tính B. Đổi dấu `;` trong công thức thành `,` nếu Excel yêu cầu. Vốn năm 0 đã mang dấu âm và nằm ngoài hàm NPV. Kiểm tra lần lượt **17.812.255,75** và **20.687.960,96 USD** với J27 và J45. [Tính lại từng PV và kiểm tra công suất](docs/mo-hinh.md#xuat-csv).
-5. Đặt **Chiết khấu thực** về `0` trong Planner rồi xuất lại. Hai NPV cùng bằng **59.480.000 USD**. Đặt lại `10` rồi thử chuyển 600.000 và 700.000 tấn. Ở lần sau, [B vượt công suất mỏ 100.000 tấn năm 1](docs/export-360.webp). Ô E46 ghi `100000`, E47 ghi `0` vì tuyển vẫn đạt. Sản lượng được giữ nguyên và kết quả chỉ để tham khảo.
+Open [Planner](http://localhost:5173/planner?year=1) and select **Export CSV**. With only A, the report ends at row 29. Once you create B, either tab exports both schedules, their sources and the change from A to B. Correct any unfinished inputs before downloading.
 
-Nếu đang nhập dở, sửa lỗi ở các mục được liệt kê trước khi tải. Mở, đóng bằng Esc hoặc tải tệp đều giữ lịch, năm, lần chuyển và hoàn tác. CSV chứa giá trị tại thời điểm xuất, được tạo ngay trên thiết bị. Muốn giữ công thức tự thêm, lưu bản Excel dưới dạng `.xlsx`. Giữ riêng dữ liệu gốc vì CSV báo cáo không khôi phục được dự án.
+Choose **Excel number format** and select **Download CSV**. Both options produce the same English report. These examples move 400,000 t of ore from Year 4 to Year 1 at the synthetic An Son Copper Mine, with waste unchanged.
+
+| Format | Grade (% Cu) | Column delimiter | 10% discount rate | 0% discount rate |
+| --- | --- | --- | --- | --- |
+| Decimal point (default) | 0.65 | Comma | [CSV](examples/miningly-ab-5y-decimal-point.csv) | [CSV](examples/miningly-ab-5y-zero-decimal-point.csv) |
+| Decimal comma | 0,65 | Semicolon | [CSV](examples/miningly-ab-5y-decimal-comma.csv) | [CSV](examples/miningly-ab-5y-zero-decimal-comma.csv) |
+
+1. If the report opens in one column or numbers appear as text, use **Data → From Text/CSV**. Choose UTF-8 and the matching delimiter. In Power Query, set D–J to Decimal Number using a locale that matches the decimal mark. Check that E14 is numeric and represents 0.65% Cu.
+2. Keep the header in row 1. Use `=D26+NPV($J$11/100,E26:I26)` for A and `=D44+NPV($J$11/100,E44:I44)` for B. Use semicolons between arguments if required. Year 0 is already negative and sits outside the NPV function. At 10%, J27 and J45 should give USD 17,812,255.75 and USD 20,687,960.96. Subtract before rounding to get USD 2,875,705.21 in J52.
+3. Change the actual discount rate in the assumptions to 0% and export again. The preview exercise leaves the report unchanged. Both schedules now have an NPV of USD 59,480,000. The [historical exercise](examples/miningly-ab-5y-zero-vi.csv) also cuts Year 2 waste by 200,000 t. Its USD 600,000 gain comes from lower mining costs.
+4. At 600,000 t transferred, Year 1 reaches mine capacity. At 700,000 t, `=MAX(0,E30+E31-$J$2)` gives 100,000 t above mine capacity (E46). Plant excess in E47 is zero. Treat over-capacity results as illustrative only. Capacity checks alone cannot establish ore access.
+
+The report contains values generated on your device. Keep the original inputs for recovery and save added formulas in an Excel workbook. See the [row guide and annual PV checks](docs/mo-hinh.md#xuat-csv).
 
 ### Từ dòng tiền năm 1 đến NPV
 
@@ -211,7 +219,7 @@ Playwright dùng `CHROMIUM_PATH` nếu được đặt hoặc `/usr/bin/chromium
 - [Tương tác](tests/interactions.spec.ts) kiểm tra luồng bàn phím, cảnh báo năm đích, xoay màn hình giữa lần nhập, con trỏ, hoàn tác và tiêu điểm khi cuộn qua nội dung dài.
 - [Kiểm thử DAY 14](tests/transfer.spec.ts) kiểm tra chọn lại vạch trượt, xác nhận sửa dấu nhóm, mức chuyển tối đa khi thay nguồn hoặc công suất và lời giải thích khi nhận tiền sớm hay muộn.
 - [Bài tập chiết khấu](src/components/DiscountExercise.tsx) dùng [kết quả hiện hành](src/data/discount.ts) để so sánh NPV trước và sau khi đưa chiết khấu về 0%. [Vitest](src/data/discount.test.ts) và [Playwright](tests/discount.spec.ts) kiểm tra dự đoán, phép tính, CSV, bản lưu, cảnh báo và hoàn tác.
-- [Bộ xuất CSV](src/data/export.ts) dùng cùng kết quả với Planner. [Vitest](src/data/export.test.ts) tính lại từ đầu vào trong CSV. [Playwright](tests/export.spec.ts) tải tệp thật từ [ngăn xuất](docs/export-tablet.webp), kiểm tra dấu thập phân, PV, NPV, cảnh báo, lỗi và trạng thái dự án.
+- [Bộ xuất CSV](src/data/export.ts) dùng cùng kết quả với Planner. [Vitest](src/data/export.test.ts) tính lại từ đầu vào trong CSV. [Playwright](tests/export.spec.ts) tải tệp thật từ [ngăn xuất](#xuat-csv), kiểm tra dấu thập phân, PV, NPV, cảnh báo, lỗi và trạng thái dự án.
 - `src/pages/` chứa hai trang, `src/components/` chứa các thành phần giao diện và `src/styles/base.css` quy định màu, kiểu chữ, khoảng cách và trạng thái tương tác.
 - [Đối chiếu phương án A](src/data/sample.test.ts) với các số chuẩn độc lập. Năm 1 khai thác 4.400.000 tấn vật liệu, hệ số bóc ≈ 2,67 t/t. Quặng chứa 7.800 tấn Cu, thu hồi 7.020 tấn, doanh thu 56,16 triệu USD và chi phí vận hành 31,60 triệu USD.
 - [Các trường hợp biên](src/domain/production.test.ts) gồm năm chỉ bóc đất đá, năm không khai thác, hàm lượng 0%, thực thu 0% hoặc 100% và số lẻ. Khi không có quặng, hệ số bóc hiển thị “—”. Chi phí cố định vẫn phát sinh. Chi phí vận hành chưa gồm vốn đầu tư và đóng mỏ.

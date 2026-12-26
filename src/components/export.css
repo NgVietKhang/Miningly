@@ -40,6 +40,7 @@
   font-size: 17px;
 }
 .export-warnings {
+  text-wrap: balance;
   margin: 12px 0 0;
   padding: 12px;
   color: #883507;

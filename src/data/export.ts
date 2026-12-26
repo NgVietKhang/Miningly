@@ -1,4 +1,5 @@
 import type { AnnualResult, CalculatedProject, CapacityViolation } from '../domain/production'
+import type { EconomicAssumptions } from '../domain/project'
 import { assumptionGroups } from './assumptions'
 import type { Comparison, Scenarios } from './scenarios'
 
@@ -14,24 +15,38 @@ export interface Report {
 export function exportIssues({ a, b }: Scenarios) {
   const issues = new Set<string>()
   for (const edit of Object.values(a.edits)) {
-    if (edit.error) issues.add(edit.year ? `A · Năm ${edit.year}` : 'Giả định chung')
+    if (edit.error) issues.add(edit.year ? `A · Year ${edit.year}` : 'Shared assumptions')
   }
   for (const edit of Object.values(b?.edits ?? {})) {
-    if (edit.error) issues.add(`B · Năm ${edit.year}`)
+    if (edit.error) issues.add(`B · Year ${edit.year}`)
   }
-  if (b?.error) issues.add('B · Số tấn chuyển')
+  if (b?.error) issues.add('B · Tonnes to transfer')
   return [...issues]
 }
 
 export const sourceLabel = (imported: boolean) =>
-  imported ? 'Lịch từ Excel' : 'Từ mẫu An Sơn (giả lập)'
+  imported ? 'Imported schedule' : 'An Son Copper Mine · Synthetic data'
 
-const ore = 'Quặng khai thác'
-const waste = 'Đất đá bóc'
-const copper = 'Đồng trong quặng'
-const cash = 'Dòng tiền trước thuế (CF)'
-const pv = 'PV từng năm, tổng là NPV trước thuế'
-const status = (over: boolean) => (over ? 'Vượt công suất · Chỉ để tham khảo' : 'Đạt công suất')
+const assumptionLabels: Record<keyof EconomicAssumptions, [string, string]> = {
+  mining_capacity_t_per_year: ['Mine capacity', 't/year'],
+  plant_capacity_t_per_year: ['Plant capacity', 't/year'],
+  cu_recovery_pct: ['Recovery', '%'],
+  cu_price_usd_per_t: ['Copper price', 'USD/t Cu'],
+  mining_cost_usd_per_t_moved: ['Mining cost', 'USD/t moved'],
+  processing_cost_usd_per_t_ore: ['Processing cost', 'USD/t ore'],
+  fixed_cost_usd_per_year: ['Fixed cost', 'USD/year'],
+  initial_capex_usd: ['Initial capital expenditure (Year 0)', 'USD'],
+  closure_cost_usd: ['Closure cost (end of Year 5)', 'USD'],
+  discount_rate_pct: ['Real discount rate', '%/year'],
+}
+
+const ore = 'Ore mined'
+const waste = 'Waste stripped'
+const copper = 'Contained copper'
+const cash = 'Pre-tax cash flow (CF)'
+const pv = 'Present value (PV) · Total = pre-tax NPV'
+const status = (over: boolean) =>
+  over ? 'Capacity exceeded · For reference only' : 'Within annual capacity limits'
 
 function planRows(plan: Plan, project: CalculatedProject, imported: boolean): Cell[][] {
   const { schedule, yearZero, capacityViolations } = project
@@ -58,36 +73,36 @@ function planRows(plan: Plan, project: CalculatedProject, imported: boolean): Ce
   sum(ore, 't', (r) => r.ore_t)
   sum(waste, 't', (r) => r.waste_t)
   row(
-    'Hàm lượng Cu',
-    '%',
+    'Copper grade',
+    '% Cu',
     null,
     schedule.map((r) => r.cu_grade_pct),
     null,
   )
-  sum('Tổng khai thác', 't', (r) => r.movedT)
+  sum('Total material moved', 't', (r) => r.movedT)
   row(
-    'Hệ số bóc',
+    'Stripping ratio',
     't/t',
     null,
     schedule.map((r) => r.strippingRatio),
     null,
   )
   sum(copper, 't Cu', (r) => r.containedCuT)
-  sum('Đồng thu hồi', 't Cu', (r) => r.recoveredCuT)
-  sum('Doanh thu', 'USD', (r) => r.revenueUsd)
-  sum('Chi phí khai thác', 'USD', (r) => r.miningCostUsd)
-  sum('Chi phí tuyển', 'USD', (r) => r.processingCostUsd)
-  sum('Chi phí cố định', 'USD', (r) => r.fixedCostUsd)
-  sum('Chi phí vận hành', 'USD', (r) => r.operatingCostUsd)
+  sum('Recovered copper', 't Cu', (r) => r.recoveredCuT)
+  sum('Revenue', 'USD', (r) => r.revenueUsd)
+  sum('Mining cost', 'USD', (r) => r.miningCostUsd)
+  sum('Processing cost', 'USD', (r) => r.processingCostUsd)
+  sum('Fixed cost', 'USD', (r) => r.fixedCostUsd)
+  sum('Operating cost', 'USD', (r) => r.operatingCostUsd)
   const capex = project.assumptions.initial_capex_usd
   row(
-    'Vốn đầu tư',
+    'Initial capital expenditure',
     'USD',
     capex,
     schedule.map(() => null),
     capex,
   )
-  sum('Chi phí đóng mỏ', 'USD', (r) => r.closureCostUsd)
+  sum('Closure cost', 'USD', (r) => r.closureCostUsd)
   row(
     cash,
     'USD',
@@ -102,8 +117,8 @@ function planRows(plan: Plan, project: CalculatedProject, imported: boolean): Ce
     schedule.map((r) => r.presentValueUsd),
     project.npvUsd,
   )
-  sum('Vượt công suất mỏ', 't', (r) => excess('mining', r.year))
-  sum('Vượt công suất tuyển', 't', (r) => excess('plant', r.year))
+  sum('Mine capacity excess', 't', (r) => excess('mining', r.year))
+  sum('Plant capacity excess', 't', (r) => excess('plant', r.year))
   return rows
 }
 
@@ -131,7 +146,7 @@ function deltaRows({ years, yearZero, totals, a, b }: Comparison): Cell[][] {
 }
 
 // Text comes only from the report schema. Never serialize clipboard or draft strings.
-export function encodeCsv(rows: Cell[][], decimal: Decimal) {
+export function encodeCsv(rows: Cell[][], decimal: Decimal = '.') {
   const separator = decimal === ',' ? ';' : ','
   function field(value: Cell) {
     if (value === null) return ''
@@ -143,23 +158,24 @@ export function encodeCsv(rows: Cell[][], decimal: Decimal) {
   return '\uFEFF' + rows.map((row) => row.map(field).join(separator)).join('\r\n') + '\r\n'
 }
 
-export function projectCsv({ a, comparison, imported }: Report, decimal: Decimal) {
+export function projectCsv({ a, comparison, imported }: Report, decimal: Decimal = '.') {
   const years = [a.yearZero, ...a.schedule]
   const rows: Cell[][] = [
     [
-      'Phương án',
-      'Chỉ tiêu',
-      'Đơn vị',
-      ...years.map((r) => 'Năm ' + r.year),
-      'Tổng / Giá trị',
-      'Nguồn lịch',
-      'Công suất toàn dự án',
+      'Scenario',
+      'Metric',
+      'Unit',
+      ...years.map((r) => 'Year ' + r.year),
+      'Total / Value',
+      'Schedule source',
+      'Capacity status',
     ],
   ]
   for (const { fields } of assumptionGroups) {
-    for (const [key, label, unit] of fields) {
+    for (const [key] of fields) {
+      const [label, unit] = assumptionLabels[key]
       rows.push([
-        'Giả định chung',
+        'Shared assumptions',
         label,
         unit,
         ...years.map(() => null),

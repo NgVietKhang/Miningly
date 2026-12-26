@@ -1,0 +1,52 @@
+﻿Scenario,Metric,Unit,Year 0,Year 1,Year 2,Year 3,Year 4,Year 5,Total / Value,Schedule source,Capacity status
+Shared assumptions,Mine capacity,t/year,,,,,,,5000000,,
+Shared assumptions,Plant capacity,t/year,,,,,,,2000000,,
+Shared assumptions,Recovery,%,,,,,,,90,,
+Shared assumptions,Copper price,USD/t Cu,,,,,,,8000,,
+Shared assumptions,Mining cost,USD/t moved,,,,,,,3,,
+Shared assumptions,Processing cost,USD/t ore,,,,,,,12,,
+Shared assumptions,Fixed cost,USD/year,,,,,,,4000000,,
+Shared assumptions,Initial capital expenditure (Year 0),USD,,,,,,,120000000,,
+Shared assumptions,Closure cost (end of Year 5),USD,,,,,,,8000000,,
+Shared assumptions,Real discount rate,%/year,,,,,,,0,,
+A,Ore mined,t,,1200000,1800000,2000000,2000000,1000000,8000000,An Son Copper Mine · Synthetic data,Within annual capacity limits
+A,Waste stripped,t,,3200000,3200000,2800000,2400000,1400000,13000000,An Son Copper Mine · Synthetic data,Within annual capacity limits
+A,Copper grade,% Cu,,0.65,0.7,0.6,0.65,0.55,,An Son Copper Mine · Synthetic data,Within annual capacity limits
+A,Total material moved,t,,4400000,5000000,4800000,4400000,2400000,21000000,An Son Copper Mine · Synthetic data,Within annual capacity limits
+A,Stripping ratio,t/t,,2.6666666666666665,1.7777777777777777,1.4,1.2,1.4,,An Son Copper Mine · Synthetic data,Within annual capacity limits
+A,Contained copper,t Cu,,7800,12600,12000,13000,5500,50900,An Son Copper Mine · Synthetic data,Within annual capacity limits
+A,Recovered copper,t Cu,,7020,11340,10800,11700,4950,45810,An Son Copper Mine · Synthetic data,Within annual capacity limits
+A,Revenue,USD,,56160000,90720000,86400000,93600000,39600000,366480000,An Son Copper Mine · Synthetic data,Within annual capacity limits
+A,Mining cost,USD,,13200000,15000000,14400000,13200000,7200000,63000000,An Son Copper Mine · Synthetic data,Within annual capacity limits
+A,Processing cost,USD,,14400000,21600000,24000000,24000000,12000000,96000000,An Son Copper Mine · Synthetic data,Within annual capacity limits
+A,Fixed cost,USD,,4000000,4000000,4000000,4000000,4000000,20000000,An Son Copper Mine · Synthetic data,Within annual capacity limits
+A,Operating cost,USD,,31600000,40600000,42400000,41200000,23200000,179000000,An Son Copper Mine · Synthetic data,Within annual capacity limits
+A,Initial capital expenditure,USD,120000000,,,,,,120000000,An Son Copper Mine · Synthetic data,Within annual capacity limits
+A,Closure cost,USD,,0,0,0,0,8000000,8000000,An Son Copper Mine · Synthetic data,Within annual capacity limits
+A,Pre-tax cash flow (CF),USD,-120000000,24560000,50120000,44000000,52400000,8400000,59480000,An Son Copper Mine · Synthetic data,Within annual capacity limits
+A,Present value (PV) · Total = pre-tax NPV,USD,-120000000,24560000,50120000,44000000,52400000,8400000,59480000,An Son Copper Mine · Synthetic data,Within annual capacity limits
+A,Mine capacity excess,t,,0,0,0,0,0,0,An Son Copper Mine · Synthetic data,Within annual capacity limits
+A,Plant capacity excess,t,,0,0,0,0,0,0,An Son Copper Mine · Synthetic data,Within annual capacity limits
+B,Ore mined,t,,1600000,1800000,2000000,1600000,1000000,8000000,An Son Copper Mine · Synthetic data,Within annual capacity limits
+B,Waste stripped,t,,3200000,3200000,2800000,2400000,1400000,13000000,An Son Copper Mine · Synthetic data,Within annual capacity limits
+B,Copper grade,% Cu,,0.65,0.7,0.6,0.65,0.55,,An Son Copper Mine · Synthetic data,Within annual capacity limits
+B,Total material moved,t,,4800000,5000000,4800000,4000000,2400000,21000000,An Son Copper Mine · Synthetic data,Within annual capacity limits
+B,Stripping ratio,t/t,,2,1.7777777777777777,1.4,1.5,1.4,,An Son Copper Mine · Synthetic data,Within annual capacity limits
+B,Contained copper,t Cu,,10400,12600,12000,10400,5500,50900,An Son Copper Mine · Synthetic data,Within annual capacity limits
+B,Recovered copper,t Cu,,9360,11340,10800,9360,4950,45810,An Son Copper Mine · Synthetic data,Within annual capacity limits
+B,Revenue,USD,,74880000,90720000,86400000,74880000,39600000,366480000,An Son Copper Mine · Synthetic data,Within annual capacity limits
+B,Mining cost,USD,,14400000,15000000,14400000,12000000,7200000,63000000,An Son Copper Mine · Synthetic data,Within annual capacity limits
+B,Processing cost,USD,,19200000,21600000,24000000,19200000,12000000,96000000,An Son Copper Mine · Synthetic data,Within annual capacity limits
+B,Fixed cost,USD,,4000000,4000000,4000000,4000000,4000000,20000000,An Son Copper Mine · Synthetic data,Within annual capacity limits
+B,Operating cost,USD,,37600000,40600000,42400000,35200000,23200000,179000000,An Son Copper Mine · Synthetic data,Within annual capacity limits
+B,Initial capital expenditure,USD,120000000,,,,,,120000000,An Son Copper Mine · Synthetic data,Within annual capacity limits
+B,Closure cost,USD,,0,0,0,0,8000000,8000000,An Son Copper Mine · Synthetic data,Within annual capacity limits
+B,Pre-tax cash flow (CF),USD,-120000000,37280000,50120000,44000000,39680000,8400000,59480000,An Son Copper Mine · Synthetic data,Within annual capacity limits
+B,Present value (PV) · Total = pre-tax NPV,USD,-120000000,37280000,50120000,44000000,39680000,8400000,59480000,An Son Copper Mine · Synthetic data,Within annual capacity limits
+B,Mine capacity excess,t,,0,0,0,0,0,0,An Son Copper Mine · Synthetic data,Within annual capacity limits
+B,Plant capacity excess,t,,0,0,0,0,0,0,An Son Copper Mine · Synthetic data,Within annual capacity limits
+B − A,Ore mined,t,,400000,0,0,-400000,0,0,,Within annual capacity limits
+B − A,Waste stripped,t,,0,0,0,0,0,0,,Within annual capacity limits
+B − A,Contained copper,t Cu,,2600,0,0,-2600,0,0,,Within annual capacity limits
+B − A,Pre-tax cash flow (CF),USD,0,12720000,0,0,-12720000,0,0,,Within annual capacity limits
+B − A,Present value (PV) · Total = pre-tax NPV,USD,0,12720000,0,0,-12720000,0,0,,Within annual capacity limits

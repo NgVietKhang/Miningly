@@ -74,10 +74,21 @@ interface DialogProps {
   title: string
   headerExtra?: ReactNode
   lazy?: boolean
+  lang?: string
+  closeLabel?: string
   children: ReactNode
 }
 
-export function Dialog({ trigger, className, title, headerExtra, children, lazy }: DialogProps) {
+export function Dialog({
+  trigger,
+  className,
+  title,
+  headerExtra,
+  children,
+  lazy,
+  lang,
+  closeLabel = 'Đóng',
+}: DialogProps) {
   const ref = useRef<HTMLDialogElement>(null)
   const heading = useId()
   const [session, setSession] = useState(0)
@@ -92,10 +103,11 @@ export function Dialog({ trigger, className, title, headerExtra, children, lazy 
 
   return (
     <>
-      <button className={className} aria-haspopup="dialog" onClick={openDialog}>
+      <button lang={lang} className={className} aria-haspopup="dialog" onClick={openDialog}>
         {trigger}
       </button>
       <dialog
+        lang={lang}
         ref={ref}
         aria-labelledby={heading}
         onClose={(event) => {
@@ -112,7 +124,7 @@ export function Dialog({ trigger, className, title, headerExtra, children, lazy 
               <h2 id={heading}>{title}</h2>
               <button
                 className="close-button"
-                aria-label="Đóng"
+                aria-label={closeLabel}
                 onClick={() => ref.current?.close()}
               >
                 <X size={21} />

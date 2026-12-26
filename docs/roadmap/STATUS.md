@@ -1,14 +1,14 @@
 # Miningly · Tiến độ qua các phiên
 
-**Tiếp theo — P02** · [Mở prompt](PROMPTS.md#p02) · [Đọc phạm vi](PHASES.md) · [Quy tắc bàn giao](README.md)
+**Tiếp theo — P03** · [Mở prompt](PROMPTS.md#p03) · [Đọc phạm vi](PHASES.md) · [Quy tắc bàn giao](README.md)
 
 **Mốc gốc** — DAY 15, `68b4e70`. Đã chuẩn bị kế hoạch, kiểm tra hai đường dẫn public và tính các số tham chiếu trên dữ liệu giả lập. P01 giữ nguyên UI, mô hình, định dạng lưu và cấu hình phát hành.
 
 | Phase | Đầu ra | Trạng thái | Bằng chứng cần ghi |
 | --- | --- | --- | --- |
 | [P01](PROMPTS.md#p01) | Bảo vệ kết quả trước khi đổi ngôn ngữ | Đã kiểm tra | [Bản lưu v1](../../tests/fixtures/day15-v1.json) · [B ở năm 3](../../tests/paste.spec.ts) · ΔNPV +2,875,705.21 USD. |
-| [P02](PROMPTS.md#p02) | Báo cáo tiếng Anh cho Excel | Tiếp theo | Tính lại NPV và công suất từ hai tệp tải thật. |
-| [P03](PROMPTS.md#p03) | Chuyển toàn bộ giao diện sang tiếng Anh | Chưa làm | Toàn bộ đường đi, gồm 404 và lỗi lưu, dùng tiếng Anh. |
+| [P02](PROMPTS.md#p02) | Báo cáo tiếng Anh cho Excel | Đã kiểm tra | [Bốn CSV](../../README.md#xuat-csv) · [Tải và tính lại](../../tests/export.spec.ts) · 700,000 t vượt mỏ 100,000 t. |
+| [P03](PROMPTS.md#p03) | Chuyển toàn bộ giao diện sang tiếng Anh | Tiếp theo | Toàn bộ đường đi, gồm 404 và lỗi lưu, dùng tiếng Anh. |
 | [P04](PROMPTS.md#p04) | Biến GitHub thành tài liệu kiểm chứng | Chưa làm | Thử được 400k, 0% và 700k từ README tiếng Anh. |
 | [P05](PROMPTS.md#p05) | Cho người mới thử ngay trên trang chủ | Chưa làm | Mở demo 700k thấy quá tải. Bản lưu cá nhân nguyên vẹn. |
 | [P06](PROMPTS.md#p06) | Portfolio đầu tiên và câu chuyện người làm | Chưa làm | Có bài ngắn, giới hạn, bằng chứng và liên kết thử mẫu. |
@@ -35,6 +35,14 @@
 - Kết thúc bằng một khối prompt từ [danh sách](PROMPTS.md). Nếu đang chặn, ghi cụ thể cách tiếp tục cùng phase. Khi kết thúc P14, giữ bản ổn định và chỉ cung cấp prompt P15 cho lần mở rộng sau. Sau P20 dùng prompt bảo trì.
 
 ## Nhật ký kiểm chứng
+
+### P02 · Báo cáo tiếng Anh cho Excel
+
+- **Báo cáo.** [Ngăn xuất](../../src/components/ExportCsv.tsx) và [CSV](../../src/data/export.ts) dùng cùng nguồn A/B. Mặc định `decimal-point` phân cách cột bằng dấu phẩy, `decimal-comma` dùng dấu chấm phẩy. [Bốn tệp mẫu và công thức](../../README.md#xuat-csv) giữ BOM, CRLF, 12 cột, năm 0 và số gốc. Đối chiếu D–J ở 10% với [bản cũ](../../examples/miningly-ab-5y-vi.csv). [Định dạng en-US](../../src/components/format.ts) có [test](../../src/components/format.test.ts) cho USD, tấn, %, thay đổi sát 0 và chuỗi nhập dở. Không đổi domain, dán bảng hoặc bản lưu v1.
+- **Tính lại.** Tải 8 CSV A/B từ Chromium cho 400,000 và 700,000 t Y4 → Y1, hai kiểu số, hai mức chiết khấu. Dùng Python `csv` và `Decimal` tính lại CF từ đầu vào, PV năm 0–5, NPV, ΔNPV và cả hai mức vượt. Sai lệch tiền dưới 0.000001 USD. Ở 10%, A đạt 17,812,255.75 USD. B lần lượt đạt 20,687,960.96 và 22,844,739.87 USD (Δ +2,875,705.21 và +5,032,484.12 USD). Ở 0%, cả ba lịch đạt 59,480,000 USD. Với 700,000 t, năm 1 vượt mỏ 100,000 t và không vượt tuyển ở cả hai mức. Kết quả chỉ để tham khảo. [Mẫu lịch sử 0%](../../examples/miningly-ab-5y-zero-vi.csv) giảm thêm 200,000 t đất đá năm 2, tiết kiệm 600,000 USD chi phí khai thác.
+- **Hồi quy.** [Vitest](../../src/data/export.test.ts) so tệp mẫu và kiểm tra grade phối trộn. [Playwright](../../tests/export.spec.ts) đọc tệp tải thật, kiểm tra PV, NPV, ΔNPV, công suất, lỗi và Undo. [Bài tập 0%](../../tests/discount.spec.ts) giữ 10% trong tệp nếu chỉ xem thử. Xem ảnh ngăn xuất ở 1440, 768, 390, 360 và 760 × 360 px, không tràn ngang. Chưa kiểm tra trực tiếp trong Microsoft Excel hoặc trên thiết bị thật.
+- **Kiểm tra.** Node 24.22.3, Chromium 156. Đạt `npm ci`, `npm run lint`, `npm test` (172/172), `npm run build`. Trên bản production vừa dựng, `MININGLY_DEMO_DIR="$PWD" npm run test:e2e -- tests/export.spec.ts tests/discount.spec.ts tests/paste.spec.ts --workers=1 --timeout=90000 --trace off` đạt 48/48, gồm axe và khôi phục v1 trên desktop, tablet, mobile. Chưa chạy trọn bộ E2E ở P02.
+- **Pages.** `npm run build:pages` đạt. Lượt đầu chạy đồng thời nhiều bộ test, smoke cục bộ hết 30 giây và máy chủ E2E chưa sẵn sàng trong 60 giây. [Smoke P02](../../tests/pages.smoke.ts) chạy lại bằng `npm run test:pages -- --workers=1 --timeout=90000` đạt 3/3 cục bộ. Trước push, [website thật](PAGES.md) đạt 3/3 bằng smoke P01 tại `250e984`. HTML Home, Planner năm 3, SVG, JS và CSS khớp từng byte với `gh-pages@07cbe1c`. Đây là DAY 15. Không thay đổi cấu hình hay nhánh phát hành.
 
 ### P01 · Hồi quy DAY 15
 

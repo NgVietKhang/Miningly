@@ -37,13 +37,15 @@ test('Pages · tải lại năm 3, chuyển quặng, lưu B và tải báo cáo'
     await tonnes.press('Enter')
   }
   const download = async (decimal: string) => {
-    await activate(button('Xuất CSV'))
-    await page.getByRole('dialog').getByRole('combobox').selectOption(decimal)
+    await activate(button('Export CSV'))
+    const format = page.getByRole('combobox', { name: 'Excel number format' })
+    await expect(format).toHaveValue('.')
+    if (decimal === ',') await format.selectOption(',')
     const event = page.waitForEvent('download')
-    await activate(button('Tải CSV'))
+    await activate(button('Download CSV'))
     const file = await event
     expect(file.suggestedFilename()).toBe(
-      'miningly-ab-5y-' + (decimal === ',' ? 'vi' : 'en') + '.csv',
+      'miningly-ab-5y-decimal-' + (decimal === ',' ? 'comma' : 'point') + '.csv',
     )
     return readFile(await file.path(), 'utf8')
   }
@@ -81,7 +83,12 @@ test('Pages · tải lại năm 3, chuyển quặng, lưu B và tải báo cáo'
   await activate(button('So sánh theo năm'))
   await expect(page.locator('.compare-summary')).toContainText('12,72 triệu USD sớm hơn 3 năm')
   await page.keyboard.press('Escape')
-  expect(await download(',')).toBe(await readFile('examples/miningly-ab-5y-vi.csv', 'utf8'))
+  expect(await download('.')).toBe(
+    await readFile('examples/miningly-ab-5y-decimal-point.csv', 'utf8'),
+  )
+  expect(await download(',')).toBe(
+    await readFile('examples/miningly-ab-5y-decimal-comma.csv', 'utf8'),
+  )
   await transfer('600000')
   const capacity = page.getByRole('group', { name: 'Công suất B năm 1' })
   await expect(capacity).toContainText('Mỏ chạm ngưỡng')
@@ -94,7 +101,7 @@ test('Pages · tải lại năm 3, chuyển quặng, lưu B và tải báo cáo'
   await expect(capacity).toContainText('Mỏ vượt 100.000 t')
   await expect(capacity).toContainText('Tuyển còn 100.000 t')
   const csv = await download('.')
-  expect(csv).toContain('B,Vượt công suất mỏ,t,,100000,0,0,0,0,100000,')
-  expect(csv).toContain('B,Vượt công suất tuyển,t,,0,0,0,0,0,0,')
+  expect(csv).toContain('B,Mine capacity excess,t,,100000,0,0,0,0,100000,')
+  expect(csv).toContain('B,Plant capacity excess,t,,0,0,0,0,0,0,')
   expect(errors).toEqual([])
 })

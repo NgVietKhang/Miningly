@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import { Download, TriangleAlert } from 'lucide-react'
 import { projectCsv, sourceLabel, type Decimal, type Report } from '../data/export'
-import { violationLabel } from './capacity'
-import { Dialog, number, quantity } from './shared'
+import { money, percent, tonnes } from './format'
+import { Dialog } from './shared'
 import './export.css'
 
 function download(report: Report, decimal: Decimal, filename: string) {
@@ -16,13 +16,16 @@ function download(report: Report, decimal: Decimal, filename: string) {
 }
 
 function ExportForm({ report }: { report: Report }) {
-  const [decimal, setDecimal] = useState<Decimal>(',')
+  const [decimal, setDecimal] = useState<Decimal>('.')
   const { a, comparison, imported } = report
-  const filename = `miningly-${comparison ? 'ab' : 'a'}-5y-${decimal === ',' ? 'vi' : 'en'}.csv`
+  const filename = `miningly-${comparison ? 'ab' : 'a'}-5y-decimal-${decimal === ',' ? 'comma' : 'point'}.csv`
   const plans = [{ name: 'A', project: a, source: imported.A }]
   if (comparison) plans.push({ name: 'B', project: comparison.b, source: imported.B })
   const warnings = plans.flatMap(({ name, project }) =>
-    project.capacityViolations.map((v) => name + ' · ' + violationLabel(v)),
+    project.capacityViolations.map(
+      ({ year, type, excessT }) =>
+        `${name} · Year ${year} · ${type === 'mining' ? 'Mine' : 'Plant'} capacity exceeded by ${tonnes(excessT)}`,
+    ),
   )
   return (
     <form
@@ -31,61 +34,59 @@ function ExportForm({ report }: { report: Report }) {
       onSubmit={() => download(report, decimal, filename)}
     >
       <p>
-        Lịch 5 năm, 10 giả định và kết quả từ năm 0 đến năm 5. Tệp giữ số gốc theo tấn, % và USD.
+        This educational model exports 10 assumptions and results for Years 0–5. The CSV keeps
+        unrounded values in tonnes, percentages and USD.
       </p>
       <div className="export-summary">
         <div>
-          <b>NPV trước thuế</b>
-          <span>Chiết khấu {quantity(a.assumptions.discount_rate_pct)}%/năm</span>
+          <b>Pre-tax NPV</b>
+          <span>Real discount rate {percent(a.assumptions.discount_rate_pct)} per year</span>
         </div>
         {plans.map(({ name, project, source }) => (
           <div key={name}>
             <span>
               <b>{name}</b> · {sourceLabel(source)}
             </span>
-            <strong>{number(project.npvUsd, 2)} USD</strong>
+            <strong>{money(project.npvUsd)}</strong>
           </div>
         ))}
         {comparison && (
           <div className="export-delta">
-            <b>B − A</b>
-            <strong>
-              {comparison.deltaNpvUsd >= 0.005 && '+'}
-              {number(Math.abs(comparison.deltaNpvUsd) < 0.005 ? 0 : comparison.deltaNpvUsd, 2)} USD
-            </strong>
+            <b>Change in NPV (B − A)</b>
+            <strong>{money(comparison.deltaNpvUsd, true)}</strong>
           </div>
         )}
       </div>
       {warnings.length > 0 ? (
         <div className="export-warnings">
           <b>
-            <TriangleAlert size={16} /> Vượt công suất · Chỉ để tham khảo
+            <TriangleAlert size={16} /> Capacity exceeded · For reference only
           </b>
           {warnings.map((w) => (
             <div key={w}>{w}</div>
           ))}
         </div>
       ) : (
-        <p>Cả 5 năm đều đạt công suất mỏ và tuyển.</p>
+        <p>Within annual capacity limits. Ore access still needs checking.</p>
       )}
-      <label htmlFor="csv-decimal">Dấu thập phân trong Excel</label>
+      <label htmlFor="csv-decimal">Excel number format</label>
       <select
         id="csv-decimal"
         value={decimal}
         onChange={(event) => setDecimal(event.target.value === ',' ? ',' : '.')}
       >
-        <option value=",">0,65 · Dấu chấm phẩy giữa các cột</option>
-        <option value=".">0.65 · Dấu phẩy giữa các cột</option>
+        <option value=".">0.65 · Comma between columns</option>
+        <option value=",">0,65 · Semicolon between columns</option>
       </select>
       <p>
-        Nếu Excel chỉ hiện một cột, chọn Dữ liệu → Từ văn bản/CSV rồi chọn UTF-8 và dấu tách cột ở
-        trên.
+        If Excel shows one column, go to Data → From Text/CSV. Select UTF-8 and the delimiter shown
+        above.
       </p>
       <div className="export-actions">
         <code>{filename}</code>
         <button type="submit" className="primary-button">
           <Download size={17} />
-          Tải CSV
+          Download CSV
         </button>
       </div>
     </form>
@@ -96,20 +97,22 @@ export function ExportCsv({ report, issues }: { report: Report; issues: string[]
   return (
     <Dialog
       lazy
+      lang="en"
+      closeLabel="Close"
       className="outline-button export-open"
-      title={report.comparison ? 'Xuất CSV · A và B' : 'Xuất CSV · A'}
+      title={report.comparison ? 'Export CSV · A and B' : 'Export CSV · A'}
       trigger={
         <>
           <Download size={17} />
-          Xuất CSV
+          Export CSV
         </>
       }
     >
       {issues.length ? (
         <>
           <p>
-            Đóng ngăn và sửa lỗi ở các mục sau trước khi tải CSV. Kết quả hiện tại vẫn dùng số hợp
-            lệ gần nhất.
+            Close this dialog and correct the following entries before downloading. Results still
+            use the last valid values.
           </p>
           <ul className="export-warnings">
             {issues.map((issue) => (
