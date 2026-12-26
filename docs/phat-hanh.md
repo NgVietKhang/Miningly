@@ -2,6 +2,45 @@
 
 [Sample walkthrough](../README.md#run-the-sample) · [Offline quick start](MO-DEMO.txt) · [Method](mo-hinh.md) · [GitHub Pages](#github-pages)
 
+## Two-study release
+
+**P20 candidate.** [Study 1](https://ngvietkhang.github.io/Miningly/case-study/) is live at P13. Until a separately authorized release is verified, use the [local build](#run-from-source) for the second article and lab. The last public check matched all 24 P13 files at `01cd4fc` and passed the three P13 smoke tests from `cdb8f92`.
+
+| What to open locally | Decision and evidence |
+| --- | --- |
+| [Study 1 · Timing](http://127.0.0.1:4173/case-study/) | At 10%, move 600,000 t from Year 4 to Year 1 for +USD 4,313,557.82 in pre-tax project NPV. Year 2 gives +USD 1,755,371.90. [Independent check](verify-transfer.md) passed 37 searches, 62 CSV downloads and 96 small cases. |
+| [Study 2 · Access](http://127.0.0.1:4173/access-study/) and [H in Year 2](http://127.0.0.1:4173/sequencing-lab/?year=2&first=WH&package=H) | At 10%, strip WH first for +USD 462,058.60 in PV of operating contribution. [Independent check](roadmap/EXPERIMENT.md#independent-access-check) passed on the downloaded JSON. Only two of 243 assignments work. Ignoring access admits 36 and overstates the maximum by USD 1,188,730.28. The upper bound cannot be applied. |
+
+**Changes since P13.** Home keeps Timing first and adds Access. The two new routes share a mine section. Opening either route loads its code and styles on demand. At 768 px the longer navigation now uses the compact menu. Direct visits to `#mo-mau` scroll to the sample after rendering. The five-year model, Planner, version 1 storage and CSV formats are unchanged. Keep the [three-year inputs](../examples/miningly-study-2.json) separate from Planner. PV in Study 2 excludes capital, fixed costs and closure.
+
+**Local verification.** Lint, 282 unit tests, all 285 browser tests on the unpacked ZIP and 12 Pages smoke tests passed. Rebuilding from a clean copy of the staged sources reproduced the demo and all 31 Pages files byte for byte. The [Pages checks](../tests/pages.smoke.ts) exercise the old links, directory redirects, refresh and reopening the version 1 project after visiting both studies.
+
+**First load.** The Pages entry script and stylesheet total 474,589 bytes before compression, up 4,083 bytes from P13. The root demo went from 512,435 bytes at P19 to 474,409 bytes. These counts exclude HTML, images and fonts. In five cold loads per version at 390 × 844 px, Chromium found **Try the sample** visible after a median 1,332 ms on P13 and 1,377 ms on P20. This small local comparison used uncompressed Pages files, a 100 ms simulated latency and 500,000 bytes/s download speed. It cannot predict public load times. [The recovery test](../tests/release.spec.ts) checks that Home loads one script and the lab can retry after a failed download.
+
+**Print and fallback.** Each full article printed on two pages on both A4 and US Letter in Chromium. Check the four rates and crossover in Study 1 and the two sections, contribution table and rejected schedule in Study 2. The separate [one-page Study 1 PDFs](#rebuild-the-one-page-handout) match both P13 hashes. The [offline ZIP](#build-an-offline-zip) contains 28 files including the instructions, server and licences. The tested copy has SHA-256 `56d8ec7bb6fac4a17510bba39ea5a7eb40952276d7b6e68f0b9a764bf04e469a`. ZIP timestamps can vary. Compare the extracted files.
+
+### After a change
+
+1. Start with a clean checkout and record `git rev-parse HEAD`. Use Node 24, Chromium and Python 3.10 or later. Run the commands below, stopping the demo server before browser tests. Repeat the browser suite on the [extracted ZIP](#browser-and-accessibility-checks) for distribution.
+2. Check Home with an empty cache. Expect only the entry script and stylesheet before opening Study 2. Block the lab script and retry with **Reload page** after restoring connectivity. Check console errors, keyboard focus, narrow screens and print previews. Follow the source links and compare all three input downloads with [examples](../examples/README.md).
+3. Test `planner?year=3`, the four timing presets, `case-study#method`, `case-study#inputs`, `access-study` and `sequencing-lab?year=2&first=WH&package=H` with and without a slash before the query or fragment. Reload each. In an isolated profile, check the [DAY 15 save](../tests/fixtures/day15-v1.json) byte for byte and reopen B in Year 3.
+4. Follow [release confirmation](#confirm-a-release) for a separately authorized deployment. Keep the previous serving SHA and ZIP for [recovery](#recover-a-checked-build). Verify every served file, including deferred JS and CSS. Run the matching smoke suite with the public URL and repeat both article downloads.
+
+```sh
+npm ci
+npm run lint
+npm test
+npm test -- study2 sequencing
+python3 scripts/verify_transfer.py
+python3 scripts/verify_access.py
+npm run build
+npm run test:e2e -- --workers=3 --timeout=90000 --trace off
+npm run build:pages
+npm run test:pages -- --workers=1 --timeout=90000
+```
+
+**Limits.** These are scripted checks on synthetic data. Physical devices, printers, screen readers, Microsoft Excel and first-time readers remain untested. No new study is planned. Revisit [linearity](mo-hinh.md#where-the-transfer-model-stops) before changing the economics. Neither study validates a working mine.
+
 ## P13 release checklist
 
 **[Open the English site](https://ngvietkhang.github.io/Miningly/)** · [Case study](https://ngvietkhang.github.io/Miningly/case-study/) · [Method](https://ngvietkhang.github.io/Miningly/case-study/#method) · [Download the inputs](https://ngvietkhang.github.io/Miningly/case-study/#inputs) · [Planner, Year 3](https://ngvietkhang.github.io/Miningly/planner/?year=3)
@@ -85,7 +124,7 @@ npm run test:e2e -- --workers=2 --timeout=90000
 The default E2E command builds and starts the server on port 4173. To test the extracted ZIP directly in the same shell, use the following command. Remove the file names to run the entire suite against the ZIP.
 
 ```sh
-MININGLY_DEMO_DIR="$release/check" npm run test:e2e -- tests/case-study.spec.ts tests/timing.spec.ts tests/english.spec.ts tests/release.spec.ts tests/discount.spec.ts tests/export.spec.ts tests/paste.spec.ts --workers=2 --timeout=90000 --trace off --reporter=list
+MININGLY_DEMO_DIR="$release/check" npm run test:e2e -- tests/case-study.spec.ts tests/access-study.spec.ts tests/sequencing.spec.ts tests/timing.spec.ts tests/english.spec.ts tests/release.spec.ts tests/discount.spec.ts tests/export.spec.ts tests/paste.spec.ts --workers=2 --timeout=90000 --trace off --reporter=list
 ```
 
 [English checks](../tests/english.spec.ts) exercise errors, announcements, dialog names and text layout with the browser locale set to Vietnamese. [Keyboard and touch tests](../tests/interactions.spec.ts) cover navigation and focus. [axe](../tests/accessibility.ts) checks selected WCAG 2.0 and 2.1 A/AA rules in Chromium. Also review [desktop](screenshots/transfer-400k-1440.png), [tablet](screenshots/mine-limit-600k-768.png) and [phone](screenshots/overload-700k-390.png) layouts. Browser emulation and automated rules leave real devices, assistive technology and first-time users to be assessed separately.
@@ -113,7 +152,7 @@ npm run test:pages -- --workers=1 --timeout=90000
 
 1. Inspect [Actions](https://github.com/NgVietKhang/Miningly/actions/workflows/pages.yml) by source commit. The [workflow](../.github/workflows/pages.yml) has distinct build, deploy and verify jobs. Record each result. Check the Pages source and deployed revision before describing a new feature as live.
 2. Check the [Pages source and environment rules](roadmap/PAGES.md). For an authorized branch release, commit the exact tested Pages files and `.nojekyll` on top of the current serving commit. Wait for the branch deployment to succeed and the latest Pages build to report `built` at that SHA.
-3. After an authorized deployment, compare the served HTML and referenced assets with the expected artifact. Open Home, the case study and Planner without signing in. Reload the article and Year 3. Use the tests for the **deployed version**. For an English release, run the following from the matching checkout.
+3. After an authorized deployment, compare the served HTML and referenced assets with the expected artifact. Open Home, Planner and all articles and labs included in that revision without signing in. Reload the article and Year 3. Use the tests for the **deployed version**. For an English release, run the following from the matching checkout.
 
 ```sh
 MININGLY_PAGES_URL=https://ngvietkhang.github.io/Miningly/ npm run test:pages -- --workers=1 --timeout=90000

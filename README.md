@@ -8,7 +8,7 @@ At the synthetic An Son Copper Mine, Year 2 has the richest ore. Moving 600,000 
 
 **[Open Miningly](https://ngvietkhang.github.io/Miningly/)** · [Read the case study](https://ngvietkhang.github.io/Miningly/case-study/) · [Try 600,000 t in Planner](https://ngvietkhang.github.io/Miningly/planner/?demo=timing&tonnes=600000&year=1)
 
-[Release checklist](docs/phat-hanh.md#p13-release-checklist) · [One-page summary for A4 or US Letter](docs/phat-hanh.md#rebuild-the-one-page-handout) · [Recovery instructions](docs/phat-hanh.md#recover-a-checked-build)
+[Two-study release checks](docs/phat-hanh.md#two-study-release) · [One-page summary for A4 or US Letter](docs/phat-hanh.md#rebuild-the-one-page-handout) · [Recovery instructions](docs/phat-hanh.md#recover-a-checked-build)
 
 [Run locally](#run-the-sample) · [Follow the case study](#read-the-case-study) · [Check the arithmetic](#check-the-arithmetic) · [Schedule CSV](examples/miningly-cu-5y.csv) · [Assumptions JSON](examples/miningly-cu-assumptions.json) · [Method and limits](docs/mo-hinh.md)
 
@@ -94,9 +94,11 @@ To check persistence, open the [personal Planner](http://127.0.0.1:4173/planner?
 
 [Matrix and Apply to B](docs/screenshots/apply-transfer-1440.png) · [Replacement on a phone](docs/screenshots/replace-b-360.png) · [Search tests](tests/transfer-search.spec.ts) · [Apply and Undo tests](tests/apply-transfer.spec.ts)
 
-## Explore ore access in the local Sequencing lab
+<a id="explore-ore-access-in-the-local-sequencing-lab"></a>
 
-The public site still serves Study 1. [Run the current source locally](#run-the-sample) and choose **Study 2 · Access** below the sample on Home. [Why strip more waste in Year 1?](http://127.0.0.1:4173/access-study/) follows a separate synthetic mine over three years. Its PV of operating contribution excludes capital, fixed costs and closure. Compare the two schedules within this study. The five-year Planner measures pre-tax project NPV.
+## Study 2 · Why strip more waste in Year 1?
+
+The [release record](docs/phat-hanh.md#two-study-release) distinguishes the public site from the local build. [Run the current source locally](#run-the-sample) and choose **Study 2 · Access** below the sample on Home. [Why strip more waste in Year 1?](http://127.0.0.1:4173/access-study/) follows a separate synthetic mine over three years. Its PV of operating contribution excludes capital, fixed costs and closure. Compare the two schedules within this study. The five-year Planner measures pre-tax project NPV.
 
 Print the article or download its JSON inputs offline. After `npm ci`, run `npm test -- study2 sequencing` to check the [five packages](src/data/study2.ts), [schedule rules](src/domain/study2.ts) and [search over 243 assignments](src/domain/study2Search.ts). Recreate the two feasible schedules in the [Sequencing lab](http://127.0.0.1:4173/sequencing-lab/?year=1&first=WM&package=H) without changing your saved plan.
 
@@ -104,6 +106,8 @@ Print the article or download its JSON inputs offline. After `npm ci`, run `npm 
 2. Select **Year 2**. With **WM first**, the mine moves 600,000 t, including WH. H is still covered at the start of the year. Switch to [WH first in Year 2](http://127.0.0.1:4173/sequencing-lab/?year=2&first=WH&package=H). H is available and mined that year, with 100,000 t of mine capacity left. Both schedules use all 300,000 t of plant capacity.
 3. Compare the [two feasible schedules](docs/roadmap/EXPERIMENT.md#compare-the-two-strategies). Stripping WH first increases the three-year PV of operating contribution by **USD 462,058.60** at 10%. Use the arrow keys within the year, strategy and section controls. Reload to revisit the same selection.
 4. Under **What if we ignore ore access?**, choose **Inspect Year 1** for H beneath WH or **Inspect Year 2** for M beneath WM. Skipping the earlier-year rule [overstates the best feasible PV by USD 1,188,730.28](docs/roadmap/EXPERIMENT.md#what-does-ignoring-access-cost) at 10%. The upper bound is for comparison only. Close the section to return to your selected schedule.
+
+[Article on desktop](docs/screenshots/access-study-1440.png) · [Year 2 on a phone](docs/screenshots/access-section-390.png) · [Five-package JSON](examples/miningly-study-2.json) · [Independent calculation](docs/roadmap/EXPERIMENT.md#independent-access-check)
 
 ## Check the arithmetic
 
@@ -160,10 +164,21 @@ Choose **Paste from Excel → Try the An Son sample**, or copy the four columns 
 
 After `npm ci`, run `python3 scripts/verify_transfer.py` with Chromium installed. The [independent Study 1 check](docs/verify-transfer.md) recalculates every pair from the two input files and compares TypeScript results and 62 browser downloads. Inspect the [reference table](docs/study1-reference.csv) or try the one-cent error test on a temporary copy.
 
+For Study 2, use Python 3.10 or later. The [independent check](scripts/verify_access.py) reads the JSON without importing the application. Pass a downloaded file as the last argument to check that copy. The TypeScript tests also compare the published inputs with the lab.
+
+```sh
+python3 scripts/verify_access.py
+npm test -- study2 sequencing
+```
+
+Expect two feasible assignments out of 243. At 10%, WH first yields USD 22,134,635.61 against USD 21,672,577.01 for WM first. The capacity-only maximum of USD 23,323,365.89 violates both access rules. At 0%, all 36 capacity-compliant assignments tie at USD 27,120,000.
+
 Stop the demo server first. Run `npm run lint`, `npm test` and `npm run test:e2e`. For Pages, run `npm run build:pages` followed by `npm run test:pages`. See [browser setup, offline packaging and release checks](docs/phat-hanh.md).
 
 [Sample isolation tests](tests/timing.spec.ts) · [Valuation](src/domain/production.ts) · [Reference tests](src/domain/project.test.ts) · [English and accessibility checks](tests/english.spec.ts) · [Downloaded CSV tests](tests/export.spec.ts)
 
 ## Project history and maintenance
+
+OpenAI Codex assisted with both articles and their tests. See the [maintenance checks](docs/phat-hanh.md#after-a-change) and [data provenance](examples/README.md#data-provenance).
 
 The [DAY 01–15 archive](docs/history/README.md) preserves the Vietnamese instructions, screenshots and release notes. The [maintainer roadmap](docs/roadmap/README.md), [status](docs/roadmap/STATUS.md) and [session prompts](docs/roadmap/PROMPTS.md) are in Vietnamese. The [research plan](docs/roadmap/EXPERIMENT.md) explains the single-transfer search and the sequencing study.

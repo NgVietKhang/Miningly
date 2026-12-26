@@ -1,13 +1,35 @@
 import { Link, Route, Routes, useLocation, useSearchParams } from 'react-router'
-import { useLayoutEffect } from 'react'
+import { lazy, Suspense, useLayoutEffect } from 'react'
 import { sampleProject } from './data/sample'
 import { defaultTrial, planSearch, readTrial, type Trial } from './data/timing'
 import { calculateProject } from './domain/production'
-import { AccessStudy } from './pages/AccessStudy'
 import { CaseStudy } from './pages/CaseStudy'
 import { Landing } from './pages/Landing'
 import { Planner } from './pages/Planner'
-import { SequencingLab } from './pages/SequencingLab'
+
+function loadFailure() {
+  return {
+    default: function StudyUnavailable() {
+      return (
+        <main className="container missing">
+          <title>Load failed | Miningly</title>
+          <h1>Study 2 could not load</h1>
+          <p role="alert">
+            Check your connection or restart the offline demo server, then try again.
+          </p>
+          <button type="button" className="primary-button" onClick={() => window.location.reload()}>
+            Reload page
+          </button>
+          <Link to="/">Back to home</Link>
+        </main>
+      )
+    },
+  }
+}
+
+const AccessStudy = lazy(() => import('./pages/AccessStudy').catch(loadFailure))
+const SequencingLab = lazy(() => import('./pages/SequencingLab').catch(loadFailure))
+const loading = <p role="status">Loading Study 2…</p>
 
 const project = calculateProject(sampleProject)
 
@@ -21,6 +43,11 @@ export function App() {
   const trial = readTrial(params)
 
   useLayoutEffect(() => {
+    // On a direct visit the browser can look for the fragment before React mounts Home.
+    if (pathname === '/' && window.location.hash === '#mo-mau') {
+      document.getElementById('mo-mau')?.scrollIntoView({ behavior: 'instant' })
+      return
+    }
     window.scrollTo({ top: 0, behavior: 'instant' })
   }, [pathname])
 
@@ -36,8 +63,22 @@ export function App() {
   const home = '/' + planSearch(year, trial ?? undefined)
   return (
     <Routes>
-      <Route path="/access-study" element={<AccessStudy />} />
-      <Route path="/sequencing-lab" element={<SequencingLab />} />
+      <Route
+        path="/access-study"
+        element={
+          <Suspense fallback={loading}>
+            <AccessStudy />
+          </Suspense>
+        }
+      />
+      <Route
+        path="/sequencing-lab"
+        element={
+          <Suspense fallback={loading}>
+            <SequencingLab />
+          </Suspense>
+        }
+      />
       <Route
         path="/"
         element={

@@ -7,7 +7,6 @@ import { labSelection, sequencingLab, type LabPackage, type LabYear } from '../d
 import { study2 } from '../data/study2'
 import { studyYears, type PackageId } from '../domain/study2'
 import { BlockedSection, MineSection, material, type SectionProps } from './MineSection'
-import './sequencing.css'
 
 type Lab = ReturnType<typeof sequencingLab>
 const rate = percent(study2.discount_rate_pct)
@@ -242,7 +241,7 @@ function PackageTable({ row, item, select }: SectionProps) {
   )
 }
 
-export function SequencingLab() {
+export default function SequencingLab() {
   const [lab] = useState(sequencingLab)
   const [params, setParams] = useSearchParams()
   const { year, first, selected } = labSelection(params)

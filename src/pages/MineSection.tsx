@@ -4,6 +4,7 @@ import { navigateChoices } from '../components/choices'
 import { tonnes, number } from '../components/format'
 import type { LabPackage, LabYear } from '../data/sequencing'
 import type { PackageId } from '../domain/study2'
+import './sequencing.css'
 
 // Coordinates describe the schematic only. The five polygons share their contacts.
 const shapes = {

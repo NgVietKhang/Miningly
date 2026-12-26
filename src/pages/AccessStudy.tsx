@@ -125,7 +125,7 @@ function Inputs() {
   )
 }
 
-export function AccessStudy() {
+export default function AccessStudy() {
   const [lab] = useState(sequencingLab)
   const { plans, bound } = lab
   const heading = useRef<HTMLHeadingElement>(null)

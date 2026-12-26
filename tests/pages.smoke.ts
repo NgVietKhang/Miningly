@@ -228,3 +228,45 @@ test('Pages · reload the access article and follow its Year 2 section', async (
   await expect(page).toHaveURL('sequencing-lab/?year=2&first=WH&package=H')
   await expect(page.getByRole('status')).toContainText('WH was stripped in Year 1')
 })
+
+test('Pages · old deep links and Study 2 survive directory redirects and reload with v1 intact', async ({
+  page,
+}) => {
+  const raw = await readFile('tests/fixtures/day15-v1.json', 'utf8')
+  const errors: string[] = []
+  page.on('pageerror', (error) => errors.push(error.message))
+  page.on('console', (message) => {
+    if (message.type() === 'error') errors.push(message.text())
+  })
+  await page.goto('./')
+  await page.evaluate((save) => localStorage.setItem('miningly.project', save), raw)
+  const keep = async () => {
+    expect(await page.evaluate(() => localStorage.getItem('miningly.project'))).toBe(raw)
+  }
+  for (const [path, query, target, text] of [
+    ['case-study', '#method', '#method', ''],
+    ['case-study', '#inputs', '#inputs', ''],
+    ['planner', '?demo=timing&tonnes=600000&year=1', '.scenario-values', '+4,313,557.82 USD'],
+    ['access-study', '', 'article', '462,058.60 USD'],
+    ['sequencing-lab', '?year=2&first=WH&package=H', '[role=status]', 'WH was stripped in Year 1'],
+  ]) {
+    const canonical = path + '/' + query
+    expect((await page.goto(path + query))?.status()).toBe(200)
+    for (const reload of [false, true]) {
+      if (reload) expect((await page.reload())?.status()).toBe(200)
+      await expect(page).toHaveURL(canonical)
+      const content = page.locator(target)
+      if (text) await expect(content).toContainText(text)
+      else {
+        await expect(content).toBeFocused()
+        await expect(content).toBeInViewport()
+      }
+      await keep()
+    }
+  }
+  expect((await page.goto('planner/?year=3'))?.status()).toBe(200)
+  await expect(page.getByRole('heading', { name: 'Year 3', exact: true })).toBeVisible()
+  await expect(page.getByRole('textbox', { name: 'Tonnes to transfer' })).toHaveValue('400,000')
+  await keep()
+  expect(errors).toEqual([])
+})

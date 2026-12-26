@@ -1,4 +1,4 @@
-Miningly | An Son Copper Mine | Synthetic data
+Miningly | Timing and ore access | Synthetic data
 
 Run the English demo offline
 
@@ -32,7 +32,11 @@ Explore ore access in the three-year example
 
 Choose Study 2 · Access below the sample on Home or open
 http://127.0.0.1:4173/access-study/
-Print the two schedules or download the synthetic inputs as JSON.
+Print each article on A4 or US Letter. Download the Study 2 inputs as JSON.
+At 10%, stripping WH first adds USD 462,058.60 in present value (PV)
+of operating contribution. The upper bound is USD 1,188,730.28 higher
+but breaches both access rules. Reject it. These values exclude capital,
+fixed costs and closure. Compare only schedules from the same study.
 The diagrams link to ore H at the start of Year 2. To start from Year 1,
 choose Sequencing lab in Year 1 or open
 http://127.0.0.1:4173/sequencing-lab/?year=1&first=WM&package=H
@@ -43,7 +47,11 @@ Year 2 to see which waste still covers the ore. Close the section to
 return to the two feasible schedules.
 Reload to keep your selection. The lab leaves the saved plan untouched.
 
-Try an ore transfer
+If a page cannot load, check that the server is running and the ZIP
+was fully extracted. Reload page retries the same URL. Keep the bundled
+licenses.txt inside dist/.
+
+Try an ore transfer at An Son Copper Mine
 
 On Home, compare 0, 400,000, 600,000 and 700,000 t from Year 4 to Year 1.
 Select 400,000 t and choose Try the sample. B opens with the transfer

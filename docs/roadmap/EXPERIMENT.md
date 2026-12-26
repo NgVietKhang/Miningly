@@ -2,7 +2,7 @@
 
 [Roadmap](README.md) · [Phase briefs](PHASES.md) · [Session prompts](PROMPTS.md)
 
-**Design notes and reference calculations.** These are synthetic classroom problems. Planner supports manual transfers and project valuation. The [preview](../../src/components/TransferSearchDialog.tsx) runs the [Study 1 search](../../src/domain/bestTransfer.ts) from baseline A. The [application step](../../src/data/applyTransfer.ts) builds B from the reviewed A, with confirmation before replacing an existing B. The [sensitivity view](../../src/components/SensitivityDialog.tsx) repeats this search at different rates and prices. The precedence lab remains planned. The [independent Study 1 check](../verify-transfer.md) reproduces the [reference results](../study1-reference.csv) from the input files. Study 2 still needs separate verification. Both studies use synthetic data.
+**Design notes and reference calculations.** These are synthetic classroom problems. Planner supports manual transfers and project valuation. The [preview](../../src/components/TransferSearchDialog.tsx) runs the [Study 1 search](../../src/domain/bestTransfer.ts) from baseline A. The [application step](../../src/data/applyTransfer.ts) builds B from the reviewed A, with confirmation before replacing an existing B. The [sensitivity view](../../src/components/SensitivityDialog.tsx) repeats this search at different rates and prices. The [sequencing lab](../../src/pages/SequencingLab.tsx) compares two choices of first waste package. The [independent Study 1 check](../verify-transfer.md) reproduces the [reference results](../study1-reference.csv) from the input files. A [separate calculation](#independent-access-check) checks Study 2. Both studies use synthetic data.
 
 ## Study 1 · Which year's ore should move first?
 
@@ -183,6 +183,19 @@ The upper bound is `14,940,000 / 1.10 + 7,860,000 / 1.10² + 4,320,000 / 1.10³ 
 - **At 0%**, every assignment within both limits gives `14,940,000 + 8,460,000 + 5,220,000 − 900,000 − 600,000 = 27,120,000 USD`. Both gaps are USD 0.00. Rechecking all 36 tied leaders with the original rules still rejects 34 of them.
 
 Run `npm test -- src/domain/study2 src/data/sequencing` to check the maxima, ties and violations. Use **Inspect Year 1** and **Inspect Year 2** to see the two blocked contacts. The cross-sections are schematic. Two precedence arcs cannot establish safe bench geometry, slope stability or access in a real pit.
+
+### Independent access check
+
+From the repository root, run the following with Python 3.10 or later and Node.js 24. Install the locked Node dependencies with `npm ci` first.
+
+```sh
+python3 scripts/verify_access.py
+npm test -- study2 sequencing
+```
+
+To check a fresh download, run `python3 scripts/verify_access.py path/to/miningly-study-2.json` with its actual path. The [Python program](../../scripts/verify_access.py) uses only the standard library and the [article inputs](../../examples/miningly-study-2.json). It enumerates all year tuples, sums tonnes by year and discounts package contributions using 50-digit decimal arithmetic. It checks the two feasible assignments, the unique relaxed maximum, both violated arcs, all 36 zero-rate totals and the three PVs and two differences above to the cent. A mismatch stops the check. The values are specific to this example.
+
+The [TypeScript tests](../../src/domain/study2Search.test.ts) separately exercise the policy, infeasible cases, ranking and ties. [Lab tests](../../src/data/sequencing.test.ts) compare the inputs with the JSON. The [browser test](../../tests/access-study.spec.ts) checks the table and the actual download.
 
 ### Checks and limits
 

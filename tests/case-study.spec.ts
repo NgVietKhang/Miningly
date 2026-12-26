@@ -181,6 +181,7 @@ test('reach the method, check pinned sources and download the original inputs of
   page,
 }) => {
   await page.goto('/case-study/')
+  await expect(page.getByRole('heading', { name: question })).toBeFocused()
   const link = (name: string) => page.getByRole('link', { name, exact: true })
   await page.keyboard.press('Tab')
   await expect(link('Try this case')).toBeFocused()

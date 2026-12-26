@@ -1,6 +1,6 @@
 # Miningly · Tiến độ qua các phiên
 
-**Tiếp theo — [P20](PROMPTS.md#p20), kiểm tra và phát hành mở rộng theo ủy quyền.** Chủ repo đã xác nhận kết thúc giai đoạn giữ ổn định. P19 đã kiểm tra cục bộ. [Website tiếng Anh](../phat-hanh.md#github-pages) vẫn là P13 tại `gh-pages@01cd4fc`. Chưa phát hành bài thứ hai hoặc lab.
+**Tiếp theo — [tiếp tục P20](PROMPTS.md#p20).** Chủ repo đã xác nhận kết thúc giai đoạn giữ ổn định. Phần mở rộng đã kiểm tra cục bộ. [Website tiếng Anh](../phat-hanh.md#github-pages) vẫn là P13 tại `gh-pages@01cd4fc`. Cần ủy quyền riêng cho lần phát hành này, xác minh artifact, revision và [nghiệm thu công khai](../phat-hanh.md#confirm-a-release) trước khi chuyển sang bảo trì.
 
 **Mốc gốc** — DAY 15, `68b4e70`. Đã chuẩn bị kế hoạch, kiểm tra hai đường dẫn public và tính các số tham chiếu trên dữ liệu giả lập. P01 giữ nguyên UI, mô hình, định dạng lưu và cấu hình phát hành.
 
@@ -25,7 +25,7 @@
 | [P17](PROMPTS.md#p17) | Cho thấy quặng nào đã tiếp cận được | Đã kiểm tra | [Sequencing lab](../../src/pages/SequencingLab.tsx) · [Hình và bảng](../../tests/sequencing.spec.ts) · Đầu năm 2 chỉ lịch bóc WH trước tiếp cận được H. |
 | [P18](PROMPTS.md#p18) | Định lượng giá trị của điều kiện tiếp cận | Đã kiểm tra | [Đối chứng 36/243](EXPERIMENT.md#what-does-ignoring-access-cost) · [Hai vi phạm](../../tests/sequencing.spec.ts) · Cận trên vượt lịch hợp lệ tốt nhất 1,188,730.28 USD ở 10%. |
 | [P19](PROMPTS.md#p19) | Bài phân tích thứ hai và phần đối chiếu | Đã kiểm tra | [Bài và lab](../../README.md#explore-ore-access-in-the-local-sequencing-lab) · [Kiểm thử](../../tests/access-study.spec.ts) · Hai lịch, hai mặt cắt đầu năm 2 và bản in. |
-| [P20](PROMPTS.md#p20) | Phát hành mở rộng và kế hoạch bảo trì | Tùy chọn | Cả hai nghiên cứu tái lập được và URL cũ vẫn dùng được. |
+| [P20](PROMPTS.md#p20) | Phát hành mở rộng và kế hoạch bảo trì | Bị chặn | [Hai bộ kiểm chứng và URL cũ](#p20) · [Bản dự phòng](../phat-hanh.md#two-study-release) · Chờ ủy quyền và kiểm tra website sau phát hành. |
 
 ## Cập nhật trước khi kết thúc
 
@@ -35,6 +35,16 @@
 - Kết thúc bằng một khối prompt từ [danh sách](PROMPTS.md). Nếu đang chặn, ghi cụ thể cách tiếp tục cùng phase. Khi kết thúc P14, giữ bản ổn định và chỉ cung cấp prompt P15 cho lần mở rộng sau. Sau P20 dùng prompt bảo trì.
 
 ## Nhật ký kiểm chứng
+
+<a id="p20"></a>
+
+### P20 · Kiểm tra và phát hành hai bài
+
+- **Phạm vi.** Giữ nguyên mã Study 1, Planner năm năm, dữ liệu, báo cáo CSV, schema v1 và fixture DAY 15. [Tách tải Study 2](../../src/App.tsx) khỏi Home, thêm cách tải lại khi mất mạng. Sửa menu sát logo ở 768 px và liên kết `#mo-mau` mở ngoài màn hình sau refresh ở 390 px. [Ảnh bài](../screenshots/access-study-1440.png) và [mặt cắt điện thoại](../screenshots/access-section-390.png). Xem cả hai bài, Home và lab ở 1440, 768, 390, 360, 320 và 844 × 390 px.
+- **Tái lập.** [Study 1](../verify-transfer.md) đạt `python3 scripts/verify_transfer.py` (37 lượt tìm kiếm, 62 CSV, 96 ca nhỏ, sai số tối đa 3.682 × 10⁻⁸ USD trên bảng 31 ca). `--tamper` phát hiện lệch 0.01 USD tại J45. Y2 → Y1 600,000 t tại 10% tăng 1,755,371.90 USD. [Study 2](EXPERIMENT.md#independent-access-check) đạt `npm test -- study2 sequencing` (50/50) và `python3 scripts/verify_access.py` với [JSON](../../examples/miningly-study-2.json) và bản tải từ bài. Hai lịch đạt trong 243, lợi ích 462,058.60 USD. Bỏ precedence cho 36 lịch đạt công suất, đồng hạng 27,120,000 USD ở 0%. Tại 10%, cận trên vượt 1,188,730.28 USD, vi phạm cả hai điều kiện. Bỏ riêng WH trước H trên bản sao làm số lịch tăng lên 12, kiểm chứng báo lỗi đúng.
+- **Hồi quy.** Node 24.22.3, Python 3.12.14, Chromium 156. Đạt `npm ci`, lint, 282/282 unit, build và build:pages. [Smoke Pages](../../tests/pages.smoke.ts) cục bộ 12/12 gồm chuyển hướng, refresh, hai neo bài chính, trạng thái H năm 2 và bản lưu v1. Trên ZIP giải nén, `MININGLY_DEMO_DIR="$release/check" npm run test:e2e -- --workers=3 --timeout=90000 --trace off --reporter=list` đạt 285/285, gồm axe, phím, cảm ứng mô phỏng và tải lại sau lỗi script. Hai lượt trước dừng để sửa mô phỏng mất mạng (chặn một request vẫn tải được lab) rồi sửa neo Home. Thử riêng 88 lượt mở và tải lại bốn preset ở cả 5 năm cùng hai neo, có và không có dấu gạch chéo. Không có lỗi JavaScript trong lượt này. [Test Tab](../../tests/case-study.spec.ts) chờ tiêu đề nhận focus trước khi nhấn Tab và vẫn kiểm tra “Try this case”. Thử thêm Tab đến “Try this case” rồi “Read the method” đạt 30/30 ở 1440, 768 và 390 px.
+- **Dự phòng.** [Bảng kiểm và bảo trì](../phat-hanh.md#two-study-release). Dựng lại từ Git index khớp từng byte với cả bản demo và 31 tệp Pages. Mỗi bài in hai trang A4 hoặc Letter. Bản tóm tắt một trang khớp hai SHA-256 P13. Tải ba tệp đầu vào chỉ qua máy chủ demo, so từng byte. Mười liên kết nguồn của hai bài trả 200. Chưa đo với người mới, thiết bị thật, trình đọc màn hình, máy in, Excel hay dữ liệu mỏ thật. Chưa có quan sát người dùng để chọn câu hỏi mới. [Rà lại tính tuyến tính](../mo-hinh.md#where-the-transfer-model-stops) trước khi thay đổi giả định.
+- **Phát hành.** Trước push, [website thật](PAGES.md) khớp 24/24 tệp của `gh-pages@01cd4fc`, smoke P13 từ `cdb8f92` đạt 3/3. Mở và tải lại hai neo bài chính và bốn preset năm 1 với cả hai dạng URL trên P13 đều đạt. [Run P19](https://github.com/NgVietKhang/Miningly/actions/runs/51965600665) build thành công, deploy từ main bị chặn, verify bị bỏ qua. Chờ ủy quyền riêng để đưa đúng artifact P20 đã kiểm tra lên nhánh phục vụ. Chưa nghiệm thu P20 trên URL thật. Giữ quyền, quy tắc môi trường và cấu hình.
 
 ### P19 · Vì sao bóc nhiều đất đá hơn trong năm 1?
 

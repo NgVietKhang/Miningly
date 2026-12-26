@@ -1,5 +1,11 @@
 import { expect, it } from 'vitest'
+import inputs from '../../examples/miningly-study-2.json'
+import { study2 } from './study2'
 import { labSelection, sequencingLab } from './sequencing'
+
+it('publishes the same inputs for independent verification and the lab', () => {
+  expect(inputs).toEqual(study2)
+})
 
 it('distinguishes access before stripping from the work done during all six plan-years', () => {
   const { plans, gap, feasible, checked } = sequencingLab()

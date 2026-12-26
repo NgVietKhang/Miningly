@@ -97,6 +97,12 @@ At 0%, every PV equals its CF. Both plans yield USD 59,480,000 including Year 0.
 
 A separate [historical 0% report](../examples/miningly-ab-5y-zero-vi.csv) also removes 200,000 t of Year 2 waste. Saving USD 3 per tonne adds USD 600,000 even at 0%. That change requires its own ore access check. [Historical 10% report](../examples/miningly-ab-5y-vi.csv)
 
+## Where the transfer model stops
+
+A fixed grade for the parcel, fixed recovery and constant unit costs make the gain linear in transferred tonnes. Each directed pair can be checked at zero and its largest feasible whole-tonne transfer. Recheck that argument before changing recovery, cost thresholds or routing. A margin that varies with the blended grade could put the best transfer inside the interval.
+
+[Study 2](roadmap/EXPERIMENT.md#a-small-counterexample) uses a different synthetic mine. Its three-year schedule assigns whole packages to years and requires stripping strictly before extraction. At 10%, moving WH before H makes H available in Year 2 and improves PV of operating contribution by USD 462,058.60 relative to WM first. This PV excludes capital, fixed costs and closure. Compare schedules within each study only. The two access rules cannot establish safe slopes, ramps or working space.
+
 <a id="luu-du-an"></a>
 
 ## Editing and storage

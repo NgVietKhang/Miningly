@@ -1,0 +1,46 @@
+{
+  "mining_capacity_t_per_year": 600000,
+  "plant_capacity_t_per_year": 300000,
+  "cu_recovery_pct": 90,
+  "cu_price_usd_per_t": 8000,
+  "mining_cost_usd_per_t_moved": 3,
+  "processing_cost_usd_per_t_ore": 12,
+  "discount_rate_pct": 10,
+  "packages": [
+    {
+      "id": "L",
+      "material": "ore",
+      "tonnes": 300000,
+      "cu_grade_pct": 0.45,
+      "predecessor": null
+    },
+    {
+      "id": "WH",
+      "material": "waste",
+      "tonnes": 300000,
+      "cu_grade_pct": null,
+      "predecessor": null
+    },
+    {
+      "id": "WM",
+      "material": "waste",
+      "tonnes": 200000,
+      "cu_grade_pct": null,
+      "predecessor": null
+    },
+    {
+      "id": "H",
+      "material": "ore",
+      "tonnes": 300000,
+      "cu_grade_pct": 0.9,
+      "predecessor": "WH"
+    },
+    {
+      "id": "M",
+      "material": "ore",
+      "tonnes": 300000,
+      "cu_grade_pct": 0.6,
+      "predecessor": "WM"
+    }
+  ]
+}

@@ -28,6 +28,14 @@ The four English A/B reports move 400,000 t from Year 4 to Year 1 with the same 
 
 Use the four-column schedule for input. These reports include assumptions and computed results and cannot be pasted back as a project.
 
+## Three-year access study
+
+[Study 2 JSON](miningly-study-2.json) is the **Download Study 2 inputs** file from the [second article](../README.md#explore-ore-access-in-the-local-sequencing-lab). It contains five indivisible packages, annual capacities in t/year, percentages, costs and a constant copper price. A non-null `predecessor` must be removed in an earlier year. Waste has no ore grade. Use the [independent check](../docs/roadmap/EXPERIMENT.md#independent-access-check) to reproduce the results. Keep these packages separate from Planner's five-row paste format.
+
+## Data provenance
+
+Both datasets are synthetic examples maintained in this repository. The [five-year sample](../src/data/sample.ts) reads the CSV and assumptions above. The [three-year example](../src/data/study2.ts) supplies the lab and its download. Neither example uses third-party mine records or field measurements. The illustrations are schematic. This repository specifies no separate open-data licence. Check permission before redistributing the datasets. The bundled font and library licences in `dist/licenses.txt` apply to those dependencies.
+
 ## Historical fixtures
 
 The Vietnamese [10% report](miningly-ab-5y-vi.csv) and [0% report](miningly-ab-5y-zero-vi.csv) preserve earlier examples. The latter also reduces Year 2 waste by 200,000 t. Its USD 600,000 saving comes from mining less material.

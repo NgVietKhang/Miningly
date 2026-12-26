@@ -422,7 +422,7 @@
     margin: 0;
   }
 }
-@media (max-width: 760px) {
+@media (max-width: 940px) {
   .nav-inner {
     gap: 14px;
   }
@@ -454,6 +454,8 @@
   .site-header [aria-current]::after {
     left: 0;
   }
+}
+@media (max-width: 760px) {
   .hero-inner {
     display: block;
   }

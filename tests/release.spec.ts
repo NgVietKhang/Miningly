@@ -99,3 +99,38 @@ test('mine terms and sample remain usable without images or fonts', async ({ pag
   await expect(page.locator('.scenario-values')).toContainText('+2,875,705.21 USD')
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
 })
+
+test('Home defers Study 2 and a failed lab download can retry the same selection', async ({
+  page,
+}) => {
+  const scripts: string[] = []
+  page.on('request', (request) => {
+    if (request.resourceType() === 'script') scripts.push(request.url())
+  })
+  await page.goto('/')
+  const menu = page.getByRole('button', { name: 'Open menu' })
+  if (await menu.isVisible()) await menu.press('Enter')
+  const lab = page.getByRole('link', { name: 'Sequencing lab', exact: true })
+  await expect(lab).toBeVisible()
+  expect(scripts).toHaveLength(1)
+  await page.route('**/assets/*.js', (route) => route.abort())
+  await lab.press('Enter')
+  await expect(page.getByRole('heading', { name: 'Study 2 could not load' })).toBeVisible()
+  await expect(page).toHaveURL('/sequencing-lab/')
+  await page.unroute('**/assets/*.js')
+  await page.getByRole('button', { name: 'Reload page' }).press('Enter')
+  await expect(page.getByRole('table', { name: /Package access/ })).toBeVisible()
+  await expect(page).toHaveURL('/sequencing-lab/')
+})
+
+test('Home keeps the sample section in view on direct visits and reload', async ({ page }) => {
+  await page.goto('/?year=3#mo-mau')
+  for (const reload of [false, true]) {
+    if (reload) await page.reload()
+    await expect(page.locator('#sample-name')).toBeInViewport()
+    await expect(page.getByRole('button', { name: 'Year 3', exact: true })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+  }
+})
