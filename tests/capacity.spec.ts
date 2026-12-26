@@ -195,6 +195,9 @@ test('tỷ lệ sát ngưỡng và nhãn số lớn', async ({ page }, info) => 
   const plant = chart(page).locator('.capacity-line').last()
   await ore.fill('1')
   await expect(plant).toContainText('<0.1%')
+  await expect(year(page, 1)).toHaveAccessibleName(
+    /including 1 tonne of ore and 3,200,000 tonnes of waste/,
+  )
   await ore.fill('1999999')
   await expect(plant).toContainText('<100%')
   await expect(plant).toContainText('Remaining 1 t')
@@ -208,4 +211,20 @@ test('tỷ lệ sát ngưỡng và nhãn số lớn', async ({ page }, info) => 
   const label = (await column.locator('.bar-total').boundingBox())!
   expect(label.x).toBeGreaterThanOrEqual(box.x)
   expect(label.x + label.width).toBeLessThanOrEqual(box.x + box.width)
+})
+
+test('a fractional capacity excess stays visible in warnings and calculations', async ({
+  page,
+}) => {
+  await assumptions(page).click()
+  await input(page, /Plant capacity/).fill('1199999.999999999')
+  await page.keyboard.press('Escape')
+  const plant = chart(page).locator('.capacity-line').last()
+  await expect(plant).toContainText('1,200,000 / 1,199,999.999999999 t')
+  await expect(plant).toContainText('Over by <0.00000001 t')
+  await expect(alerts(page).first()).toHaveAccessibleName(
+    'Year 1 · Plant capacity exceeded by <0.00000001 t. Edit ore mined in Year 1',
+  )
+  await page.getByRole('button', { name: 'Calculations' }).click()
+  await expect(page.getByRole('dialog')).toContainText('Over by <0.00000001 t')
 })

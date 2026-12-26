@@ -153,7 +153,7 @@ function YearSummary({ project, selected, selectYear }: ProjectView) {
         </div>
         {warning && (
           <p className="limit-note">
-            <TriangleAlert size={15} /> Cash flow for Year {selected.year} for reference only
+            <TriangleAlert size={15} /> Year {selected.year} cash flow is for reference only
           </p>
         )}
       </div>

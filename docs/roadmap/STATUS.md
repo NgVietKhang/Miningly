@@ -8,7 +8,7 @@
 | --- | --- | --- | --- |
 | [P01](PROMPTS.md#p01) | Bảo vệ kết quả trước khi đổi ngôn ngữ | Đã kiểm tra | [Bản lưu v1](../../tests/fixtures/day15-v1.json) · [B ở năm 3](../../tests/paste.spec.ts) · ΔNPV +2,875,705.21 USD. |
 | [P02](PROMPTS.md#p02) | Báo cáo tiếng Anh cho Excel | Đã kiểm tra | [Bốn CSV](../../README.md#xuat-csv) · [Tải và tính lại](../../tests/export.spec.ts) · 700,000 t vượt mỏ 100,000 t. |
-| [P03](PROMPTS.md#p03) | Chuyển toàn bộ giao diện sang tiếng Anh | Đã kiểm tra | [Tiêu đề và 404](../../tests/release.spec.ts) · [Lỗi lưu và grade](../../tests/paste.spec.ts) · 180/180 E2E. |
+| [P03](PROMPTS.md#p03) | Chuyển toàn bộ giao diện sang tiếng Anh | Đã kiểm tra | [Tiêu đề và 404](../../tests/release.spec.ts) · [Lỗi lưu và grade](../../tests/paste.spec.ts) · [Dán và xác nhận](../../tests/transfer.spec.ts) · 186/186 E2E. |
 | [P04](PROMPTS.md#p04) | Biến GitHub thành tài liệu kiểm chứng | Tiếp theo | Thử được 400k, 0% và 700k từ README tiếng Anh. |
 | [P05](PROMPTS.md#p05) | Cho người mới thử ngay trên trang chủ | Chưa làm | Mở demo 700k thấy quá tải. Bản lưu cá nhân nguyên vẹn. |
 | [P06](PROMPTS.md#p06) | Portfolio đầu tiên và câu chuyện người làm | Chưa làm | Có bài ngắn, giới hạn, bằng chứng và liên kết thử mẫu. |
@@ -43,6 +43,13 @@
 - **Kiểm tra trực quan.** Rà DOM, title, description, aria, tooltip, lỗi nhập, lỗi lưu, menu, ba chú thích moong và câu giải thích chuyển sớm một năm. Xem ảnh Chromium ở 1440, 768, 360, 390 và 844 × 390 px. Chỉnh ngắt dòng nút tạo B và điều hướng điện thoại. Lượt E2E đầu đạt 178/180. Sửa CSS cho [biểu đồ nhỏ ở 320 px](../../tests/planning.spec.ts) và [tiêu điểm cảnh báo khi zoom 200%](../../tests/interactions.spec.ts). Cả hai ca đạt khi chạy lại. Chưa thử thiết bị thật hoặc Microsoft Excel.
 - **Hồi quy.** Node 24.22.3, Chromium 156. Đạt `npm ci`, `npm run lint`, `npm test` (172/172) và `npm run build`. Chạy lại toàn bộ bằng `MININGLY_DEMO_DIR="$PWD" npm run test:e2e -- --workers=2 --timeout=90000 --trace off --reporter=list` đạt 180/180, gồm [axe](../../tests/accessibility.ts), bàn phím, chạm, Undo và [CSV](../../tests/export.spec.ts) trên desktop, tablet và mobile.
 - **Pages.** Đạt `npm run build:pages` và `npm run test:pages -- --workers=1 --timeout=90000` (3/3 cục bộ). HTML của Home, Planner và 404 khớp từng byte. Trước push, [website thật](PAGES.md) đạt 3/3 bằng smoke P01 tại `250e984`. Home, Planner năm 3, SVG, JS và CSS vẫn khớp `gh-pages@07cbe1c` (DAY 15). P03 đã kiểm tra cục bộ, chưa phát hành. Giữ nguyên cấu hình và nhánh phục vụ.
+
+#### P03 · Rà lại bản tiếng Anh trên main
+
+- Từ `a11d2e2`, sửa [định dạng](../../src/components/format.ts) để số âm làm tròn về 0 khớp giữa Planner, bài tập 0% và ngăn CSV. [Nhãn biểu đồ](../../tests/capacity.spec.ts) đọc “1 tonne”. Nếu mức vượt nhỏ hơn 0.00000001 t, cảnh báo ghi “<0.00000001 t” thay vì “0 t”. Không đổi công thức, bản lưu v1, fixture hoặc nội dung CSV.
+- Thử Chromium 156 với vùng `vi-VN` trên bản production. Kiểm tra DOM, tên truy cập, metadata và chiều rộng trang, hộp thoại trong 48 lượt ở 1440, 768, 360, 390 và 844 × 390 px. Xem ảnh Home, Planner, xác nhận dấu nhóm, cảnh báo 700,000 t và bài tập 0%. Không thấy chữ tiếng Việt dành cho khách hoặc tràn ngang trong các trạng thái đã thử.
+- Node 24.22.3. Đạt `npm ci`, `npm run lint`, `npm test` (174/174), `npm run build` và `MININGLY_DEMO_DIR="$PWD" npm run test:e2e -- --workers=2 --timeout=90000 --trace off --reporter=list` (186/186, mỗi cấu hình 62 ca). [Dán qua clipboard](../../tests/transfer.spec.ts) cả `400,000` và `400.000` giữ 0 t trong bản lưu trước xác nhận, đạt ΔNPV +2,875,705.21 USD sau xác nhận và khôi phục chuỗi nhập cùng bản lưu khi Undo. Đạt `npm run build:pages` và `npm run test:pages -- --workers=1 --timeout=90000` (3/3 cục bộ).
+- [Run 51874674374](https://github.com/NgVietKhang/Miningly/actions/runs/51874674374) của `a11d2e2` đạt build, smoke và upload artifact. Quy tắc môi trường `github-pages` từ chối deploy từ `main`, verify bị bỏ qua. Kiểm tra lại [website thật](PAGES.md) trước push bằng smoke P01 (3/3). Home, Planner năm 3, SVG, JS và CSS vẫn khớp từng byte với `gh-pages@07cbe1c` (DAY 15).
 
 ### P02 · Báo cáo tiếng Anh cho Excel
 

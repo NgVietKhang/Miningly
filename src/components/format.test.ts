@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { fieldText, money, percent, tonnes } from './format'
+import { fieldText, millions, money, number, percent, tonnes, wholeTonnes } from './format'
 
 describe('en-US display', () => {
   it('groups dollars and tonnes and keeps percentage points', () => {
@@ -19,6 +19,22 @@ describe('en-US display', () => {
     }
     expect(money(-0.005, true)).toBe('-0.01 USD')
     expect(money(0.005, true)).toBe('+0.01 USD')
+  })
+
+  it('keeps the sign consistent across the summary, explanations and CSV preview', () => {
+    for (const value of [-0, -0.00499, -0.005, -1.25]) {
+      expect(number(value, 2) + ' USD').toBe(money(value))
+      expect(millions(value * 1e6)).toBe(number(value, 2))
+    }
+  })
+
+  it('distinguishes tiny capacity margins and reads whole tonnes aloud', () => {
+    expect(tonnes(0)).toBe('0 t')
+    expect(tonnes(1e-9)).toBe('<0.00000001 t')
+    expect(tonnes(1e-8)).toBe('0.00000001 t')
+    expect(wholeTonnes(0)).toBe('0 tonnes')
+    expect(wholeTonnes(1)).toBe('1 tonne')
+    expect(wholeTonnes(400000)).toBe('400,000 tonnes')
   })
 
   it('keeps incomplete or invalid edits and removes grouping on focus', () => {

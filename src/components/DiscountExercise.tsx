@@ -4,7 +4,7 @@ import { atCent, discountTrial, type Trial } from '../data/discount'
 import type { Comparison } from '../data/scenarios'
 import type { CalculatedProject } from '../domain/production'
 import { violationLabel } from './capacity'
-import { number, quantity } from './shared'
+import { quantity, usd } from './format'
 import './discount.css'
 
 export interface ExerciseProps {
@@ -12,9 +12,6 @@ export interface ExerciseProps {
   comparison?: Comparison
   issues: string[]
 }
-
-const usd = (value: number, signed = false) =>
-  (signed && value >= 0.005 ? '+' : '') + number(atCent(value), 2)
 
 function Result({ trial, comparison }: { trial: Trial; comparison?: Comparison }) {
   const { referenceRate, base, alternative, zero } = trial

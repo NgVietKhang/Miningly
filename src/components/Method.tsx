@@ -1,4 +1,5 @@
 import { capacityUsage } from '../domain/production'
+import { tonnes } from './format'
 import { utilization } from './capacity'
 import { BookOpen } from 'lucide-react'
 import { Dialog, formatStrippingRatio, number, quantity, type ProjectView } from './shared'
@@ -93,9 +94,9 @@ export function Method({
               <b>{type === 'mining' ? 'Mine' : 'Plant'}</b> ·{' '}
               {marginT === 0
                 ? 'At capacity'
-                : (marginT < 0 ? 'Over by ' : 'Remaining ') + quantity(Math.abs(marginT)) + ' t'}
+                : (marginT < 0 ? 'Over by ' : 'Remaining ') + tonnes(Math.abs(marginT))}
               <br />
-              {quantity(usedT)} ÷ {quantity(limitT)} → <b>{utilization(usedPct)}</b>
+              {quantity(usedT)} ÷ {quantity(limitT, 0, 20)} → <b>{utilization(usedPct)}</b>
             </p>
           ))}
 

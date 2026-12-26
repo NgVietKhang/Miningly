@@ -2,7 +2,7 @@ import { navigateChoices } from './choices'
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { ArrowDownRight, ArrowRight, Copy, RotateCcw, TriangleAlert } from 'lucide-react'
 import { changeRoute, moveOre, type Alternative, type Comparison } from '../data/scenarios'
-import { money } from './format'
+import { money, tonnes as formatTonnes, wholeTonnes } from './format'
 import { cashLabel } from './cashFlow'
 import { excessLabel, reviewAction, violationLabel, type ReviewCapacity } from './capacity'
 import { capacityUsage, type CalculatedProject } from '../domain/production'
@@ -203,8 +203,8 @@ export function Transfer({ b, project, onReview, update, finishEdit }: TransferP
             value={slider}
             aria-valuetext={
               slider === tonnes
-                ? number(slider) + ' tonnes'
-                : `Tick at ${number(slider)} tonnes. Transferring ${number(tonnes)} ${tonnes === 1 ? 'tonne' : 'tonnes'}.`
+                ? wholeTonnes(slider)
+                : `Tick at ${wholeTonnes(slider)}. Transferring ${wholeTonnes(tonnes)}.`
             }
             aria-describedby="transfer-limit"
             onPointerDown={finishEdit}
@@ -293,7 +293,7 @@ export function Transfer({ b, project, onReview, update, finishEdit }: TransferP
               {marginT === 0 ? (
                 <strong>at capacity</strong>
               ) : (
-                `has ${quantity(marginT)} t remaining`
+                `has ${formatTonnes(marginT)} remaining`
               )}
             </span>
           )

@@ -2,7 +2,8 @@ import { navigateChoices } from './choices'
 import { ArrowDownRight, Check, TriangleAlert } from 'lucide-react'
 import { capacityUsage } from '../domain/production'
 import { utilization, reviewAction, yearWarning, type ReviewCapacity } from './capacity'
-import { number, quantity, type ProjectView } from './shared'
+import { number, quantity, tonnes, wholeTonnes } from './format'
+import type { ProjectView } from './shared'
 
 type Props = ProjectView & { onReview: ReviewCapacity }
 
@@ -22,12 +23,12 @@ function CapacityReadings({ project, selected, onReview }: Props) {
             </span>
             <span className="capacity-tonnes">
               <span className="sr-only">Used </span>
-              {number(usedT)} / {quantity(limitT)} t
+              {number(usedT)} / {quantity(limitT, 0, 20)} t
             </span>
             <b>{utilization(usedPct)}</b>
             {violation ? (
               <button onClick={() => onReview(violation)}>
-                Over by {quantity(violation.excessT)} t <ArrowDownRight size={16} />
+                Over by {tonnes(violation.excessT)} <ArrowDownRight size={16} />
                 <span className="sr-only">{reviewAction(violation)}</span>
               </button>
             ) : marginT === 0 ? (
@@ -35,7 +36,7 @@ function CapacityReadings({ project, selected, onReview }: Props) {
                 <Check size={16} /> At capacity
               </span>
             ) : (
-              <span>Remaining {quantity(marginT)} t</span>
+              <span>Remaining {tonnes(marginT)}</span>
             )}
           </div>
         )
@@ -88,7 +89,7 @@ export function ProductionChart(props: Props) {
         <span className="chart-unit">Million tonnes</span>
       </div>
       {plant === mining && (
-        <p className="shared-limit">Both limits coincide at {quantity(mining)} t/year</p>
+        <p className="shared-limit">Both limits coincide at {quantity(mining, 0, 20)} t/year</p>
       )}
       <div
         className="plot"
@@ -122,8 +123,8 @@ export function ProductionChart(props: Props) {
                   {plotLabel(plan.movedT / 1e6)}
                 </span>
                 <span className="sr-only">
-                  million tonnes, including {number(plan.ore_t)} tonnes of ore and{' '}
-                  {number(plan.waste_t)} tonnes of waste
+                  million tonnes, including {wholeTonnes(plan.ore_t)} of ore and{' '}
+                  {wholeTonnes(plan.waste_t)} of waste
                 </span>
                 <span className="waste" style={{ height: height(plan.waste_t) }} />
                 <span aria-hidden="true" className="ore" style={{ height: height(plan.ore_t) }}>

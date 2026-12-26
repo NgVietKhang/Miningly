@@ -178,3 +178,31 @@ test('giải thích thời điểm thu tiền theo cả hai hướng chuyển', 
     await page.keyboard.press('Escape')
   }
 })
+
+test('pasted separators leave the saved transfer unchanged until confirmed', async ({
+  page,
+  context,
+}) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+  const input = tonnes(page)
+  const saved = () => page.evaluate(() => localStorage.getItem('miningly.project'))
+  const before = await saved()
+  expect(JSON.parse(before!).b.tonnes).toBe(0)
+  for (const text of ['400,000', '400.000']) {
+    await input.focus()
+    await input.press('Control+a')
+    await page.evaluate((value) => navigator.clipboard.writeText(value), text)
+    await page.keyboard.press('Control+v')
+    await expect(input).toHaveValue(text)
+    await expect(input).toHaveAccessibleDescription(/Still transferring 0 t/)
+    expect(await saved()).toBe(before)
+    await button(page, 'Remove separators and transfer 400,000 t').press('Enter')
+    await expect(capacity(page)).toBeFocused()
+    await expect(page.locator('.scenario-values')).toContainText('+2,875,705.21 USD')
+    expect(JSON.parse((await saved())!).b.tonnes).toBe(400000)
+    await button(page, 'Undo').click()
+    await expect(input).toHaveValue(text)
+    await expect(input).toHaveAccessibleDescription(/Still transferring 0 t/)
+    expect(await saved()).toBe(before)
+  }
+})
