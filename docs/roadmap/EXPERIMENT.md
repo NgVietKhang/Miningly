@@ -2,7 +2,7 @@
 
 [Roadmap](README.md) · [Phase briefs](PHASES.md) · [Session prompts](PROMPTS.md)
 
-**Design notes and reference calculations.** These are synthetic classroom problems. Planner supports manual transfers and project valuation. The [Study 1 search](../../src/domain/bestTransfer.ts) runs in the TypeScript domain tests. The search interface, sensitivity view and precedence lab remain planned. The reference values still need independent verification from the input files. They do not describe results at an operating mine.
+**Design notes and reference calculations.** These are synthetic classroom problems. Planner supports manual transfers and project valuation. The [read-only view](../../src/components/TransferSearchDialog.tsx) runs the [Study 1 search](../../src/domain/bestTransfer.ts) from baseline A. Applying a result to B, the sensitivity view and the precedence lab remain planned. The reference values still need independent verification from the input files. They do not describe results at an operating mine.
 
 ## Study 1 · Which year's ore should move first?
 

@@ -41,6 +41,11 @@ capacity. Try 700000. The mine exceeds its limit by 100,000 t even though
 the plant has 100,000 t remaining. Reject this trial. Meeting both annual
 limits still leaves one question open. Can the mine reach the ore in time?
 
+Choose Find best transfer. The search uses A and leaves B unchanged.
+At 10%, Year 4 to Year 1 leads Year 5 to Year 1 by USD 60,174.73.
+Select either pair in the matrix or ranked list to check the calculation.
+Press Esc to close.
+
 Choose Export CSV, select the Excel number format and choose Download CSV.
 With B present, cell J52 gives the change in NPV and E46 gives the Year 1
 mine excess in tonnes. Keep your inputs separately. The report contains

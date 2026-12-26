@@ -7,7 +7,7 @@ import {
 import { OPERATING_YEARS, type EconomicAssumptions, type MineProject } from './project'
 import { oreTotals, transferOre } from './transfer'
 
-const tieUsd = 0.005
+export const tieUsd = 0.005
 type Limit = 'source' | CapacityViolation['type']
 
 interface Route {
@@ -133,6 +133,14 @@ function rank(candidates: TransferCandidate[]) {
   })
 }
 
+export function sourceMargin(gradePct: number, assumptions: EconomicAssumptions) {
+  return (
+    (gradePct / 100) * (assumptions.cu_recovery_pct / 100) * assumptions.cu_price_usd_per_t -
+    assumptions.mining_cost_usd_per_t_moved -
+    assumptions.processing_cost_usd_per_t_ore
+  )
+}
+
 /**
  * Best single transfer under annual capacity limits.
  * Pass a validated numeric snapshot of A. Callers must block unresolved draft edits.
@@ -166,12 +174,7 @@ export function bestTransfer(project: MineProject): TransferSearch {
 
   for (const source of a.schedule) {
     const fromYear = source.year
-    const marginUsdPerT =
-      (source.cu_grade_pct / 100) *
-        (assumptions.cu_recovery_pct / 100) *
-        assumptions.cu_price_usd_per_t -
-      assumptions.mining_cost_usd_per_t_moved -
-      assumptions.processing_cost_usd_per_t_ore
+    const marginUsdPerT = sourceMargin(source.cu_grade_pct, assumptions)
 
     for (const { year: toYear, miningT, plantT } of baseline.margins) {
       if (fromYear === toYear) continue

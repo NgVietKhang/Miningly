@@ -18,7 +18,7 @@ export function Assumptions({ project, selected, editor, onReview, scenario }: P
   return (
     <Dialog
       title="Economic assumptions"
-      className="outline-button"
+      className="outline-button assumptions-open"
       trigger={
         <>
           <SlidersHorizontal size={16} />

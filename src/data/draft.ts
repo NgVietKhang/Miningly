@@ -4,9 +4,8 @@ export type PlanField = Exclude<keyof AnnualPlan, 'year'>
 export type Target =
   { year: number; field: PlanField } | { year?: never; field: keyof EconomicAssumptions }
 
-interface Edit {
+type Edit = Target & {
   text: string
-  year?: number
   changed: boolean
   error?: string
 }
@@ -74,8 +73,8 @@ export function editDraft(draft: Draft, target: Target, text: string): Draft {
   }
 
   const edit: Edit = {
+    ...target,
     text,
-    year,
     changed: fieldValue(inputs, target) !== fieldValue(base, target),
     error: typeof value === 'string' ? value : undefined,
   }

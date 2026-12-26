@@ -1,5 +1,6 @@
 import type { ExerciseProps } from '../components/DiscountExercise'
 import { useEffect, useLayoutEffect, useRef } from 'react'
+import { TransferSearchDialog, type SearchReview } from '../components/TransferSearchDialog'
 import { ComparisonDialog } from '../components/Comparison'
 import { finish, record, undo } from '../data/history'
 import { fieldId, type Target } from '../data/draft'
@@ -301,7 +302,7 @@ export function Planner({
   const project = imported ? { ...calculated, name: 'Your project' } : calculated
   const selected = project.schedule.find((plan) => plan.year === year) ?? project.schedule[0]
   const props = { project, selected, selectYear, scenario: active }
-  const pendingField = useRef<Target | null>(null)
+  const pendingField = useRef<Target | 'transfer' | null>(null)
   const reviewCapacity: ReviewCapacity = (violation) => {
     pendingField.current = { year: violation.year, field: reviewField(violation) }
     selectYear(violation.year)
@@ -311,9 +312,13 @@ export function Planner({
   // and let the responsive layout determine which copy of the input is visible.
   useLayoutEffect(() => {
     const target = pendingField.current
-    if (target?.year !== selected.year) return
+    if (target === 'transfer' && active !== 'B') return
+    if (target !== 'transfer' && target?.year !== selected.year) return
     pendingField.current = null
-    const input = visibleField(fieldId(target))
+    const input =
+      target === 'transfer'
+        ? document.querySelector<HTMLInputElement>('.transfer-input input')
+        : visibleField(fieldId(target))
     input?.focus({ preventScroll: true })
     input?.scrollIntoView({ block: 'center', behavior: 'instant' })
   })
@@ -325,6 +330,18 @@ export function Planner({
     setHistory(b ? record(history, copyA(state), 'Reset B to A') : { current: copyA(state) })
   const select = (active: 'A' | 'B') =>
     setHistory((h) => ({ ...h, current: { ...h.current, active } }))
+  const reviewSearch: SearchReview = (scenario, target) => {
+    if (target !== 'transfer' && target.year === undefined) {
+      document.querySelector<HTMLButtonElement>('.assumptions-open')?.click()
+      const input = visibleField(fieldId(target))
+      input?.focus({ preventScroll: true })
+      input?.scrollIntoView({ block: 'center', behavior: 'instant' })
+      return
+    }
+    pendingField.current = target
+    select(scenario)
+    if (target !== 'transfer') selectYear(target.year)
+  }
   const editor = {
     draft,
     onEdit(target: Target, text: string) {
@@ -384,6 +401,7 @@ export function Planner({
             </div>
             <div className="project-tools">
               <div className="file-actions">
+                <TransferSearchDialog state={state} review={reviewSearch} />
                 <PasteSchedule
                   scenario={active}
                   inputs={a.inputs}

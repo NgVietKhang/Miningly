@@ -1,6 +1,6 @@
 # Miningly · Tiến độ qua các phiên
 
-**Tiếp theo — P08** · [Mở prompt](PROMPTS.md#p08) · [Đọc phạm vi](PHASES.md) · [Quy tắc bàn giao](README.md)
+**Tiếp theo — P09** · [Mở prompt](PROMPTS.md#p09) · [Đọc phạm vi](PHASES.md) · [Quy tắc bàn giao](README.md)
 
 **Mốc gốc** — DAY 15, `68b4e70`. Đã chuẩn bị kế hoạch, kiểm tra hai đường dẫn public và tính các số tham chiếu trên dữ liệu giả lập. P01 giữ nguyên UI, mô hình, định dạng lưu và cấu hình phát hành.
 
@@ -13,8 +13,8 @@
 | [P05](PROMPTS.md#p05) | Cho người mới thử ngay trên trang chủ | Đã kiểm tra | [4 mức thử](../../src/pages/Landing.tsx) · [B và bảo vệ dữ liệu](../../tests/timing.spec.ts) · 201/201 E2E. |
 | [P06](PROMPTS.md#p06) | Portfolio đầu tiên và câu chuyện người làm | Đã kiểm tra | [Bài và demo](../../README.md#read-the-case-study) · [Kiểm thử](../../tests/case-study.spec.ts) · 207/207 E2E. Bản cục bộ, chưa phát hành. |
 | [P07](PROMPTS.md#p07) | Tìm lần chuyển quặng tốt nhất | Đã kiểm tra | [Hàm tìm kiếm](../../src/domain/bestTransfer.ts) · [Vét cạn](../../src/domain/bestTransfer.exhaustive.test.ts) · Y4 → Y1 ở 10%, Y5 → Y1 ở 5%, giữ A ở 0%. |
-| [P08](PROMPTS.md#p08) | Giải thích vì sao một phương án thắng | Tiếp theo | Giải thích chênh lệch 60,174.73 USD giữa hai lựa chọn. |
-| [P09](PROMPTS.md#p09) | Áp dụng vào B và hoàn tác | Chưa làm | Hoàn tác khôi phục cả trường hợp ban đầu chỉ có A. |
+| [P08](PROMPTS.md#p08) | Giải thích vì sao một phương án thắng | Đã kiểm tra | [Ma trận](../screenshots/best-transfer-1440.png) · [Danh sách](../screenshots/runner-up-360.png) · [Kiểm thử](../../tests/transfer-search.spec.ts) · Y4 hơn Y5 60,174.73 USD ở 10%. |
+| [P09](PROMPTS.md#p09) | Áp dụng vào B và hoàn tác | Tiếp theo | Hoàn tác khôi phục cả trường hợp ban đầu chỉ có A. |
 | [P10](PROMPTS.md#p10) | Tìm khi nào quyết định đổi chiều | Chưa làm | Nhìn thấy đổi hạng tại khoảng 6.6452% và ca NPV âm. |
 | [P11](PROMPTS.md#p11) | Kiểm chứng độc lập và tái lập | Chưa làm | Một lệnh kiểm chứng đúng đến cent và phát hiện sai lệch. |
 | [P12](PROMPTS.md#p12) | Hoàn thiện bài phân tích chính | Chưa làm | Một bài chính dẫn được tới demo, dữ liệu, mã và giới hạn. |
@@ -35,6 +35,14 @@
 - Kết thúc bằng một khối prompt từ [danh sách](PROMPTS.md). Nếu đang chặn, ghi cụ thể cách tiếp tục cùng phase. Khi kết thúc P14, giữ bản ổn định và chỉ cung cấp prompt P15 cho lần mở rộng sau. Sau P20 dùng prompt bảo trì.
 
 ## Nhật ký kiểm chứng
+
+### P08 · Giải thích lựa chọn từ A
+
+- **Planner.** [Find best transfer](../../src/components/TransferSearchDialog.tsx) chỉ đọc A theo giả định hiện tại, kể cả khi B sửa tay hoặc quá tải. [Ma trận và danh sách](../../src/components/TransferResults.tsx) dùng nguyên thứ tự, đồng hạng và giới hạn do [P07](../../src/domain/bestTransfer.ts) trả về. Dùng chung biên đóng góp để giải thích cả cặp bị chặn. Không áp dụng vào B. Lịch bóc cố định và xử lý ngay trong năm chưa chứng minh khả năng tiếp cận quặng.
+- **Đối chiếu.** [Mẫu](../../README.md#find-the-best-single-transfer) có 8 cặp chuyển được, 12 bị chặn. Ở 10%, Y4 → Y1 chuyển 600,000 t, chạm công suất mỏ, tuyển còn 200,000 t. NPV 22,125,813.56 USD, ΔNPV +4,313,557.82 USD. Biên 31.80 so với 24.60 USD/t giúp Y4 hơn Y5 đúng 60,174.73 USD dù chỉ sớm 3 năm thay vì 4. Loại 700,000 t vì mỏ vượt 100,000 t, tuyển còn 100,000 t. Ở 5% Y5 thắng, ở 0% giữ A.
+- **Tương tác.** [Playwright](../../tests/transfer-search.spec.ts) kiểm tra Esc, phím mũi tên, chạm, bản lưu v1, B sửa tay, Undo, năm, URL, demo không truy cập localStorage, nhập sai kể cả ở lịch ẩn, sửa đúng ô khi A quá tải, lịch đầy, đồng hạng, biên âm, công suất lẻ và số không an toàn. Xem ảnh production ở [1440](../screenshots/best-transfer-1440.png), 768, 390, [360](../screenshots/runner-up-360.png) và 844 × 390 px. Chưa thử thiết bị thật, trình đọc màn hình, Excel hay người dùng mới.
+- **Kiểm tra.** Node 24.22.3, Chromium 156. Đạt `npm ci`, `npm run lint`, `npm test` (222/222) và `npm run build`. Chạy toàn bộ 207 ca hồi quy có sẵn trên bản production P08 đầu tiên bằng `MININGLY_DEMO_DIR="$PWD" npm run test:e2e -- --workers=2 --timeout=90000 --trace off --reporter=list`, đạt 207/207. Trong bộ P08 mới, lần đầu axe phát hiện tên truy cập thiếu chữ hiển thị ở danh sách. Dùng nội dung nút làm tên, kiểm tra lại cả ba cấu hình. Giải nén [ZIP ngoài Git](../phat-hanh.md#build-an-offline-zip), so từng tệp và chạy `tests/transfer-search.spec.ts` đạt 18/18, gồm axe. Thử lần lượt 20 cặp ở 1440, 360 và 844 × 390, không thấy chiều ngang bị tràn hay focus bị che.
+- **Pages.** Đạt `npm run build:pages` và `npm run test:pages -- --workers=1 --timeout=90000` (3/3 cục bộ, [smoke](../../tests/pages.smoke.ts) kiểm tra thêm Y5 → Y1). Trước push, [site thật](PAGES.md) đạt 3/3 với smoke P01 tại `250e984`. Home, Planner năm 3, SVG, JS và CSS khớp từng byte với `gh-pages@07cbe1c`, bài công khai trả 404. [Run P07](https://github.com/NgVietKhang/Miningly/actions/runs/51909648884) đạt build, deploy bị từ chối, verify bị bỏ qua. Pages vẫn dùng gốc nhánh gh-pages, môi trường chỉ cho phép nhánh này. Giữ nguyên cấu hình, quyền và nhánh phục vụ.
 
 ### P07 · Tìm lần chuyển quặng tốt nhất
 

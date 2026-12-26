@@ -54,6 +54,16 @@ The article's top link keeps the transfer and year selected on Home. The links i
 
 [Home · 700,000 t](docs/screenshots/home-700k-390.png) · [Tablet · 600,000 t at the mine limit](docs/screenshots/mine-limit-600k-768.png) · [Phone · 700,000 t warning](docs/screenshots/overload-700k-390.png)
 
+### Find the best single transfer
+
+In Planner, choose **Find best transfer**. The read-only view compares keeping A with 20 source and target year pairs under the current assumptions. You can open it even when B exceeds capacity. B stays unchanged. Correct any unfinished entries and any capacity violations in A first.
+
+At 10%, compare **Y4 → Y1** with **Y5 → Y1**. Both can move 600,000 t. Year 5 brings cash forward by one more year, but Year 4 contributes USD 31.80/t against USD 24.60/t. Year 4 wins by **USD 60,174.73**. Select a pair to inspect its limits and calculation. On a phone, use the ranked list. Press Esc to return to Planner.
+
+Set **Assumptions → Real discount rate** to `5` and search again. Year 5 now wins. At `0`, all eight possible transfers tie with A, so keep A. The [method](docs/roadmap/EXPERIMENT.md#checking-the-single-transfer-search) assumes fixed stripping and immediate processing. Ore access needs a separate check.
+
+[Transfer matrix on desktop](docs/screenshots/best-transfer-1440.png) · [Year 5 calculation on a phone](docs/screenshots/runner-up-360.png) · [Read-only tests](tests/transfer-search.spec.ts)
+
 ## Check the arithmetic
 
 The Year 4 ore contains 0.65% copper by mass. With 90% recovery and a copper price of USD 8,000 per tonne of recovered copper, each tonne of ore contributes the following amount after mining and processing costs.
@@ -113,4 +123,4 @@ Stop the demo server first. Run `npm run lint`, `npm test` and `npm run test:e2e
 
 ## Project history and maintenance
 
-The [DAY 01–15 archive](docs/history/README.md) preserves the Vietnamese instructions, screenshots and release notes. The [maintainer roadmap](docs/roadmap/README.md), [status](docs/roadmap/STATUS.md) and [session prompts](docs/roadmap/PROMPTS.md) are in Vietnamese. The [research plan](docs/roadmap/EXPERIMENT.md) describes proposed experiments separately from the manual Planner.
+The [DAY 01–15 archive](docs/history/README.md) preserves the Vietnamese instructions, screenshots and release notes. The [maintainer roadmap](docs/roadmap/README.md), [status](docs/roadmap/STATUS.md) and [session prompts](docs/roadmap/PROMPTS.md) are in Vietnamese. The [research plan](docs/roadmap/EXPERIMENT.md) explains the single-transfer search and the proposed sequencing study.
