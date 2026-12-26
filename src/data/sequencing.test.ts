@@ -40,3 +40,23 @@ it('resolves only lab selections, defaulting invalid or repeated fields independ
   expect(read('year=5&first=WH&package=Z')).toEqual({ year: 1, first: 'WH', selected: 'H' })
   expect(read('year=2&year=3&first=WH&first=WM&package=M&package=L')).toEqual(read(''))
 })
+
+it('keeps the comparison out of the selectable strategies and locates both covers', () => {
+  const { plans, bound, undiscounted } = sequencingLab()
+  expect(plans.map((p) => p.first)).toEqual(['WM', 'WH'])
+  expect(bound.years.map((y) => y.mined)).toEqual(['H', 'M + WM', 'L + WH'])
+  expect(undiscounted).toBe(27120000)
+  expect(bound.violations).toHaveLength(2)
+  for (const { id, year, predecessor, predecessorYear } of bound.violations) {
+    const { packages } = bound.years[year - 1]
+    expect(packages.find((p) => p.id === id)).toMatchObject({
+      active: true,
+      start: 'Covered',
+      predecessor,
+    })
+    expect(packages.find((p) => p.id === predecessor)).toMatchObject({
+      start: 'Available',
+      minedYear: predecessorYear,
+    })
+  }
+})

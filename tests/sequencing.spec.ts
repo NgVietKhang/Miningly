@@ -131,3 +131,62 @@ test('section and alternative table agree for every package in both schedules wi
   await checkAccessibility(page)
   expect(errors).toEqual([])
 })
+
+test('inspect both blocked ore packages without applying the upper bound or changing the lab', async ({
+  page,
+  hasTouch,
+}) => {
+  const url = '/sequencing-lab/?year=2&first=WH&package=H'
+  const raw = readFileSync('tests/fixtures/day15-v1.json', 'utf8')
+  await page.goto(url)
+  await page.evaluate((value) => localStorage.setItem('miningly.project', value), raw)
+  const comparison = page.getByRole('region', { name: 'What if we ignore ore access?' })
+  await expect(comparison.getByRole('term')).toHaveText([
+    'Least waste first',
+    'Best with access constraints',
+    'Upper bound without access constraints',
+  ])
+  for (const text of [
+    '21,672,577.01 USD',
+    '22,134,635.61 USD',
+    '23,323,365.89 USD',
+    '462,058.60 USD',
+    '1,188,730.28 USD',
+    'H / M + WM / L + WH',
+    'Infeasible',
+    'At 0%, all three tie at 27,120,000.00 USD',
+    '36 meet both capacity limits',
+  ]) {
+    await expect(comparison).toContainText(text)
+  }
+  await expect(comparison.getByRole('button')).toHaveCount(2)
+  await expect(
+    page.getByRole('group', { name: 'Choose stripping strategy' }).getByRole('button'),
+  ).toHaveCount(2)
+  for (const [year, ore, cover, mass, explanation] of [
+    [1, 'H', 'WH', '300,000', 'Year 4, beyond this three-year study'],
+    [2, 'M', 'WM', '200,000', 'Stripping in the same year is too late.'],
+  ] as const) {
+    const trigger = comparison.getByRole('button', {
+      name: new RegExp(`Inspect Year ${year} · ${ore} under ${cover}`),
+    })
+    if (hasTouch) await trigger.tap()
+    else await trigger.press('Enter')
+    const dialog = page.getByRole('dialog', { name: `Year ${year} · ${ore} is blocked` })
+    await expect(
+      dialog.getByRole('img', {
+        name: `Waste ${cover} still covers ore ${ore} at the start of Year ${year}`,
+      }),
+    ).toBeVisible()
+    await expect(dialog).toContainText(`${mass} t of waste ${cover}`)
+    await expect(dialog).toContainText(explanation)
+    await expect(dialog.getByRole('button')).toHaveCount(1)
+    await checkAccessibility(page)
+    if (hasTouch) await dialog.getByRole('button', { name: 'Close' }).tap()
+    else await page.keyboard.press('Escape')
+    await expect(trigger).toBeFocused()
+    await expect(page).toHaveURL(url)
+    await expect(page.getByRole('status')).toContainText('WH was stripped in Year 1')
+  }
+  expect(await page.evaluate(() => localStorage.getItem('miningly.project'))).toBe(raw)
+})

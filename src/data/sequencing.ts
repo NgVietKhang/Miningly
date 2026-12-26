@@ -1,8 +1,8 @@
 import { study2 } from './study2'
-import { studyYears, type Assignment, type PackageId, type ScheduleCheck } from '../domain/study2'
-import { compareStudy2 } from '../domain/study2Search'
+import { studyYears, type Assignment, type PackageId, type ScheduleValue } from '../domain/study2'
+import { compareAccess } from '../domain/study2Search'
 
-type Schedule = Extract<ScheduleCheck, { status: 'accepted' }> & { schedule: Assignment[] }
+type Schedule = ScheduleValue & { schedule: Assignment[] }
 
 function describe(plan: Schedule) {
   const mined = (id: PackageId) => plan.schedule.find((row) => row.id === id)!.year
@@ -38,20 +38,30 @@ export type LabYear = ReturnType<typeof describe>['years'][number]
 export type LabPackage = LabYear['packages'][number]
 
 export function sequencingLab() {
-  // compareStudy2 checks the inputs and passes both schedules through checkSchedule.
-  const result = compareStudy2(study2)
+  const result = compareAccess(study2)
   if (
     result.status !== 'solved' ||
     result.policy.status !== 'accepted' ||
     !result.best.length ||
-    result.gapUsd === null
+    result.gapUsd === null ||
+    result.bound.gapUsd === null ||
+    result.bound.leaders.length !== 1
   ) {
     throw new Error('Expected two complete schedules for the synthetic sequencing lab.')
   }
+  const [upper] = result.bound.leaders
+  const bound = {
+    ...describe(upper),
+    gap: result.bound.gapUsd,
+    withinLimits: result.bound.withinLimits,
+    violations: upper.violations,
+  }
   return {
+    bound,
+    undiscounted: upper.annual.reduce((sum, y) => sum + y.contributionUsd, 0),
     plans: [
       { first: 'WM', name: 'Least waste first', ...describe(result.policy) },
-      { first: 'WH', name: 'Best feasible schedule', ...describe(result.best[0]) },
+      { first: 'WH', name: 'Best with access constraints', ...describe(result.best[0]) },
     ],
     gap: result.gapUsd,
     feasible: result.feasible.length,

@@ -1,3 +1,4 @@
+import { useId } from 'react'
 import { Check, LockKeyhole, LockKeyholeOpen, Pickaxe } from 'lucide-react'
 import { navigateChoices } from '../components/choices'
 import { tonnes, number } from '../components/format'
@@ -21,27 +22,27 @@ export function material(p: LabPackage) {
   return p.material === 'ore' ? 'Ore · ' + number(p.cu_grade_pct, 2) + '% Cu' : 'Waste'
 }
 
-function Rock() {
+function Rock({ prefix }: { prefix: string }) {
   return (
     <svg className="lab-rock" viewBox="0 0 600 320" preserveAspectRatio="none" aria-hidden="true">
       <defs>
-        <pattern id="section-grid" width="24" height="24" patternUnits="userSpaceOnUse">
+        <pattern id={prefix + '-grid'} width="24" height="24" patternUnits="userSpaceOnUse">
           <path d="M24 0H0V24" stroke="#ccd9cf" fill="none" />
         </pattern>
-        <pattern id="section-ore" width="12" height="12" patternUnits="userSpaceOnUse">
+        <pattern id={prefix + '-ore'} width="12" height="12" patternUnits="userSpaceOnUse">
           <rect width="12" height="12" fill="#ffad69" />
           <path d="M1 2l2 1m4 4 1 2" stroke="#aa5118" strokeWidth="1.5" />
         </pattern>
-        <pattern id="section-waste" width="10" height="10" patternUnits="userSpaceOnUse">
+        <pattern id={prefix + '-waste'} width="10" height="10" patternUnits="userSpaceOnUse">
           <rect width="10" height="10" fill="#b6ced0" />
           <path d="M-1 1l2 -2M0 10L10 0M9 11l2 -2" stroke="#63878b" />
         </pattern>
-        <pattern id="section-empty" width="13" height="13" patternUnits="userSpaceOnUse">
+        <pattern id={prefix + '-empty'} width="13" height="13" patternUnits="userSpaceOnUse">
           <rect width="13" height="13" fill="#faf9f3" />
           <path d="M5 5l4 4m0 -4L5 9" stroke="#b7c5bd" />
         </pattern>
       </defs>
-      <rect width="600" height="320" fill="url(#section-grid)" />
+      <rect width="600" height="320" fill={`url(#${prefix}-grid)`} />
       <path d="M0 96H17L30 128H210L273 32H540L576 65H600V320H0Z" fill="#d8dfce" />
       <g fill="none" stroke="#94aa9c" strokeWidth="1.3">
         {Array.from({ length: 11 }, (_, i) => (
@@ -64,6 +65,7 @@ export interface SectionProps {
 }
 
 export function MineSection({ row, item, select }: SectionProps) {
+  const prefix = useId()
   return (
     <figure className="lab-section">
       <figcaption>
@@ -76,7 +78,7 @@ export function MineSection({ row, item, select }: SectionProps) {
         aria-label="Select a package in the cross-section"
         onKeyDown={navigateChoices}
       >
-        <Rock />
+        <Rock prefix={prefix} />
         {row.packages.map((p) => {
           const [left, top, width, height, points] = shapes[p.id]
           const past = p.start === 'Previously mined'
@@ -98,7 +100,7 @@ export function MineSection({ row, item, select }: SectionProps) {
               <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
                 <polygon
                   points={points}
-                  fill={`url(#section-${past ? 'empty' : p.material})`}
+                  fill={`url(#${prefix}-${past ? 'empty' : p.material})`}
                   stroke="var(--forest)"
                   strokeWidth={p.active ? 3 : 1.5}
                   strokeDasharray={past ? '6 5' : undefined}
@@ -123,6 +125,61 @@ export function MineSection({ row, item, select }: SectionProps) {
         <span>Ore</span>
         <span>Waste</span>
         <span>Select a package to inspect it.</span>
+      </div>
+    </figure>
+  )
+}
+
+// Show the contact at the start of the violation year. No mining actions are available here.
+export function BlockedSection({
+  row,
+  ore,
+  cover,
+}: {
+  row: LabYear
+  ore: PackageId
+  cover: PackageId
+}) {
+  const prefix = useId()
+  return (
+    <figure className="lab-section lab-blocked">
+      <figcaption>
+        <strong>Section A–A′ · Start of Year {row.year}</strong>
+        <span>Schematic · Not to scale</span>
+      </figcaption>
+      <div
+        className="lab-drawing"
+        role="img"
+        aria-label={`Waste ${cover} still covers ore ${ore} at the start of Year ${row.year}`}
+      >
+        <Rock prefix={prefix} />
+        {row.packages.map((p) => {
+          const [left, top, width, height, points] = shapes[p.id]
+          const highlight = p.id === ore || p.id === cover
+          return (
+            <div
+              key={p.id}
+              className="lab-layer"
+              style={{ left: left + '%', top: top + '%', width: width + '%', height: height + '%' }}
+            >
+              <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+                <polygon
+                  points={points}
+                  fill={highlight ? `url(#${prefix}-${p.material})` : 'var(--tint)'}
+                  stroke={highlight ? 'var(--forest)' : 'var(--line)'}
+                  strokeWidth={highlight ? 3 : 1}
+                  vectorEffect="non-scaling-stroke"
+                />
+              </svg>
+              {highlight && (
+                <span className="lab-tag">
+                  <strong>{p.id}</strong>
+                  {p.id === ore ? 'Blocked' : 'Waste'}
+                </span>
+              )}
+            </div>
+          )
+        })}
       </div>
     </figure>
   )

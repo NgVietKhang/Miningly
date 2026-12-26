@@ -1,6 +1,6 @@
 # Miningly · Tiến độ qua các phiên
 
-**Tiếp theo — [P18](PROMPTS.md#p18) khi chủ repo xác nhận kết thúc giữ ổn định hoặc cho phép làm sớm riêng P18.** Chủ repo đã cho phép làm sớm riêng P17 trên main. Giữ [bản tiếng Anh](../phat-hanh.md#github-pages) tại `gh-pages@01cd4fc`. Dùng [prompt bảo trì](PROMPTS.md#bảo-trì) nếu cần sửa lỗi.
+**Tiếp theo — [P19](PROMPTS.md#p19), bài phân tích thứ hai.** Chủ repo đã xác nhận kết thúc giai đoạn giữ ổn định. P18 đã kiểm tra cục bộ. [Website tiếng Anh](../phat-hanh.md#github-pages) vẫn là P13 tại `gh-pages@01cd4fc`. Chưa phát hành lab.
 
 **Mốc gốc** — DAY 15, `68b4e70`. Đã chuẩn bị kế hoạch, kiểm tra hai đường dẫn public và tính các số tham chiếu trên dữ liệu giả lập. P01 giữ nguyên UI, mô hình, định dạng lưu và cấu hình phát hành.
 
@@ -23,7 +23,7 @@
 | [P15](PROMPTS.md#p15) | Mô hình hóa quan hệ bóc đất và tiếp cận quặng | Đã kiểm tra | [Dữ liệu](../../src/data/study2.ts) · [Kiểm tra lịch và PV](../../src/domain/study2.ts) · [33 ca](../../src/domain/study2.test.ts). |
 | [P16](PROMPTS.md#p16) | So quy tắc đơn giản với lời giải chính xác | Đã kiểm tra | [Hai chiến lược](../../src/domain/study2Search.ts) · [10 ca](../../src/domain/study2Search.test.ts) · [2/243 lịch đạt](EXPERIMENT.md#compare-the-two-strategies). |
 | [P17](PROMPTS.md#p17) | Cho thấy quặng nào đã tiếp cận được | Đã kiểm tra | [Sequencing lab](../../src/pages/SequencingLab.tsx) · [Hình và bảng](../../tests/sequencing.spec.ts) · Đầu năm 2 chỉ lịch bóc WH trước tiếp cận được H. |
-| [P18](PROMPTS.md#p18) | Định lượng giá trị của điều kiện tiếp cận | Tùy chọn | Giải thích được phần giá trị tăng do nới ràng buộc. |
+| [P18](PROMPTS.md#p18) | Định lượng giá trị của điều kiện tiếp cận | Đã kiểm tra | [Đối chứng 36/243](EXPERIMENT.md#what-does-ignoring-access-cost) · [Hai vi phạm](../../tests/sequencing.spec.ts) · Cận trên vượt lịch hợp lệ tốt nhất 1,188,730.28 USD ở 10%. |
 | [P19](PROMPTS.md#p19) | Bài phân tích thứ hai và phần đối chiếu | Tùy chọn | Hai bài riêng, phân biệt NPV dự án và PV đóng góp. |
 | [P20](PROMPTS.md#p20) | Phát hành mở rộng và kế hoạch bảo trì | Tùy chọn | Cả hai nghiên cứu tái lập được và URL cũ vẫn dùng được. |
 
@@ -35,6 +35,14 @@
 - Kết thúc bằng một khối prompt từ [danh sách](PROMPTS.md). Nếu đang chặn, ghi cụ thể cách tiếp tục cùng phase. Khi kết thúc P14, giữ bản ổn định và chỉ cung cấp prompt P15 cho lần mở rộng sau. Sau P20 dùng prompt bảo trì.
 
 ## Nhật ký kiểm chứng
+
+### P18 · Giá trị của điều kiện tiếp cận
+
+- **Đối chứng.** [compareAccess](../../src/domain/study2Search.ts) duyệt lại cả 243 lịch, chỉ bỏ điều kiện bóc trước trong lượt đối chứng. 36 lịch đạt hai công suất, 2 lịch đạt đầy đủ. [Kiểm tra lại](../../src/domain/study2.ts) lịch dẫn đầu H / M + WM / L + WH cho hai lỗi. Năm 1 còn 300,000 t WH trên H đến năm 3. Đầu năm 2 còn 200,000 t WM trên M vì bóc cùng năm. Không thể chọn lịch này để khai thác.
+- **Giá trị.** [Tính tay](EXPERIMENT.md#what-does-ignoring-access-cost), [Vitest](../../src/domain/study2Search.test.ts) và lượt Python Decimal độc lập từ khối lượng, grade, thu hồi và đơn giá cho cùng kết quả. Ở 10%, bóc WH trước tăng PV đóng góp vận hành từ 21,672,577.01 lên 22,134,635.61 USD (+462,058.60 USD). Bỏ điều kiện tiếp cận cho cận trên 23,323,365.89 USD, cao hơn lịch hợp lệ tốt nhất 1,188,730.28 USD. Tại 0%, cả 36 lịch đồng hạng ở 27,120,000 USD, hai chênh lệch bằng 0. Dữ liệu giả lập, chưa mô phỏng ổn định bờ mỏ.
+- **Thao tác.** Trong [lab cục bộ](../../README.md#explore-ore-access-in-the-local-sequencing-lab), xem [ba kết quả](../screenshots/access-bound-1440.png), chọn Inspect Year 1 hoặc [Inspect Year 2](../screenshots/access-wm-390.png). Hộp thoại chỉ đọc, đóng bằng Esc hoặc Close, trả focus và giữ URL, lịch, năm, gói và bản lưu. Lần đầu hai hình ẩn trùng chú thích với hình chính. Chỉ dựng khi mở, giữ nguyên kiểm thử P17. Xem ảnh Chromium ở 1440, 1024, 768, 390, 360, 320 và 844 × 390 px. Chưa thử thiết bị thật, trình đọc màn hình hay người mới.
+- **Hồi quy.** Node 24, đạt `npm ci`, `npm run lint`, `npm test` (281/281), `npm run build`, [kiểm chứng Study 1](../verify-transfer.md) bằng `python3 scripts/verify_transfer.py` (37 lượt tìm kiếm, 62 CSV, 96 ca nhỏ). Y2 → Y1, 600,000 t ở 10% vẫn tăng 1,755,371.90 USD. Đối chiếu từng tệp [ZIP](../phat-hanh.md#build-an-offline-zip). `MININGLY_DEMO_DIR="$release/check" npm run test:e2e -- tests/{sequencing,case-study,timing,english,release,planning,paste,export}.spec.ts --workers=2 --timeout=90000 --trace off --reporter=list` đạt 108/108, gồm 9/9 [ca lab](../../tests/sequencing.spec.ts) và axe. Không tái hiện lỗi focus Try this case. Chưa chạy toàn bộ E2E.
+- **Pages.** Đạt `npm run build:pages` và `npm run test:pages -- --workers=1 --timeout=90000` (6/6 cục bộ, gồm mở mặt cắt sau reload). Trước push, 24 tệp công khai khớp từng byte với `gh-pages@01cd4fc`, smoke P13 từ `cdb8f92` đạt 3/3 với `MININGLY_PAGES_URL=https://ngvietkhang.github.io/Miningly/`. Giữ nguyên nhánh phục vụ, quyền và cấu hình triển khai.
 
 ### P17 · So sánh khả năng tiếp cận quặng theo năm
 

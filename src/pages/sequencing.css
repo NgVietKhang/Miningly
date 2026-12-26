@@ -296,3 +296,117 @@
     min-height: 243px;
   }
 }
+.lab-access h2 {
+  margin: 8px 0 24px;
+  text-wrap: balance;
+}
+.lab-access p,
+.lab-access dd {
+  font-size: 14px;
+  line-height: 1.6;
+}
+.lab-access h3 {
+  margin-bottom: 8px;
+}
+.lab-access dl {
+  margin-top: 10px;
+}
+.lab-access dl > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  column-gap: 12px;
+  row-gap: 6px;
+  border-top: 1px solid var(--line);
+  padding: 14px 0;
+}
+.lab-access dt,
+.lab-access dd:first-of-type {
+  font-size: 16px;
+  font-weight: 750;
+  line-height: 1.45;
+}
+.lab-access dd:not(:first-of-type) {
+  width: 100%;
+}
+.lab-access dd:nth-of-type(2) {
+  font-family: var(--mono);
+}
+.lab-access dd:last-child {
+  color: var(--muted);
+}
+.lab-access dl > div:last-child {
+  border-color: var(--copper-dark);
+}
+.lab-access dl > div:last-child strong {
+  color: var(--copper-dark);
+}
+.lab-inspect {
+  margin: 18px 0;
+  border-block: 1px solid var(--line);
+}
+.lab-review {
+  width: 100%;
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 12px;
+  padding: 14px 0;
+  font-size: 14px;
+}
+.lab-review ~ .lab-review {
+  border-top: 1px solid var(--line);
+}
+.lab-review span:first-child {
+  font-weight: 750;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.lab-review:hover span:first-child {
+  color: var(--copper-dark);
+}
+.lab-review span:last-child {
+  color: var(--muted);
+  font-size: 13px;
+}
+.lab-blocked {
+  border-top: none;
+}
+.lab-layer {
+  position: absolute;
+  display: grid;
+  place-items: center;
+}
+.lab-layer svg {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.lab-layer .lab-tag {
+  background: var(--forest);
+  color: white;
+  max-width: 100%;
+}
+.lab-access .dialog-title h2 {
+  margin: 0;
+}
+
+@media (max-width: 540px) {
+  .lab-access dl > div {
+    flex-direction: column;
+  }
+  .lab-review {
+    flex-direction: column;
+  }
+  .lab-blocked .lab-drawing {
+    min-height: 196px;
+  }
+}
+@media (max-height: 480px) {
+  .lab-blocked .lab-drawing {
+    min-height: 160px;
+    aspect-ratio: 3;
+  }
+}

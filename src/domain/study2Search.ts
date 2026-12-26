@@ -2,6 +2,7 @@ import {
   checkSchedule,
   checkStudy2,
   studyYears,
+  valueWithoutAccess,
   type Assignment,
   type PackageId,
   type ScheduleCheck,
@@ -117,5 +118,34 @@ export function compareStudy2(input: Study2) {
     rejected,
     best,
     gapUsd,
+  }
+}
+
+// Reuse the full search space, including every rejection. Only this pass relaxes access.
+export function compareAccess(input: Study2) {
+  const full = compareStudy2(input)
+  if (full.status === 'invalid-input') return full
+
+  const ordered = { ...input, packages: [...input.packages].sort(byId) }
+  const assignments = [...full.feasible, ...full.rejected]
+  const candidates = assignments.flatMap(({ schedule }) => {
+    const value = valueWithoutAccess(ordered, schedule)
+    return value ? [{ schedule, ...value }] : []
+  })
+  const maximum = Math.max(...candidates.map((row) => row.pvOperatingContributionUsd))
+  const leaders = candidates
+    .filter((row) => row.pvOperatingContributionUsd === maximum)
+    .map((row) => {
+      const check = checkSchedule(ordered, row.schedule)
+      const violations =
+        check.status === 'rejected'
+          ? check.issues.filter((issue) => issue.code === 'precedence')
+          : []
+      return { ...row, violations }
+    })
+  const gapUsd = full.best.length ? maximum - full.best[0].pvOperatingContributionUsd : null
+  return {
+    ...full,
+    bound: { checked: assignments.length, withinLimits: candidates.length, leaders, gapUsd },
   }
 }

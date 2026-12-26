@@ -33,6 +33,9 @@ Explore ore access in the three-year example
 Open http://127.0.0.1:4173/sequencing-lab/ and select H in Year 1.
 Choose Year 2. Compare WM first with WH first. Only WH first exposes H
 before Year 2 starts. Use the package table for the same information.
+In "What if we ignore ore access?", choose Inspect Year 1 or Inspect
+Year 2 to see which waste still covers the ore. Close the section to
+return to the two feasible schedules.
 Reload to keep your selection. The lab leaves the saved plan untouched.
 
 Try an ore transfer

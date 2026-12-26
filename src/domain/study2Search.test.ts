@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { study2 } from '../data/study2'
-import { checkSchedule, type Assignment, type Study2 } from './study2'
-import { compareStudy2 } from './study2Search'
+import { checkSchedule, valueWithoutAccess, type Assignment, type Study2 } from './study2'
+import { compareAccess, compareStudy2 } from './study2Search'
 
 function search(input: Study2 = study2) {
   const result = compareStudy2(input)
@@ -187,5 +187,89 @@ describe('Study 2 · least waste first versus all assignments', () => {
         issues: expect.arrayContaining([expect.objectContaining({ code })]),
       })
     }
+  })
+})
+
+describe('Study 2 · upper bound without access constraints', () => {
+  function compare(input: Study2 = study2) {
+    const result = compareAccess(input)
+    if (result.status === 'invalid-input') throw new Error(JSON.stringify(result.issues))
+    return result
+  }
+
+  it('isolates the two gaps and rechecks both late and same-year stripping', () => {
+    const { bound, gapUsd, best, policy } = compare()
+    expect(bound).toMatchObject({ checked: 243, withinLimits: 36 })
+    expect(bound.leaders).toHaveLength(1)
+    const [leader] = bound.leaders
+    expect(leader.status).toBe('comparison-only')
+    expect(years(leader)).toEqual({ H: 1, M: 2, WM: 2, WH: 3, L: 3 })
+    expect(leader.annual.map((y) => [y.movedT, y.processedT, y.contributionUsd])).toEqual([
+      [300000, 300000, 14940000],
+      [500000, 300000, 7860000],
+      [600000, 300000, 4320000],
+    ])
+    const pv = 14940000 / 1.1 + (8460000 - 600000) / 1.1 ** 2 + (5220000 - 900000) / 1.1 ** 3
+    expect(leader.pvOperatingContributionUsd).toBeCloseTo(pv, 6)
+    expect(pv.toFixed(2)).toBe('23323365.89')
+    expect(bound.gapUsd).toBeGreaterThanOrEqual(0)
+    expect(bound.gapUsd?.toFixed(2)).toBe('1188730.28')
+    expect(gapUsd?.toFixed(2)).toBe('462058.60')
+    expect(years(best[0])).toEqual(whFirst)
+    expect(years(policy)).toEqual(wmFirst)
+    expect(leader.violations).toEqual([
+      { code: 'precedence', id: 'H', year: 1, predecessor: 'WH', predecessorYear: 3 },
+      { code: 'precedence', id: 'M', year: 2, predecessor: 'WM', predecessorYear: 2 },
+    ])
+    expect(checkSchedule(study2, leader.schedule)).toEqual({
+      status: 'rejected',
+      issues: leader.violations,
+    })
+    expect(compare({ ...study2, packages: [...study2.packages].reverse() }).bound).toEqual(bound)
+  })
+
+  it('keeps all 36 ties at zero and identifies exactly the two accessible assignments', () => {
+    const { bound, gapUsd } = compare({ ...study2, discount_rate_pct: 0 })
+    expect([gapUsd, bound.gapUsd]).toEqual([0, 0])
+    expect(bound.leaders).toHaveLength(36)
+    expect(new Set(bound.leaders.map((row) => JSON.stringify(years(row)))).size).toBe(36)
+    expect(bound.leaders.filter((row) => !row.violations.length).map(years)).toEqual(
+      expect.arrayContaining([wmFirst, whFirst]),
+    )
+    for (const row of bound.leaders) {
+      const { L, M, H, WH, WM } = years(row)
+      expect(new Set([L, M, H]).size).toBe(3)
+      expect(WH).not.toBe(WM)
+      expect(row.pvOperatingContributionUsd).toBe(27120000)
+      expect(row.violations.map((v) => v.id)).toEqual([
+        ...(WH >= H ? ['H'] : []),
+        ...(WM >= M ? ['M'] : []),
+      ])
+    }
+  })
+
+  it('keeps the input, indivisibility and both capacity checks intact', () => {
+    const original = structuredClone(study2)
+    compare(original)
+    expect(original).toEqual(study2)
+    original.packages.find((p) => p.id === 'H')!.predecessor = null
+    expect(compareAccess(original).status).toBe('invalid-input')
+    expect(compare({ ...study2, plant_capacity_t_per_year: 250000 }).bound).toEqual({
+      checked: 0,
+      withinLimits: 0,
+      leaders: [],
+      gapUsd: null,
+    })
+    expect(compare({ ...study2, mining_capacity_t_per_year: 500000 }).bound).toEqual({
+      checked: 243,
+      withinLimits: 0,
+      leaders: [],
+      gapUsd: null,
+    })
+    const schedule = compare().bound.leaders[0].schedule
+    const partial = schedule.map((row) => ({ ...row, tonnes: 1 }))
+    expect(valueWithoutAccess(study2, partial)).toBeNull()
+    expect(valueWithoutAccess(study2, schedule.slice(1))).toBeNull()
+    expect(valueWithoutAccess(study2, [...schedule, schedule[0]])).toBeNull()
   })
 })

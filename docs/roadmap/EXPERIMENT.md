@@ -158,6 +158,32 @@ Discounting the difference gives `−300,000 / 1.10 + 6,780,000 / 1.10² − 6,4
 | Mine and plant capacity | 10 |
 | All three | 125 |
 
+### What does ignoring access cost?
+
+In the [local lab](../../README.md#explore-ore-access-in-the-local-sequencing-lab), compare the two feasible schedules with a read-only upper bound. [compareAccess](../../src/domain/study2Search.ts) repeats the search over the same 243 assignments. Only this pass skips the two earlier-year requirements. The [checker](../../src/domain/study2.ts) still validates both arcs in the input, whole packages, one assignment each, the three years, both capacities and immediate processing. All grades, recovery, prices, costs and discounting stay fixed. Since every feasible assignment remains in the larger set, its maximum PV must be at least the constrained maximum.
+
+| Strategy | Years 1 / 2 / 3 | PV of operating contribution at 10% (USD) | Full check and explanation |
+| --- | --- | ---: | --- |
+| Least waste first | L + WM / M + WH / H | 21,672,577.01 | Feasible. Stripping 200,000 t first delays H to Year 3. |
+| Best with access constraints | L + WH / H + WM / M | 22,134,635.61 | Feasible. Stripping 300,000 t first exposes H for Year 2. |
+| Upper bound without access constraints | H / M + WM / L + WH | 23,323,365.89 | Infeasible. WH comes after H and WM comes in the same year as M. |
+
+**Independent hand check.** Each year needs exactly one 300,000 t ore package. Only one waste package can join it because both together weigh 500,000 t. Without the order requirements there are 3 × 2 × 1 ore permutations and 3 × 2 placements for WH and WM, giving 36 schedules. At 10%, swapping a higher contribution into an earlier year increases PV. All ore packages weigh the same, and either waste package fits alongside any one of them. So order ore by descending contribution (H, M, L) and delay the larger stripping cost longest (no waste, WM, WH).
+
+| Year | Moved (t) | Processed (t) | Operating contribution (USD) | Access at start under the full rules |
+| ---: | ---: | ---: | ---: | --- |
+| 1 | 300,000 | 300,000 | 14,940,000 | Blocked. WH (300,000 t) still covers H. Stripping in Year 3 would expose H in Year 4, outside the study. |
+| 2 | 500,000 | 300,000 | 8,460,000 − 600,000 = 7,860,000 | Blocked. WM (200,000 t) still covers M. Same-year stripping would expose M in Year 3. |
+| 3 | 600,000 | 300,000 | 5,220,000 − 900,000 = 4,320,000 | L is exposed. Stripping WH now cannot fix Year 1. |
+
+The upper bound is `14,940,000 / 1.10 + 7,860,000 / 1.10² + 4,320,000 / 1.10³ = 23,323,365.89 USD` to the cent. Subtract before rounding.
+
+- **Sequencing gain.** Best feasible minus least waste first gives **USD 462,058.60**. Both schedules meet the same access rules.
+- **Overstatement from ignoring access.** Upper bound minus best feasible gives **USD 1,188,730.28**. This part of the USD 1,650,788.88 difference from the rule cannot be earned under the full model.
+- **At 0%**, every assignment within both limits gives `14,940,000 + 8,460,000 + 5,220,000 − 900,000 − 600,000 = 27,120,000 USD`. Both gaps are USD 0.00. Rechecking all 36 tied leaders with the original rules still rejects 34 of them.
+
+Run `npm test -- src/domain/study2 src/data/sequencing` to check the maxima, ties and violations. Use **Inspect Year 1** and **Inspect Year 2** to see the two blocked contacts. The cross-sections are schematic. Two precedence arcs cannot establish safe bench geometry, slope stability or access in a real pit.
+
 ### Checks and limits
 
 - The search covers only these five packages and three years. The 250,000 t/year plant fails the package size check before enumeration. With a 500,000 t/year mine and the original plant, every package fits individually but all 243 assignments fail.

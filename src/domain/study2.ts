@@ -63,10 +63,15 @@ type InputFailure =
   | { status: 'invalid-input'; issues: InputIssue[] }
   | { status: 'infeasible'; issues: OversizedPackage[] }
 
+export interface ScheduleValue {
+  annual: AnnualContribution[]
+  pvOperatingContributionUsd: number
+}
+
 export type ScheduleCheck =
   | InputFailure
   | { status: 'rejected'; issues: ScheduleIssue[] }
-  | { status: 'accepted'; annual: AnnualContribution[]; pvOperatingContributionUsd: number }
+  | ({ status: 'accepted' } & ScheduleValue)
 
 const ranges = {
   mining_capacity_t_per_year: 'capacity',
@@ -188,6 +193,25 @@ export function checkStudy2(input: Study2): InputFailure | { status: 'ready' } {
 }
 
 export function checkSchedule(input: Study2, schedule: readonly Assignment[]): ScheduleCheck {
+  return evaluate(input, schedule, 'full')
+}
+
+// Keep a comparison value distinct from an accepted schedule.
+export function valueWithoutAccess(input: Study2, schedule: readonly Assignment[]) {
+  const result = evaluate(input, schedule, 'without-access')
+  if (result.status !== 'accepted') return null
+  return {
+    status: 'comparison-only' as const,
+    annual: result.annual,
+    pvOperatingContributionUsd: result.pvOperatingContributionUsd,
+  }
+}
+
+function evaluate(
+  input: Study2,
+  schedule: readonly Assignment[],
+  constraints: 'full' | 'without-access',
+): ScheduleCheck {
   const check = checkStudy2(input)
   if (check.status !== 'ready') return check
 
@@ -210,7 +234,7 @@ export function checkSchedule(input: Study2, schedule: readonly Assignment[]): S
   if (issues.length) return { status: 'rejected', issues }
 
   for (const { id, predecessor } of input.packages) {
-    if (!predecessor) continue
+    if (constraints === 'without-access' || !predecessor) continue
     const year = assigned.get(id)!
     const predecessorYear = assigned.get(predecessor)!
     if (predecessorYear >= year)

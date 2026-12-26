@@ -2,11 +2,11 @@ import { useLayoutEffect, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { navigateChoices } from '../components/choices'
 import { money, percent, tonnes, usd } from '../components/format'
-import { Brand } from '../components/shared'
+import { Brand, Dialog } from '../components/shared'
 import { labSelection, sequencingLab, type LabPackage, type LabYear } from '../data/sequencing'
 import { study2 } from '../data/study2'
 import { studyYears, type PackageId } from '../domain/study2'
-import { MineSection, material, type SectionProps } from './MineSection'
+import { BlockedSection, MineSection, material, type SectionProps } from './MineSection'
 import './sequencing.css'
 
 type Lab = ReturnType<typeof sequencingLab>
@@ -73,6 +73,112 @@ function Comparison({ lab, year, first }: { lab: Lab; year: number; first: strin
         Stripping WH first brings H forward one year and adds <strong>{money(lab.gap)}</strong> in
         PV of operating contribution at {rate}.
       </p>
+    </section>
+  )
+}
+
+function AccessComparison({ lab }: { lab: Lab }) {
+  const {
+    plans: [rule, best],
+    bound,
+  } = lab
+  const comparisons = [
+    {
+      ...rule,
+      status: 'Feasible',
+      reason: 'WM is lighter, so the rule strips it first. H waits until Year 3.',
+    },
+    {
+      ...best,
+      status: 'Feasible',
+      reason: `Stripping WH first brings H into Year 2. Better sequencing adds ${money(lab.gap)} over the rule.`,
+    },
+    {
+      ...bound,
+      name: 'Upper bound without access constraints',
+      status: 'Infeasible',
+      reason: `Ignoring access overstates the best feasible PV by ${money(bound.gap)}. Both H and M are still covered when scheduled.`,
+    },
+  ]
+  return (
+    <section className="lab-bottom lab-access" aria-labelledby="access-title">
+      <div className="eyebrow">Three-year PV at {rate}</div>
+      <h2 id="access-title">What if we ignore ore access?</h2>
+      <div className="lab-grid">
+        <div>
+          <p>PV of operating contribution · Years 1 / 2 / 3</p>
+          <dl>
+            {comparisons.map(({ name, pv, years, status, reason }) => (
+              <div key={name}>
+                <dt>{name}</dt>
+                <dd>{money(pv)}</dd>
+                <dd>{years.map((y) => y.mined).join(' / ')}</dd>
+                <dd>
+                  <strong>{status}</strong> · {reason}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+        <div>
+          <h3>Where does the upper bound fail?</h3>
+          <p>
+            We checked all {lab.checked} assignments again, dropping only the requirement to strip
+            waste in an earlier year. {bound.withinLimits} meet both capacity limits. The highest PV
+            fails both access checks.
+          </p>
+          <div className="lab-inspect">
+            {bound.violations.map(({ id, year, predecessor, predecessorYear }) => {
+              const row = bound.years[year - 1]
+              const waste = row.packages.find((p) => p.id === predecessor)!
+              const ore = row.packages.find((p) => p.id === id)!
+              return (
+                <Dialog
+                  lazy
+                  key={id}
+                  className="lab-review"
+                  title={`Year ${year} · ${id} is blocked`}
+                  trigger={
+                    <>
+                      <span>
+                        Inspect Year {year} · {id} under {predecessor}
+                      </span>
+                      <span>
+                        {predecessor} stripped in Year {predecessorYear}
+                      </span>
+                    </>
+                  }
+                >
+                  <BlockedSection row={row} ore={id} cover={predecessor} />
+                  <p>
+                    <strong>Upper bound only · Infeasible</strong>
+                  </p>
+                  <p>
+                    At the start of Year {year}, {tonnes(waste.tonnes)} of waste {predecessor} still
+                    covers {tonnes(ore.tonnes)} of ore {id}.
+                  </p>
+                  <p>
+                    The schedule puts {predecessor} in Year {predecessorYear}.{' '}
+                    {predecessorYear === year
+                      ? 'Stripping in the same year is too late.'
+                      : 'That is too late for the scheduled ore.'}{' '}
+                    {id} would be accessible in Year {predecessorYear + 1}
+                    {predecessorYear === studyYears.length ? ', beyond this three-year study' : ''}.
+                  </p>
+                </Dialog>
+              )
+            })}
+          </div>
+          <p>
+            <strong>At 0%, all three tie at {money(lab.undiscounted)}.</strong> Every package
+            contributes exactly once. Both gaps are zero, but the access violations remain.
+          </p>
+          <p>
+            Stripping order is a simplified test of access. This model does not assess bench
+            geometry or slope stability.
+          </p>
+        </div>
+      </div>
     </section>
   )
 }
@@ -215,6 +321,7 @@ export function SequencingLab() {
           </div>
           <Comparison lab={lab} first={first} year={year} />
         </div>
+        <AccessComparison lab={lab} />
         <div className="lab-grid lab-bottom">
           <PackageTable {...selection} />
           <section>
