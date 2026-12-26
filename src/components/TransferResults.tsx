@@ -4,7 +4,8 @@ import { sourceLabel } from '../data/export'
 import type { Scenarios } from '../data/scenarios'
 import { violationLabel } from './capacity'
 import { Dialog } from './shared'
-import { sampleProject } from '../data/sample'
+import { hasSampleSchedule } from '../data/sensitivity'
+import { SensitivityDialog } from './SensitivityDialog'
 import { timingSample, trials } from '../data/timing'
 import {
   sourceMargin,
@@ -105,6 +106,7 @@ function Decision({ result, state }: Props) {
         <p>No pair can move a whole tonne. A is the only option.</p>
       )}
       <p>Waste stripping stays fixed. Meeting both limits does not prove the ore is accessible.</p>
+      <SensitivityDialog project={project} imported={state.imported.A} />
       <RejectedTrial project={project} best={best} />
     </>
   )
@@ -145,18 +147,7 @@ function TradeOff({ first, second }: { first: Move; second: Move }) {
 
 // Compare the largest Home trial only on its own schedule, using the current economics.
 function RejectedTrial({ project, best }: { project: MineProject; best: TransferCandidate }) {
-  if (
-    !project.schedule.every((row, i) => {
-      const reference = sampleProject.schedule[i]
-      return (
-        row.year === reference.year &&
-        row.ore_t === reference.ore_t &&
-        row.waste_t === reference.waste_t &&
-        row.cu_grade_pct === reference.cu_grade_pct
-      )
-    })
-  )
-    return null
+  if (!hasSampleSchedule(project)) return null
   const { b } = timingSample(trials.at(-1)!)
   const trial = calculateProject({ ...project, schedule: b.schedule })
   if (!trial.capacityViolations.length) return null

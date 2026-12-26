@@ -62,6 +62,17 @@ At 10%, compare **Y4 → Y1** with **Y5 → Y1**. Both can move 600,000 t. Year 
 
 Set **Assumptions → Real discount rate** to `5` and search again. Year 5 now wins. At `0`, all eight possible transfers tie with A, so keep A. The [method](docs/roadmap/EXPERIMENT.md#checking-the-single-transfer-search) assumes fixed stripping and immediate processing. Ore access needs a separate check.
 
+### When does the preferred source year change?
+
+In **Find best transfer → Test sensitivity**, follow the two fixed 600,000 t moves to Year 1. Use **Tab** to read each row. The last two columns show a fresh search over all 20 pairs and keeping A. Each change in pre-tax NPV uses that row’s own A.
+
+- **Discount rate** holds copper at the current price. At the sample price of USD 8,000/t Cu, Y5 brings cash forward four years and wins at 5%. The higher margin of Y4 wins at 10% and 15%. Open **Check the crossover** to see why the positive intersection near 6.6452% differs from the tie at 0%.
+- **Copper price** holds the rate at 10%. At USD 7,200/t Cu, Y4 improves NPV by USD 3,678,732.33, but the project is still worth −USD 6,455,201.40 at that rate. At USD 9,500/t Cu, Y5 wins.
+
+Use the arrow keys on the two controls to switch views. Press Esc to return to the selected pair. The trials leave A, B, Undo and exports unchanged. On edited or imported data, the fixed moves are the first two feasible transfers in the 10% ranking at your copper price, when available. The sample crossover applies only to its own inputs.
+
+[Discount rates on desktop](docs/screenshots/sensitivity-1440.png) · [Copper price on a phone](docs/screenshots/price-360.png) · [Study 1 checks](docs/roadmap/EXPERIMENT.md#what-changes-the-choice)
+
 ### Apply a transfer and undo it
 
 Open the [700,000 t trial](http://127.0.0.1:4173/planner?demo=timing&tonnes=700000&year=1). Choose **Find best transfer**, select **Y4 → Y1**, then choose **Apply to B**. Check which comparison you are reading.

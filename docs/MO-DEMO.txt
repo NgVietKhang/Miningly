@@ -44,6 +44,11 @@ limits still leaves one question open. Can the mine reach the ore in time?
 Choose Find best transfer. Previewing a pair leaves A and B unchanged.
 At 10%, Year 4 to Year 1 leads Year 5 to Year 1 by USD 60,174.73.
 Select either pair in the matrix or ranked list to check the calculation.
+Choose Test sensitivity. Read the Discount rate rows with Tab. The two
+fixed moves cross near 6.6452%. At 0% all moves tie with A. Choose Copper
+price to see why a gain at 7,200 USD/t Cu still leaves project NPV negative.
+Press Esc to return to the search. The trials leave the plans unchanged.
+
 Select Year 4 to Year 1 and choose Apply to B. Check the change from
 the current B. Cancel or Esc returns to your selection. Choose Replace B
 to start from A and move 600,000 t. B now gains USD 4,313,557.82 over A.

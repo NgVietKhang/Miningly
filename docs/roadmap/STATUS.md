@@ -1,6 +1,6 @@
 # Miningly · Tiến độ qua các phiên
 
-**Tiếp theo — P10** · [Mở prompt](PROMPTS.md#p10) · [Đọc phạm vi](PHASES.md) · [Quy tắc bàn giao](README.md)
+**Tiếp theo — P11** · [Mở prompt](PROMPTS.md#p11) · [Đọc phạm vi](PHASES.md) · [Quy tắc bàn giao](README.md)
 
 **Mốc gốc** — DAY 15, `68b4e70`. Đã chuẩn bị kế hoạch, kiểm tra hai đường dẫn public và tính các số tham chiếu trên dữ liệu giả lập. P01 giữ nguyên UI, mô hình, định dạng lưu và cấu hình phát hành.
 
@@ -15,8 +15,8 @@
 | [P07](PROMPTS.md#p07) | Tìm lần chuyển quặng tốt nhất | Đã kiểm tra | [Hàm tìm kiếm](../../src/domain/bestTransfer.ts) · [Vét cạn](../../src/domain/bestTransfer.exhaustive.test.ts) · Y4 → Y1 ở 10%, Y5 → Y1 ở 5%, giữ A ở 0%. |
 | [P08](PROMPTS.md#p08) | Giải thích vì sao một phương án thắng | Đã kiểm tra | [Ma trận](../screenshots/best-transfer-1440.png) · [Danh sách](../screenshots/runner-up-360.png) · [Kiểm thử](../../tests/transfer-search.spec.ts) · Y4 hơn Y5 60,174.73 USD ở 10%. |
 | [P09](PROMPTS.md#p09) | Áp dụng vào B và hoàn tác | Đã kiểm tra | [Áp dụng](../screenshots/apply-transfer-1440.png) · [Xác nhận](../screenshots/replace-b-360.png) · [Undo](../../tests/apply-transfer.spec.ts) · [CSV và reload](../../tests/export.spec.ts). |
-| [P10](PROMPTS.md#p10) | Tìm khi nào quyết định đổi chiều | Tiếp theo | Nhìn thấy đổi hạng tại khoảng 6.6452% và ca NPV âm. |
-| [P11](PROMPTS.md#p11) | Kiểm chứng độc lập và tái lập | Chưa làm | Một lệnh kiểm chứng đúng đến cent và phát hiện sai lệch. |
+| [P10](PROMPTS.md#p10) | Tìm khi nào quyết định đổi chiều | Đã kiểm tra | [Đảo hạng](../screenshots/sensitivity-1440.png) · [NPV âm](../screenshots/price-360.png) · [Kiểm tra số](../../src/data/sensitivity.test.ts) · [Trình duyệt](../../tests/sensitivity.spec.ts). |
+| [P11](PROMPTS.md#p11) | Kiểm chứng độc lập và tái lập | Tiếp theo | Một lệnh kiểm chứng đúng đến cent và phát hiện sai lệch. |
 | [P12](PROMPTS.md#p12) | Hoàn thiện bài phân tích chính | Chưa làm | Một bài chính dẫn được tới demo, dữ liệu, mã và giới hạn. |
 | [P13](PROMPTS.md#p13) | Kiểm tra độc lập và chốt bản có thể gửi | Chưa làm | Có URL đã kiểm tra, bản in và gói chạy cục bộ. |
 | [P14](PROMPTS.md#p14) | Thử với người mới và khóa phạm vi | Chưa làm | Chốt bản ổn định, lời giới thiệu ngắn và trạng thái kiểm chứng. |
@@ -35,6 +35,14 @@
 - Kết thúc bằng một khối prompt từ [danh sách](PROMPTS.md). Nếu đang chặn, ghi cụ thể cách tiếp tục cùng phase. Khi kết thúc P14, giữ bản ổn định và chỉ cung cấp prompt P15 cho lần mở rộng sau. Sau P20 dùng prompt bảo trì.
 
 ## Nhật ký kiểm chứng
+
+### P10 · Độ nhạy và đảo thứ hạng
+
+- **Phạm vi.** [Find best transfer → Test sensitivity](../../README.md#when-does-the-preferred-source-year-change) chỉ đọc A sau khi kiểm tra bản nháp và công suất. [Phép thử](../../src/data/sensitivity.ts) cố định tối đa hai cặp chuyển khả thi đứng đầu ở 10% và giá đồng hiện tại, giữ đúng năm nguồn, đích và số tấn. Mỗi tổ hợp giả định dùng `bestTransfer` để tính lại A và chọn giữa 20 cặp với giữ A. Không đổi thuật toán, mô hình, schema v1, fixture hay CSV. Chỉ hiện điểm giao khi lịch A và các giả định liên quan khớp mẫu gốc, không áp cho lịch nhập.
+- **Kết quả.** [Đối chiếu Study 1](EXPERIMENT.md#what-changes-the-choice) với hai lần chuyển 600,000 t về Y1. Ở 8,000 USD/t Cu, giữ A tại 0%, Y5 thắng tại 5% nhờ sớm thêm một năm, Y4 thắng tại 10% và 15% nhờ biên đóng góp cao hơn. Chênh lệch Y4 trừ Y5 lần lượt −70.32 và +65.88 USD tại 6.64% và 6.65%. Nghiệm dương gần 6.64516562% cho đồng hạng trong 0.005 USD, ưu tiên Y4. Nhập 6.6452% cho Y4 hơn 0.47 USD. Tại 10% và 7,200 USD/t Cu, Y4 tăng 3,678,732.33 USD nhưng NPV dự án còn −6,455,201.40 USD. Tại 9,500 USD/t Cu chọn Y5.
+- **Kiểm thử.** [Vitest](../../src/data/sensitivity.test.ts) kiểm tra cả bảy dòng, ngưỡng, trường hợp cặp thứ ba thắng, một hoặc không có cặp khả thi, A lỗi và số không an toàn. [Playwright](../../tests/sensitivity.spec.ts) thử bàn phím, chạm, axe, Esc, cặp đang chọn, URL, bản lưu, Undo, demo B quá tải không truy cập localStorage và so từng byte hai dạng CSV trước và sau khi xem. Xem ảnh production ở [1440](../screenshots/sensitivity-1440.png), 768, 390, [360](../screenshots/price-360.png) và 844 × 390 px. Kiểm tra thêm bảng giá bằng phím ở 320 px. Chưa thử thiết bị thật, trình đọc màn hình, Microsoft Excel, người dùng mới hoặc kiểm chứng độc lập P11.
+- **Hồi quy và ZIP.** Node 24.22.3, Chromium 156. Đạt `npm ci`, `npm run lint`, `npm test` (232/232), `npm run build`. Trên bản production trước khi tách năm đích và khối lượng trong tên truy cập, chạy `MININGLY_DEMO_DIR="$PWD" npm run test:e2e -- --workers=2 --timeout=90000 --trace off --reporter=list` đạt 252/252, gồm luồng Home đã sửa ở P09. Sau khi thêm khoảng trắng và kiểm tra tên ô, chạy lại lint, unit, build và 9/9 ca P10 trên [ZIP giải nén ngoài Git](../phat-hanh.md#build-an-offline-zip). Đối chiếu từng tệp với bản dựng. Hai CSV 400,000 t khớp mẫu. Chưa chạy lại cả bộ sau chỉnh sửa tên ô.
+- **Pages.** Đạt `npm run build:pages` và `npm run test:pages -- --workers=1 --timeout=90000` (3/3 cục bộ, gồm cả hai chế độ độ nhạy, Apply, Replace và Undo). Trước push, [website thật](PAGES.md) đạt 3/3 với smoke P01 tại `250e984`. Home, Planner năm 3, SVG, JS và CSS khớp từng byte với DAY 15 tại `gh-pages@07cbe1c`, bài công khai trả 404. [Run P09](https://github.com/NgVietKhang/Miningly/actions/runs/51918498821) đạt build và upload, deploy bị từ chối, verify bị bỏ qua. Giữ nguyên quyền, cấu hình và nhánh phục vụ.
 
 ### P09 · Áp dụng từ A và hoàn tác một bước
 

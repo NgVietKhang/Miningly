@@ -2,7 +2,7 @@
 
 [Roadmap](README.md) · [Phase briefs](PHASES.md) · [Session prompts](PROMPTS.md)
 
-**Design notes and reference calculations.** These are synthetic classroom problems. Planner supports manual transfers and project valuation. The [preview](../../src/components/TransferSearchDialog.tsx) runs the [Study 1 search](../../src/domain/bestTransfer.ts) from baseline A. The [application step](../../src/data/applyTransfer.ts) builds B from the reviewed A, with confirmation before replacing an existing B. The sensitivity view and the precedence lab remain planned. The reference values still need independent verification from the input files. They do not describe results at an operating mine.
+**Design notes and reference calculations.** These are synthetic classroom problems. Planner supports manual transfers and project valuation. The [preview](../../src/components/TransferSearchDialog.tsx) runs the [Study 1 search](../../src/domain/bestTransfer.ts) from baseline A. The [application step](../../src/data/applyTransfer.ts) builds B from the reviewed A, with confirmation before replacing an existing B. The [sensitivity view](../../src/components/SensitivityDialog.tsx) repeats this search at different rates and prices. The precedence lab remains planned. The reference values still need independent verification from the input files. They do not describe results at an operating mine.
 
 ## Study 1 · Which year's ore should move first?
 
@@ -66,12 +66,25 @@ Hold the copper price at USD 8,000/t unless specified. Recompute A and every end
 | 0% | 8,000 | USD 0.00 | USD 0.00 | Tie, retain A |
 | 5% | 8,000 | USD 2,474,265.35 | USD 2,492,296.64 | Y5 → Y1 |
 | 10% | 8,000 | USD 4,313,557.82 | USD 4,253,383.09 | Y4 → Y1 |
+| 15% | 8,000 | USD 5,682,252.42 | USD 5,496,454.00 | Y4 → Y1 |
 | 10% | 7,200 | USD 3,678,732.33 | USD 3,568,692.15 | Y4 → Y1 |
 | 10% | 9,500 | USD 5,503,855.61 | USD 5,537,178.60 | Y5 → Y1 |
 
 Year 4 ore grades 0.65% Cu and contributes USD 31.80/t. Year 5 ore grades 0.55% Cu and contributes USD 24.60/t. The extra year of acceleration favors Y5 at 5%. At 10%, the higher margin favors Y4 by **USD 60,174.73**. At USD 7,200/t Cu the best move still leaves project NPV negative at **−USD 6,455,201.40**. Improvement alone cannot justify investment.
 
 A useful check at the original price is to set the two gains equal. For q = 1 + r and r > 0, divide the equality by q − 1 to obtain `q³ + q² + q = 24.6 / 7.2`. The positive crossover rate is approximately **6.6452%**. Test both 6.64% and 6.65%. The tie at zero is separate. Never hard-code this threshold into other schedules.
+
+The [sensitivity calculation](../../src/data/sensitivity.ts) selects the top two feasible transfers at 10% and the current price. Their endpoints stay fixed because neither rate nor price affects capacity. Every trial reads the same endpoints from the new search by source, target and tonnes. The winning decision can be a different pair or A. Rate curves use half-percentage-point intervals. The positive root is calculated separately by bisection on the sample equation.
+
+| Discount rate at USD 8,000/t Cu | Y4 gain minus Y5 gain (USD) | Decision |
+| ---: | ---: | --- |
+| 0% | 0.00 | Tie with A, retain A |
+| 6.64% | −70.32 | Y5 → Y1 |
+| Positive root ≈ 6.64516562% | 0.00 | Tie between transfers, earlier source Y4 |
+| 6.6452% entered as shown | +0.47 | Y4 → Y1 |
+| 6.65% | +65.88 | Y4 → Y1 |
+
+Compare the unrounded gains before applying the USD 0.005 tie rule. [Numerical tests](../../src/data/sensitivity.test.ts) cover both sides, the rounded input and an alternative where neither fixed move wins. [Browser tests](../../tests/sensitivity.spec.ts) compare actual CSV downloads before and after inspection.
 
 ### Evidence required before publication
 
