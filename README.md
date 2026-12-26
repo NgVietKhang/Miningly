@@ -6,9 +6,11 @@ At the synthetic An Son Copper Mine, Year 2 has the richest ore. Moving 600,000 
 
 **Best single transfer under annual capacity limits.** At USD 8,000 per tonne of recovered copper, Year 4 beats Year 5 by just **USD 60,174.73** at 10%. Lower the rate to 5% and Year 5 leads by USD 18,031.29. Both transfers use the last 600,000 t of Year 1 mine capacity. The plant has room for another 200,000 t.
 
-**Run the English version locally.** [GitHub Pages](https://ngvietkhang.github.io/Miningly/) still serves DAY 15 in Vietnamese at [`gh-pages@07cbe1c`](https://github.com/NgVietKhang/Miningly/commit/07cbe1c376e5f9bef97f855fb18d843bf7eaf5ad). [Release checklist](docs/phat-hanh.md#p13-release-checklist) · [One-page summary for A4 or US Letter](docs/phat-hanh.md#rebuild-the-one-page-handout) · [Recovery instructions](docs/phat-hanh.md#recover-a-checked-build)
+**[Open Miningly](https://ngvietkhang.github.io/Miningly/)** · [Read the case study](https://ngvietkhang.github.io/Miningly/case-study/) · [Try 600,000 t in Planner](https://ngvietkhang.github.io/Miningly/planner/?demo=timing&tonnes=600000&year=1)
 
-[Read the case study](#read-the-case-study) · [Run the sample](#run-the-sample) · [Check the arithmetic](#check-the-arithmetic) · [Schedule CSV](examples/miningly-cu-5y.csv) · [Assumptions JSON](examples/miningly-cu-assumptions.json) · [Method and limits](docs/mo-hinh.md)
+[Release checklist](docs/phat-hanh.md#p13-release-checklist) · [One-page summary for A4 or US Letter](docs/phat-hanh.md#rebuild-the-one-page-handout) · [Recovery instructions](docs/phat-hanh.md#recover-a-checked-build)
+
+[Run locally](#run-the-sample) · [Follow the case study](#read-the-case-study) · [Check the arithmetic](#check-the-arithmetic) · [Schedule CSV](examples/miningly-cu-5y.csv) · [Assumptions JSON](examples/miningly-cu-assumptions.json) · [Method and limits](docs/mo-hinh.md)
 
 ![The case study compares two 600,000 t transfers and shows where the preferred source changes.](docs/screenshots/study-decision-1440.png)
 

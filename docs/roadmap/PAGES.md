@@ -1,6 +1,10 @@
-# P01 · Kiểm tra GitHub Pages
+# Kiểm tra GitHub Pages
 
-**Kết luận** — Trang công khai đang phục vụ DAY 15 từ `gh-pages`. Push lên `main` chạy [workflow](../../.github/workflows/pages.yml) nhưng không đủ để phát hành. P01 chỉ đọc cấu hình và kiểm tra trang. Không ghi lên nhánh phục vụ, đổi quyền hay chạy lại deploy.
+**P13 · 26/12/2026.** [Bản tiếng Anh](https://ngvietkhang.github.io/Miningly/) chạy từ gốc `gh-pages@01cd4fc`. [Run triển khai](https://github.com/NgVietKhang/Miningly/actions/runs/51930698373) thành công sau khi đưa artifact của `main@cdb8f92` lên nhánh phục vụ theo ủy quyền. [Đối chiếu revision và nghiệm thu](../phat-hanh.md#github-pages) · [Phục hồi](../phat-hanh.md#recover-a-checked-build). Môi trường vẫn chỉ cho phép `gh-pages`.
+
+## P01 · Trạng thái trước khi phát hành tiếng Anh
+
+**Kết luận** — Khi kiểm tra P01, trang công khai phục vụ DAY 15 từ `gh-pages`. Push lên `main` chạy [workflow](../../.github/workflows/pages.yml) nhưng không đủ để phát hành. P01 chỉ đọc cấu hình và kiểm tra trang. Không ghi lên nhánh phục vụ, đổi quyền hay chạy lại deploy.
 
 ## Hai lần chạy lỗi ở hai bước khác nhau
 
@@ -33,9 +37,9 @@ git ls-remote origin refs/heads/gh-pages
 MININGLY_PAGES_URL=https://ngvietkhang.github.io/Miningly/ npm run test:pages -- --workers=1 --timeout=90000
 ```
 
-## Đường phát hành đề xuất khi được phép
+## Đường phát hành khi được phép
 
-1. Giữ nguồn `gh-pages` hiện tại nếu chủ repo đồng ý. Chọn một revision trên `main` đã qua lint, unit, build Pages và smoke test. Lưu đúng artifact đã kiểm tra. Người có quyền phát hành đưa nội dung `dist-pages/Miningly/` vào gốc `gh-pages` bằng commit mới, giữ `.nojekyll`. Ghi SHA nguồn, SHA nhánh phục vụ và tên JS/CSS. Quyền push `main` không bao gồm ủy quyền cho bước này.
+1. Xác nhận ủy quyền cho lần phát hành lên `gh-pages`. Chọn một revision trên `main` đã qua lint, unit, build Pages và smoke test. Lưu đúng artifact đã kiểm tra. Người có quyền phát hành đưa nội dung `dist-pages/Miningly/` vào gốc `gh-pages` bằng commit mới, giữ `.nojekyll`. Ghi SHA nguồn, SHA nhánh phục vụ và tên JS/CSS. Quyền push `main` không bao gồm ủy quyền cho bước này.
 2. Chờ Pages báo `built` đúng SHA, kiểm tra byte của HTML, JS, CSS và SVG rồi chạy lại smoke trên URL thật. Nếu sai, phục hồi artifact đã biết bằng commit mới trên nhánh phục vụ và kiểm tra lại. Giữ gói [demo cục bộ](../phat-hanh.md) trong thời gian chờ.
 
 **Phương án khác.** Nếu chọn GitHub Actions thay cho cách trên, cần chủ repo phê duyệt để quản trị viên đổi nguồn Pages sang Actions và cho phép đúng `main` trong môi trường `github-pages`. Dùng một quy trình duy nhất và xác minh lại asset cùng URL sau deploy. Không tắt bảo vệ môi trường.

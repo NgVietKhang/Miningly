@@ -26,11 +26,13 @@ Năng lực cần thể hiện gồm đặt câu hỏi, phân biệt quặng v�
 | Vitest, Playwright, axe, GitHub Pages | Đã tự thử, chưa đo với người mới | Kiểm chứng độc lập bằng dữ liệu gốc. Tách kiểm thử kỹ thuật và quan sát người dùng |
 | Nội dung tiếng Việt phân tán trong UI, domain, CSV, test và ảnh | Bất kỳ trạng thái phụ nào cũng có thể còn sót chữ | Website, đầu ra công khai và hướng dẫn cho khách đều bằng tiếng Anh. Tài liệu điều phối và prompt giữ tiếng Việt |
 
-### Điểm cần giải quyết trước khi phát hành
+### Trạng thái phát hành
 
-Khi kiểm tra [run 51808318575](https://github.com/NgVietKhang/Miningly/actions/runs/51808318575), build đã đạt. Bước deploy từ `main` bị quy tắc môi trường GitHub từ chối và bước verify bị bỏ qua. Cấu hình Pages lúc kiểm tra dùng “Deploy from a branch” với `gh-pages` ở thư mục gốc. Môi trường `github-pages` chỉ cho phép nhánh này. Nhánh `gh-pages` tại `07cbe1c` có tệp JS trùng với site đang mở. Website vẫn phục vụ bản DAY 15.
+**P13 đã phát hành [bản tiếng Anh](https://ngvietkhang.github.io/Miningly/) từ `gh-pages@01cd4fc`.** Xem [bằng chứng và giới hạn](../phat-hanh.md#github-pages). Các ghi chú DAY 15 dưới đây mô tả thời điểm lập kế hoạch.
 
-**P01 kiểm tra lại và lập phương án phát hành.** Ưu tiên giữ nguồn `gh-pages` hiện có nếu chủ repo chọn cách này. Cần thống nhất cách chuyển đúng artifact đã kiểm tra sang nhánh phục vụ theo quyền được cấp và kiểm tra lại URL sau khi Pages dựng xong. Nếu chọn quy trình Actions trong repo, cần cấu hình Pages và quyền triển khai tương thích với workflow. Không tự đổi quyền, tắt bảo vệ hoặc ghi lên nhánh phát hành chỉ vì có quyền push mã nguồn lên main. Chỉ dùng một quy trình đã được phép và kiểm tra revision hoặc tên asset thực phục vụ. Trước khi có bằng chứng triển khai, tiếp tục phát triển, chạy `build:pages`, `test:pages` cục bộ và giữ gói demo. Không dùng URL bản cũ để chứng minh tính năng mới đã phát hành.
+Khi kiểm tra [run 51808318575](https://github.com/NgVietKhang/Miningly/actions/runs/51808318575), build đã đạt. Bước deploy từ `main` bị quy tắc môi trường GitHub từ chối và bước verify bị bỏ qua. Cấu hình Pages lúc kiểm tra dùng “Deploy from a branch” với `gh-pages` ở thư mục gốc. Môi trường `github-pages` chỉ cho phép nhánh này. Khi đó website phục vụ DAY 15 với tệp JS trùng với `gh-pages@07cbe1c`.
+
+**Phương án ban đầu của P01.** Ưu tiên giữ nguồn `gh-pages` hiện có nếu chủ repo chọn cách này. Cần thống nhất cách chuyển đúng artifact đã kiểm tra sang nhánh phục vụ theo quyền được cấp và kiểm tra lại URL sau khi Pages dựng xong. Nếu chọn quy trình Actions trong repo, cần cấu hình Pages và quyền triển khai tương thích với workflow. Không tự đổi quyền, tắt bảo vệ hoặc ghi lên nhánh phát hành chỉ vì có quyền push mã nguồn lên main. Chỉ dùng một quy trình đã được phép và kiểm tra revision hoặc tên asset thực phục vụ. Trước khi có bằng chứng triển khai, tiếp tục phát triển, chạy `build:pages`, `test:pages` cục bộ và giữ gói demo. Không dùng URL bản cũ để chứng minh tính năng mới đã phát hành.
 
 ## Ba mức trải nghiệm
 

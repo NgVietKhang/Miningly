@@ -1,6 +1,6 @@
 # Miningly · Tiến độ qua các phiên
 
-**Tiếp theo — tiếp tục P13, chờ phát hành** · [Mở prompt](PROMPTS.md#tiếp-tục-phase-dở) · [Đọc phạm vi](PHASES.md) · [Quy tắc bàn giao](README.md)
+**Tiếp theo — P14, thử với người mới và khóa phạm vi** · [Mở prompt](PROMPTS.md#p14) · [Đọc phạm vi](PHASES.md) · [Quy tắc bàn giao](README.md)
 
 **Mốc gốc** — DAY 15, `68b4e70`. Đã chuẩn bị kế hoạch, kiểm tra hai đường dẫn public và tính các số tham chiếu trên dữ liệu giả lập. P01 giữ nguyên UI, mô hình, định dạng lưu và cấu hình phát hành.
 
@@ -11,14 +11,14 @@
 | [P03](PROMPTS.md#p03) | Chuyển toàn bộ giao diện sang tiếng Anh | Đã kiểm tra | [Tiêu đề và 404](../../tests/release.spec.ts) · [Lỗi lưu và grade](../../tests/paste.spec.ts) · [Dán và xác nhận](../../tests/transfer.spec.ts) · 186/186 E2E. |
 | [P04](PROMPTS.md#p04) | Biến GitHub thành tài liệu kiểm chứng | Đã kiểm tra | [Thử từ README](../../README.md#run-the-sample) · [Phương pháp](../mo-hinh.md) · [Lỗi và nhãn tiếng Anh](../../tests/english.spec.ts) · [Gói offline](../phat-hanh.md). |
 | [P05](PROMPTS.md#p05) | Cho người mới thử ngay trên trang chủ | Đã kiểm tra | [4 mức thử](../../src/pages/Landing.tsx) · [B và bảo vệ dữ liệu](../../tests/timing.spec.ts) · 201/201 E2E. |
-| [P06](PROMPTS.md#p06) | Portfolio đầu tiên và câu chuyện người làm | Đã kiểm tra | [Bài và demo](../../README.md#read-the-case-study) · [Kiểm thử](../../tests/case-study.spec.ts) · 207/207 E2E. Bản cục bộ, chưa phát hành. |
+| [P06](PROMPTS.md#p06) | Portfolio đầu tiên và câu chuyện người làm | Đã kiểm tra | [Bài và demo](../../README.md#read-the-case-study) · [Kiểm thử](../../tests/case-study.spec.ts) · 207/207 E2E. Phát hành cùng P13. |
 | [P07](PROMPTS.md#p07) | Tìm lần chuyển quặng tốt nhất | Đã kiểm tra | [Hàm tìm kiếm](../../src/domain/bestTransfer.ts) · [Vét cạn](../../src/domain/bestTransfer.exhaustive.test.ts) · Y4 → Y1 ở 10%, Y5 → Y1 ở 5%, giữ A ở 0%. |
 | [P08](PROMPTS.md#p08) | Giải thích vì sao một phương án thắng | Đã kiểm tra | [Ma trận](../screenshots/best-transfer-1440.png) · [Danh sách](../screenshots/runner-up-360.png) · [Kiểm thử](../../tests/transfer-search.spec.ts) · Y4 hơn Y5 60,174.73 USD ở 10%. |
 | [P09](PROMPTS.md#p09) | Áp dụng vào B và hoàn tác | Đã kiểm tra | [Áp dụng](../screenshots/apply-transfer-1440.png) · [Xác nhận](../screenshots/replace-b-360.png) · [Undo](../../tests/apply-transfer.spec.ts) · [CSV và reload](../../tests/export.spec.ts). |
 | [P10](PROMPTS.md#p10) | Tìm khi nào quyết định đổi chiều | Đã kiểm tra | [Đảo hạng](../screenshots/sensitivity-1440.png) · [NPV âm](../screenshots/price-360.png) · [Kiểm tra số](../../src/data/sensitivity.test.ts) · [Trình duyệt](../../tests/sensitivity.spec.ts). |
 | [P11](PROMPTS.md#p11) | Kiểm chứng độc lập và tái lập | Đã kiểm tra | [Lệnh tái lập](../verify-transfer.md) · [31 ca](../study1-reference.csv) · 62 CSV khớp đến cent, phát hiện sai 0.01 USD tại J45. |
 | [P12](PROMPTS.md#p12) | Hoàn thiện bài phân tích chính | Đã kiểm tra | [Bài và demo](../../README.md#read-the-case-study) · [10%](../screenshots/study-decision-1440.png) · [5%](../screenshots/study-decision-390.png) · [Kiểm thử](../../tests/case-study.spec.ts). |
-| [P13](PROMPTS.md#p13) | Kiểm tra độc lập và chốt bản có thể gửi | Bị chặn | [Bản in, ZIP và bảng kiểm](../phat-hanh.md#p13-release-checklist) · [Pages](../phat-hanh.md#github-pages) vẫn phục vụ DAY 15. |
+| [P13](PROMPTS.md#p13) | Kiểm tra độc lập và chốt bản có thể gửi | Đã kiểm tra | [Bản in, ZIP và bảng kiểm](../phat-hanh.md#p13-release-checklist) · [Bài tiếng Anh](https://ngvietkhang.github.io/Miningly/case-study/) · [Pages 01cd4fc](../phat-hanh.md#github-pages), 3/3 trên URL thật. |
 | [P14](PROMPTS.md#p14) | Thử với người mới và khóa phạm vi | Chưa làm | Chốt bản ổn định, lời giới thiệu ngắn và trạng thái kiểm chứng. |
 | [P15](PROMPTS.md#p15) | Mô hình hóa quan hệ bóc đất và tiếp cận quặng | Tùy chọn | Kiểm tra đúng 5 gói, 3 năm và hai quan hệ trước sau. |
 | [P16](PROMPTS.md#p16) | So quy tắc đơn giản với lời giải chính xác | Tùy chọn | Hai lịch đạt. Chênh lệch PV 462,058.60 USD ở 10%. |
@@ -36,14 +36,20 @@
 
 ## Nhật ký kiểm chứng
 
-### P13 · Bản cục bộ đã kiểm tra, chờ phát hành
+### P13 · Phát hành và nghiệm thu URL tiếng Anh ngày 26/12/2026
+
+- **Nguồn.** [Run 51928762068](https://github.com/NgVietKhang/Miningly/actions/runs/51928762068) trên `main@cdb8f92` đạt build, bị chặn deploy và bỏ qua verify. Tải lại được artifact `17904516560`. [SHA-256](../phat-hanh.md#github-pages) khớp GitHub, cả 24 tệp khớp bản Pages dựng lại. Chạy lại `npm ci`, lint, 232/232 unit, build, build:pages, 3/3 smoke cục bộ và `python3 scripts/verify_transfer.py` đạt cùng kết quả P11. Hai PDF giữ nguyên mã kiểm tra. ZIP dựng lại có SHA-256 riêng, giải nén khớp từng byte và đạt 36/36 ca case-study, timing, apply-transfer.
+- **Phát hành.** Trước khi cập nhật, 23 tệp khớp DAY 15, bài trả 404 và smoke P01 đạt 3/3. Theo ủy quyền riêng, thêm [01cd4fc](https://github.com/NgVietKhang/Miningly/commit/01cd4fc271a822cb90a1681d309572d48b6d8872) nối tiếp `07cbe1c` trên `gh-pages`, giữ `.nojekyll`, quyền và cấu hình. [Run 51930698373](https://github.com/NgVietKhang/Miningly/actions/runs/51930698373) thành công. Pages báo `built` đúng SHA. 24 tệp và URL Planner năm 3 trả 200, khớp từng byte.
+- **Nghiệm thu.** [Smoke](../../tests/pages.smoke.ts) với `MININGLY_PAGES_URL=https://ngvietkhang.github.io/Miningly/` đạt 3/3 trong Chromium chưa đăng nhập. Đã thử Home, năm 3, demo, bài, 0%, hai CSV, sensitivity, Apply và Undo. Thử riêng bốn preset năm 1, không tạo bản lưu. Ở 1440, 768 và 390 px, tải lại [phương pháp](https://ngvietkhang.github.io/Miningly/case-study/#method) và [đầu vào](https://ngvietkhang.github.io/Miningly/case-study/#inputs), so hai tệp tải xuống, thử Cancel, thay 700,000 t bằng 600,000 t, Undo và reload. Bản lưu v1 giữ nguyên. [Cách phục hồi bằng commit mới](../phat-hanh.md#recover-a-checked-build). Vẫn chưa đo trên thiết bị thật hoặc với người mới.
+
+### P13 · Kiểm tra trước khi phát hành
 
 - **Mốc 26/12/2026.** [Mã nguồn 6a2bafc](https://github.com/NgVietKhang/Miningly/commit/6a2bafc1b1679c6b23ed661d36603e375beb43df) từ P12 `c2e5059`. [Bảng kiểm, SHA-256 và giới hạn](../phat-hanh.md#p13-release-checklist). Dựng lại trong worktree riêng theo [cách phục hồi](../phat-hanh.md#recover-a-checked-build). Cả hai thư mục dựng lại khớp từng byte, smoke đạt 3/3. Dựng lại PDF với ReportLab 4.4.9 trong venv mới cho cùng SHA-256. Kiểm tra 394 liên kết nội bộ trong hướng dẫn và lộ trình. Khi cần khôi phục, dùng commit mới và kiểm tra lại đúng bản phục vụ.
 - **Sửa số Y2.** Với 600,000 t về Y1 ở 10%, `600,000 × 35.40 × (1/1.10 − 1/1.10²)` cho **+1,755,371.90 USD**. [Bài](../../src/pages/CaseStudy.tsx) tính từ lịch thay cho số chép tay sai. README, hai CSV từ ZIP và [bảng P11](../study1-reference.csv) khớp. Y4 vẫn dẫn với +4,313,557.82 USD. Không sửa mô hình, bản lưu, CSV hay fixture.
 - **Kiểm tra độc lập.** Node 24.22.3, Python 3.12.14, Chromium 156. `python3 scripts/verify_transfer.py --tamper` phát hiện lệch 0.01 USD tại J45, exit 1. Chạy lại không có cờ đạt 37 lượt tìm kiếm, 96 ca nhỏ và 62 CSV, sai số tối đa 3.682 × 10⁻⁸ USD trong 31 ca. Đạt `npm ci`, `npm run lint`, `npm test` (232/232), `npm run build`, `MININGLY_DEMO_DIR="$PWD" npm run test:e2e -- --workers=2 --timeout=90000 --trace off --reporter=list` (264/264), `npm run build:pages` và `npm run test:pages -- --workers=1 --timeout=90000` (3/3 cục bộ). [Smoke](../../tests/pages.smoke.ts) kiểm tra thêm Y2, bài tập 0% và CSV vẫn ở 10%.
 - **Truy cập.** [Mất JavaScript có thể tải lại cùng preset, mất hình vẫn mở được ba thuật ngữ](../../tests/release.spec.ts). Thử mất font, liên kết sai, lỗi nhập và lưu, bàn phím, cảm ứng mô phỏng, giảm chuyển động, axe và tương phản. Xem Home, bài, phương pháp, nguồn, Planner, cảnh báo và thay B ở 1440, 768, 390, 360 px. Thử thêm 320, 844 × 390 và zoom Chromium 200% (720 × 456 CSS px). Bốn liên kết ghim tại P11 trả 200.
 - **Dự phòng.** [Tạo PDF](../../scripts/print_summary.py) ngoài Git từ mô hình Python. A4 và Letter mỗi khổ một trang, đọc lại chữ và kiểm tra ảnh màu, thang xám, URL repo. Không ghi tên khi chưa xác nhận. Bài đầy đủ vẫn in hai trang. Giải nén ZIP, so byte, chỉ cho Chromium truy cập máy chủ cục bộ. Thử 4 preset × 5 năm, reload, giữ v1, hai đầu vào và bốn tỷ lệ chiết khấu. Chưa thử thiết bị, máy in, trình đọc màn hình, Microsoft Excel, người mới hay dữ liệu mỏ thật.
-- **Chặn phát hành.** [Pages](PAGES.md) lấy gốc `gh-pages`, môi trường chỉ cho phép nhánh đó. [Run P12](https://github.com/NgVietKhang/Miningly/actions/runs/51925660967) đạt build, bị từ chối deploy từ `main`, bỏ qua verify. Phiên chưa đăng nhập vẫn nhận DAY 15 tiếng Việt. Home, Planner năm 3, SVG, JS, CSS khớp `07cbe1c`, bài trả 404. Smoke P01 (`250e984`) đạt 3/3 trên bản cũ. Không đổi quyền, cấu hình hay nhánh phục vụ. **Tiếp tục P13** sau triển khai được phép, [đối chiếu revision, asset và smoke tiếng Anh trên URL thật](../phat-hanh.md#confirm-a-release) rồi mới xét P14.
+- **Trước khi có ủy quyền.** [Pages](PAGES.md) lấy gốc `gh-pages`, môi trường chỉ cho phép nhánh đó. [Run P12](https://github.com/NgVietKhang/Miningly/actions/runs/51925660967) đạt build, bị từ chối deploy từ `main`, bỏ qua verify. Phiên chưa đăng nhập vẫn nhận DAY 15 tiếng Việt. Home, Planner năm 3, SVG, JS, CSS khớp `07cbe1c`, bài trả 404. Smoke P01 (`250e984`) đạt 3/3 trên bản cũ. Sau đó đã phát hành qua nhánh phục vụ như ghi ở trên.
 
 ### P12 · Bài phân tích chính
 

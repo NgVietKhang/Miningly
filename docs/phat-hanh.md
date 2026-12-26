@@ -4,7 +4,7 @@
 
 ## P13 release checklist
 
-**Use the English demo locally.** The public [Home](https://ngvietkhang.github.io/Miningly/) still serves DAY 15 in Vietnamese. The English article is unavailable there. The handout links to the [source repository](https://github.com/NgVietKhang/Miningly), where readers can find the data, calculations and instructions.
+**[Open the English site](https://ngvietkhang.github.io/Miningly/)** · [Case study](https://ngvietkhang.github.io/Miningly/case-study/) · [Method](https://ngvietkhang.github.io/Miningly/case-study/#method) · [Download the inputs](https://ngvietkhang.github.io/Miningly/case-study/#inputs) · [Planner, Year 3](https://ngvietkhang.github.io/Miningly/planner/?year=3)
 
 The local checks on 26 December 2026 used [source 6a2bafc](https://github.com/NgVietKhang/Miningly/commit/6a2bafc1b1679c6b23ed661d36603e375beb43df), Node 24.22.3, Python 3.12.14 and Chromium 156 on Linux. All mine data are synthetic.
 
@@ -12,13 +12,13 @@ The local checks on 26 December 2026 used [source 6a2bafc](https://github.com/Ng
 | --- | --- | --- |
 | Arithmetic | Passed | [Independent check](verify-transfer.md) against 37 searches, 96 small cases and 62 CSV downloads. A one-cent change at J45 failed as expected. |
 | Production build | Passed | Lint, 232 unit tests, root build and 264 browser tests across desktop, tablet and mobile profiles. |
-| English Pages build | Passed locally | [Three smoke tests](../tests/pages.smoke.ts) under `/Miningly/` with JS `index-C7qpH6U1.js` and CSS `index-DQPeK-w1.css`. The 0% exercise ties both plans at USD 59,480,000. The next download still matches the 10% sample. |
+| English Pages build | Passed locally and online | [Three smoke tests](../tests/pages.smoke.ts) under `/Miningly/` with JS `index-C7qpH6U1.js` and CSS `index-DQPeK-w1.css`. The 0% exercise ties both plans at USD 59,480,000. The next download still matches the 10% sample. |
 | Reading and navigation | Passed in tested states | Home, article, method, inputs, Planner, overload, replacement and invalid link. Keyboard, touch emulation, reduced motion, 200% zoom and [selected axe rules](../tests/accessibility.ts) including contrast. Checked layouts at 1440, 768, 390 and 360 px, plus 320 px and landscape. |
 | Missing resources | Passed in tested states | [Recovery tests](../tests/release.spec.ts) keep mine definitions and the sample usable without images and web fonts. When the script fails to load, **Reload page** retries the same trial. The HTML itself must be available. |
 | Sources and inputs | Passed | Four GitHub links pinned to [5be1961](https://github.com/NgVietKhang/Miningly/commit/5be1961cbc59b966b4b80f25dcbc02681729cceb) returned HTTP 200. Both offline downloads matched the [inputs](../examples/README.md) byte for byte. |
 | Extracted ZIP | Passed | Compared every file with the root build. Allowed only loopback in the browser. Tested all four trial amounts in each of five years, reload and preservation of the DAY 15 save. |
 | One-page summary | Passed digitally | A4 and US Letter, selectable text, labelled bars and values in grayscale. The full article still prints on two pages. |
-| Public site | Blocked | The public HTML, SVG, JS and CSS match [DAY 15](#github-pages). The case study returned HTTP 404. English public navigation, Undo and downloads await an authorized deployment. |
+| Public site | Passed | [Deployment and signed-out checks](#github-pages) at `gh-pages@01cd4fc`. All 24 files matched. All three browser profiles passed the smoke test and the additional deep-link and recovery checks. |
 | Outside this check | Unmeasured | Physical devices and printers, screen readers, Microsoft Excel and first-time readers. No validation against an operating mine. |
 
 **Correction to the earlier article.** Year 2 ore contains 0.70% Cu. Its margin is USD 35.40/t at 90% recovery and USD 8,000/t Cu. Moving 600,000 t from Year 2 to Year 1 adds `600,000 × 35.40 × (1/1.10 − 1/1.10²) = 1,755,371.90 USD`. The [article](../src/pages/CaseStudy.tsx) now calculates the gain from the schedule. Both CSV formats agree with the [reference row](study1-reference.csv). The Year 4 recommendation at 10% is unchanged.
@@ -40,7 +40,10 @@ Open `Miningly-A4.pdf` and `Miningly-Letter.pdf` at actual size. Check the singl
 | --- | --- |
 | Miningly-A4.pdf | `522588620f2da1d8c54e588d27b757dfe027f6d3f638f60397175b94f4128a2c` |
 | Miningly-Letter.pdf | `1db89a96f277ae51dd3fcd14927aa60b40f6f88cb03fe77cd5b5321fd7f97059` |
-| Miningly-offline.zip | `fa1444c836d14184292bb4b95849abb0b61d2075986df54f567b8db0ac24aacb` |
+| Miningly-offline.zip (original) | `fa1444c836d14184292bb4b95849abb0b61d2075986df54f567b8db0ac24aacb` |
+| Miningly-offline.zip (release rebuild) | `0e7459e2e48b4bd1707164fbf9c26fb75313a009f9f54d7d13a42ce49aa1ea18` |
+
+The rebuilt ZIP extracted cleanly. Every file matched the fresh root build, server and instructions. The case study, timing and Apply suites passed 36/36 against that extraction. Both PDF checksums were unchanged.
 
 ## Run from source
 
@@ -89,7 +92,13 @@ MININGLY_DEMO_DIR="$release/check" npm run test:e2e -- tests/case-study.spec.ts 
 
 ## GitHub Pages
 
-**Public version checked during P13.** [Home](https://ngvietkhang.github.io/Miningly/) and [Year 3](https://ngvietkhang.github.io/Miningly/planner/?year=3) served DAY 15 in Vietnamese. The two HTML responses, SVG, JavaScript and CSS matched [`gh-pages@07cbe1c`](https://github.com/NgVietKhang/Miningly/commit/07cbe1c376e5f9bef97f855fb18d843bf7eaf5ad) byte for byte. Pages uses the root of that branch. Only `gh-pages` is allowed by the deployment environment. The [P12 workflow](https://github.com/NgVietKhang/Miningly/actions/runs/51925660967) built and uploaded an artifact. Environment protection denied deployment from `main` and GitHub skipped verification. The public path `/Miningly/case-study/` returned HTTP 404. All three DAY 15 smoke checks passed on the old site. Use the local build for the English article.
+### English release on 26 December 2026
+
+- **Build.** [Run 51928762068](https://github.com/NgVietKhang/Miningly/actions/runs/51928762068) built [source cdb8f92](https://github.com/NgVietKhang/Miningly/commit/cdb8f92bc2c04a07812ca6872c50c89ba6c715ad). Only documentation changed since `6a2bafc`. The environment rejected deployment from `main` and skipped verification. The downloaded Pages archive (artifact `17904516560`) matched GitHub's SHA-256 `ffb2c4210743af4c5b1c8d7e5cb9ad53e52d6599e6b5a71a86a265be7b23675f`. Its 24 files matched the local Pages build byte for byte.
+- **Deployment.** Pages serves the root of `gh-pages`. The authorized [release commit 01cd4fc](https://github.com/NgVietKhang/Miningly/commit/01cd4fc271a822cb90a1681d309572d48b6d8872) contains those files and the existing `.nojekyll`. [Pages run 51930698373](https://github.com/NgVietKhang/Miningly/actions/runs/51930698373) succeeded. The latest Pages build reported `built` at the same commit. The deployment rules still allow only `gh-pages`.
+- **Public responses.** All 24 files returned HTTP 200 and matched the release commit, including Home, Planner, the case study, `404.html`, the pit image, SVG, JS and CSS. The Year 3 URL also matched Planner. Before deployment the article returned 404.
+- **Signed-out Chromium.** Desktop, tablet and mobile passed 3/3. Reloading Year 3 showed USD 44.00 million in pre-tax cash flow. Both 400,000 t CSV formats matched the examples byte for byte. The 0% preview gave USD 59,480,000 for each plan and left the download at 10%. Applying the best transfer and undoing it preserved the personal plan.
+- **Additional checks at 1440, 768 and 390 px.** Reloading `#method` and `#inputs` focused the requested heading. Both input downloads matched the repository. In the [700,000 t demo](https://ngvietkhang.github.io/Miningly/planner/?demo=timing&tonnes=700000&year=3), replacing B with 600,000 t removed the 100,000 t overload and reduced pre-tax NPV by USD 718,926.30 relative to that rejected trial. Cancel, Replace B, Undo and demo reload preserved the [DAY 15 save](../tests/fixtures/day15-v1.json) byte for byte. The personal Planner reopened B at 400,000 t in Year 3.
 
 For a local Pages check, install Python 3 and Chromium and run these commands after `npm ci`. Leave `MININGLY_PAGES_URL` unset.
 
@@ -103,7 +112,7 @@ npm run test:pages -- --workers=1 --timeout=90000
 ### Confirm a release
 
 1. Inspect [Actions](https://github.com/NgVietKhang/Miningly/actions/workflows/pages.yml) by source commit. The [workflow](../.github/workflows/pages.yml) has distinct build, deploy and verify jobs. Record each result. Check the Pages source and deployed revision before describing a new feature as live.
-2. An authorized maintainer must resolve any mismatch between the serving branch and the deployment environment. Keep the last verified artifact and configuration. Preserve branch protections.
+2. Check the [Pages source and environment rules](roadmap/PAGES.md). For an authorized branch release, commit the exact tested Pages files and `.nojekyll` on top of the current serving commit. Wait for the branch deployment to succeed and the latest Pages build to report `built` at that SHA.
 3. After an authorized deployment, compare the served HTML and referenced assets with the expected artifact. Open Home, the case study and Planner without signing in. Reload the article and Year 3. Use the tests for the **deployed version**. For an English release, run the following from the matching checkout.
 
 ```sh
@@ -112,10 +121,10 @@ MININGLY_PAGES_URL=https://ngvietkhang.github.io/Miningly/ npm run test:pages --
 
 ### Recover a checked build
 
-If routing, storage or arithmetic fails, pause distribution and keep the affected save intact. Reopen the verified ZIP in a separate browser profile. To reproduce the English candidate without disturbing current work, run the following in a fresh sibling directory from the checkout.
+If routing, storage or arithmetic fails, pause distribution and keep the affected save intact. Reopen the verified ZIP in a separate browser profile. To reproduce the English release without disturbing current work, run the following in a fresh sibling directory from the checkout.
 
 ```sh
-git worktree add --detach ../miningly-p13 6a2bafc1b1679c6b23ed661d36603e375beb43df
+git worktree add --detach ../miningly-p13 cdb8f92bc2c04a07812ca6872c50c89ba6c715ad
 cd ../miningly-p13
 npm ci
 npm run build
@@ -123,6 +132,10 @@ npm run build:pages
 npm run test:pages -- --workers=1 --timeout=90000
 ```
 
-For a source regression, identify the offending commit, review its inverse and use `git revert` to create a new commit. Repeat the full checks before integrating. For a deployment regression, an authorized release maintainer can restore the last verified serving tree in a **new commit** through the approved release process. Preserve `.nojekyll`, protections and history. The last verified public fallback is the Vietnamese tree at `07cbe1c`. Never substitute the root demo build for the Pages build. Confirm the deployed revision and bytes again, then test the matching version signed out. For DAY 15 use [the matching smoke test](https://github.com/NgVietKhang/Miningly/blob/250e984/tests/pages.smoke.ts). For English, repeat the checks above including the 0% preview, Apply, Undo and both CSV downloads.
+For a source regression, review the offending change and use `git revert` to create a new commit. Repeat the full checks before integrating.
+
+For an authorized deployment recovery, fetch the latest `gh-pages` and start a clean worktree at its tip. Inspect all intervening changes first. To undo this release alone while it is still the tip, `git revert 01cd4fc` creates a new commit restoring the [DAY 15 tree](https://github.com/NgVietKhang/Miningly/commit/07cbe1c376e5f9bef97f855fb18d843bf7eaf5ad). For a later regression, restore the verified English tree from `01cd4fc` in a new commit after reviewing the diff. Compare the resulting tree with the intended revision using `git diff --exit-code <verified-sha> HEAD --`. Preserve `.nojekyll` and history. Push normally and stop if the remote has moved.
+
+Confirm the new deployed SHA and bytes again. For DAY 15 use [the matching smoke test](https://github.com/NgVietKhang/Miningly/blob/250e984/tests/pages.smoke.ts). For English, repeat the signed-out checks above, including deep links, the 0% preview, Apply, Undo and both CSV downloads.
 
 [DAY 15 release record and screenshots in Vietnamese](history/phat-hanh.md)
