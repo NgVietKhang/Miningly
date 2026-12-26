@@ -124,6 +124,14 @@ For binary x(b,t) equal to 1 if package b is mined in year t, maximize the sum o
 
 Only **2 of 243** assignments meet the stated constraints. Spending an extra USD 300,000 on stripping in Year 1 unlocks H for Year 2. The discounted gain over the rule is **USD 462,058.60**. At 0% both contributions sum to USD 27,120,000. With a 250,000 t plant limit no assignment is possible because ore packages cannot be split.
 
+### Check one schedule
+
+After `npm ci`, run `npm test -- src/domain/study2` to check the [two reference schedules](../../src/domain/study2.test.ts) against the [synthetic inputs](../../src/data/study2.ts). Each assignment contains only a package ID and a year. The [checker](../../src/domain/study2.ts) uses the full tonnage from the package. It returns annual tonnes and values only for an accepted schedule.
+
+For H, 300,000 t × 0.90% Cu × 90% recovery yields 2,430 t of recovered copper. Its contribution is 2,430 × 8,000 − 300,000 × (3 + 12) = USD 14,940,000. WH costs 300,000 × 3 = USD 900,000. Discount each year's combined contribution by dividing by `(1 + discount_rate_pct / 100)^year`. Sum before rounding.
+
+A cycle or a missing predecessor is invalid input. A 250,000 t/year plant makes this case infeasible because no ore package fits. A rejected schedule alone says nothing about other assignments. For example, **L + WM / H + WH / M** meets both limits but fails because H is still covered at the start of Year 2. These tests check supplied schedules only. They do not establish the optimum or count feasible assignments.
+
 ### Checks and limits
 
 - Enumerate all 3⁵ assignments for this fixed example. Cross-check by hand using the two possible first-year waste decisions. Show the feasibility count, rejected reasons and the two annual contribution series. Test a cycle and a missing predecessor separately from valid but infeasible inputs.

@@ -1,6 +1,6 @@
 # Miningly · Tiến độ qua các phiên
 
-**Tiếp theo — Giữ ổn định bản P13 đã rà ở P14.** Chỉ dùng [prompt bảo trì](PROMPTS.md#bảo-trì) khi có lỗi cần sửa. [P15](PROMPTS.md#p15) tùy chọn, chỉ mở sau khi kết thúc giai đoạn giữ ổn định.
+**Tiếp theo — [P16](PROMPTS.md#p16) khi kết thúc giữ ổn định hoặc được phép triển khai sớm.** P15 đã được phép thực hiện riêng trên main. Giữ [bản tiếng Anh](../phat-hanh.md#github-pages) tại `gh-pages@01cd4fc`. Dùng [prompt bảo trì](PROMPTS.md#bảo-trì) nếu cần sửa lỗi.
 
 **Mốc gốc** — DAY 15, `68b4e70`. Đã chuẩn bị kế hoạch, kiểm tra hai đường dẫn public và tính các số tham chiếu trên dữ liệu giả lập. P01 giữ nguyên UI, mô hình, định dạng lưu và cấu hình phát hành.
 
@@ -20,7 +20,7 @@
 | [P12](PROMPTS.md#p12) | Hoàn thiện bài phân tích chính | Đã kiểm tra | [Bài và demo](../../README.md#read-the-case-study) · [10%](../screenshots/study-decision-1440.png) · [5%](../screenshots/study-decision-390.png) · [Kiểm thử](../../tests/case-study.spec.ts). |
 | [P13](PROMPTS.md#p13) | Kiểm tra độc lập và chốt bản có thể gửi | Đã kiểm tra | [Bản in, ZIP và bảng kiểm](../phat-hanh.md#p13-release-checklist) · [Bài tiếng Anh](https://ngvietkhang.github.io/Miningly/case-study/) · [Pages 01cd4fc](../phat-hanh.md#github-pages), 3/3 trên URL thật. |
 | [P14](PROMPTS.md#p14) | Thử với người mới và khóa phạm vi | Đã kiểm tra | [Hai lượt tự thử và bảng nghiệm thu](#p14) trên bản tiếng Anh. Chưa đo với người mới. |
-| [P15](PROMPTS.md#p15) | Mô hình hóa quan hệ bóc đất và tiếp cận quặng | Tùy chọn | Kiểm tra đúng 5 gói, 3 năm và hai quan hệ trước sau. |
+| [P15](PROMPTS.md#p15) | Mô hình hóa quan hệ bóc đất và tiếp cận quặng | Đã kiểm tra | [Dữ liệu](../../src/data/study2.ts) · [Kiểm tra lịch và PV](../../src/domain/study2.ts) · [33 ca](../../src/domain/study2.test.ts). |
 | [P16](PROMPTS.md#p16) | So quy tắc đơn giản với lời giải chính xác | Tùy chọn | Hai lịch đạt. Chênh lệch PV 462,058.60 USD ở 10%. |
 | [P17](PROMPTS.md#p17) | Cho thấy quặng nào đã tiếp cận được | Tùy chọn | Năm 2 chỉ một lịch tiếp cận được H ngay đầu năm. |
 | [P18](PROMPTS.md#p18) | Định lượng giá trị của điều kiện tiếp cận | Tùy chọn | Giải thích được phần giá trị tăng do nới ràng buộc. |
@@ -35,6 +35,14 @@
 - Kết thúc bằng một khối prompt từ [danh sách](PROMPTS.md). Nếu đang chặn, ghi cụ thể cách tiếp tục cùng phase. Khi kết thúc P14, giữ bản ổn định và chỉ cung cấp prompt P15 cho lần mở rộng sau. Sau P20 dùng prompt bảo trì.
 
 ## Nhật ký kiểm chứng
+
+### P15 · Kiểm tra lịch bóc đất và khai thác quặng
+
+- **Phạm vi.** [Study 2](EXPERIMENT.md#check-one-schedule) dùng năm gói giả lập nguyên khối trong ba năm. Mỏ giới hạn 600,000 t/năm, tuyển ngay tối đa 300,000 t quặng/năm. WH phải trước H, WM trước M. `checkStudy2` phân biệt lỗi dữ liệu với trường hợp gói không thể xếp vào bất kỳ năm nào, như tuyển 250,000 t/năm. `checkSchedule` báo lỗi theo gói và năm. Lịch L + WM / H + WH / M đạt cả hai công suất nhưng vi phạm thứ tự ở năm 2.
+- **Đối chiếu.** Chỉ tính PV of operating contribution cho lịch đạt, thu hồi một lần, trừ chi phí khai thác cả đất đá. Không tính vốn, chi phí cố định hay đóng cửa. Bóc WM trước cho đóng góp 4.62 / 7.56 / 14.94 triệu USD, PV 21,672,577.01 USD ở 10%. Bóc WH trước cho 4.32 / 14.34 / 8.46 triệu USD, PV 22,134,635.61 USD. Ở 0% cả hai đạt 27,120,000 USD. Chưa chạy thuật toán chọn lịch hay đếm nghiệm.
+- **Hồi quy.** Đạt `npm ci`, `npm run lint`, `npm test -- src/domain/study2` (33/33), `npm test` (265/265) và `npm run build`. Bản dựng khớp từng byte với P14 tại `d0c06ce`. [Kiểm chứng Study 1](../verify-transfer.md) bằng `python3 scripts/verify_transfer.py` đạt 37 tổ hợp, 62 CSV, 96 ca nhỏ. Y2 → Y1, 600,000 t ở 10% vẫn tăng 1,755,371.90 USD.
+- **Ngoại tuyến.** Trên ZIP giải nén, `MININGLY_DEMO_DIR="$release/check" npm run test:e2e -- tests/case-study.spec.ts tests/timing.spec.ts tests/paste.spec.ts tests/export.spec.ts --workers=2 --timeout=90000 --trace off --reporter=list` đạt 59/60 lượt đầu. Trên mobile, liên kết “Try this case” chưa có focus sau Tab. Chạy riêng ca đó đạt 3/3, chạy lại cả nhóm đạt 60/60 trên cùng ZIP. Chưa xác định nguyên nhân. Không sửa test hay UI, chưa chạy toàn bộ E2E ở P15.
+- **Pages.** Đạt `npm run build:pages` và `npm run test:pages -- --workers=1 --timeout=90000` (3/3 cục bộ, 3/3 với `MININGLY_PAGES_URL=https://ngvietkhang.github.io/Miningly/`). Trước push, cả 24 tệp dựng và phục vụ khớp từng byte với `gh-pages@01cd4fc`. [Demo 600,000 t](https://ngvietkhang.github.io/Miningly/planner/?demo=timing&tonnes=600000&year=1) khớp HTML Planner. Không đổi website, bản lưu v1, dữ liệu Study 1, quyền hay cấu hình triển khai.
 
 <a id="p14"></a>
 
