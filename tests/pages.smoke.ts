@@ -70,7 +70,12 @@ test('Pages · tải lại năm 3, chuyển quặng, lưu B và tải báo cáo'
   await expect(page.locator('.cash-flow strong')).toHaveText('44.00 million USD')
   await activate(page.getByRole('link', { name: 'Miningly · Home' }))
   await expect(page).toHaveURL('./?year=3')
-  await expect(button('Year 3')).toHaveAttribute('aria-pressed', 'true')
+  // The URL can change while Planner still shows Year 3 in its chart and schedule.
+  const homeYears = page.getByRole('group', { name: 'Choose operating year' })
+  await expect(homeYears.getByRole('button', { name: 'Year 3', exact: true })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  )
   await expect
     .poll(() => page.locator('.pit-map img').evaluate((img: HTMLImageElement) => img.naturalWidth))
     .toBeGreaterThan(0)
