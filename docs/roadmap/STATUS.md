@@ -1,6 +1,6 @@
 # Miningly · Tiến độ qua các phiên
 
-**Tiếp theo — P13** · [Mở prompt](PROMPTS.md#p13) · [Đọc phạm vi](PHASES.md) · [Quy tắc bàn giao](README.md)
+**Tiếp theo — tiếp tục P13, chờ phát hành** · [Mở prompt](PROMPTS.md#tiếp-tục-phase-dở) · [Đọc phạm vi](PHASES.md) · [Quy tắc bàn giao](README.md)
 
 **Mốc gốc** — DAY 15, `68b4e70`. Đã chuẩn bị kế hoạch, kiểm tra hai đường dẫn public và tính các số tham chiếu trên dữ liệu giả lập. P01 giữ nguyên UI, mô hình, định dạng lưu và cấu hình phát hành.
 
@@ -18,7 +18,7 @@
 | [P10](PROMPTS.md#p10) | Tìm khi nào quyết định đổi chiều | Đã kiểm tra | [Đảo hạng](../screenshots/sensitivity-1440.png) · [NPV âm](../screenshots/price-360.png) · [Kiểm tra số](../../src/data/sensitivity.test.ts) · [Trình duyệt](../../tests/sensitivity.spec.ts). |
 | [P11](PROMPTS.md#p11) | Kiểm chứng độc lập và tái lập | Đã kiểm tra | [Lệnh tái lập](../verify-transfer.md) · [31 ca](../study1-reference.csv) · 62 CSV khớp đến cent, phát hiện sai 0.01 USD tại J45. |
 | [P12](PROMPTS.md#p12) | Hoàn thiện bài phân tích chính | Đã kiểm tra | [Bài và demo](../../README.md#read-the-case-study) · [10%](../screenshots/study-decision-1440.png) · [5%](../screenshots/study-decision-390.png) · [Kiểm thử](../../tests/case-study.spec.ts). |
-| [P13](PROMPTS.md#p13) | Kiểm tra độc lập và chốt bản có thể gửi | Tiếp theo | Có URL đã kiểm tra, bản in và gói chạy cục bộ. |
+| [P13](PROMPTS.md#p13) | Kiểm tra độc lập và chốt bản có thể gửi | Bị chặn | [Bản in, ZIP và bảng kiểm](../phat-hanh.md#p13-release-checklist) · [Pages](../phat-hanh.md#github-pages) vẫn phục vụ DAY 15. |
 | [P14](PROMPTS.md#p14) | Thử với người mới và khóa phạm vi | Chưa làm | Chốt bản ổn định, lời giới thiệu ngắn và trạng thái kiểm chứng. |
 | [P15](PROMPTS.md#p15) | Mô hình hóa quan hệ bóc đất và tiếp cận quặng | Tùy chọn | Kiểm tra đúng 5 gói, 3 năm và hai quan hệ trước sau. |
 | [P16](PROMPTS.md#p16) | So quy tắc đơn giản với lời giải chính xác | Tùy chọn | Hai lịch đạt. Chênh lệch PV 462,058.60 USD ở 10%. |
@@ -35,6 +35,15 @@
 - Kết thúc bằng một khối prompt từ [danh sách](PROMPTS.md). Nếu đang chặn, ghi cụ thể cách tiếp tục cùng phase. Khi kết thúc P14, giữ bản ổn định và chỉ cung cấp prompt P15 cho lần mở rộng sau. Sau P20 dùng prompt bảo trì.
 
 ## Nhật ký kiểm chứng
+
+### P13 · Bản cục bộ đã kiểm tra, chờ phát hành
+
+- **Mốc 26/12/2026.** [Mã nguồn 6a2bafc](https://github.com/NgVietKhang/Miningly/commit/6a2bafc1b1679c6b23ed661d36603e375beb43df) từ P12 `c2e5059`. [Bảng kiểm, SHA-256 và giới hạn](../phat-hanh.md#p13-release-checklist). Dựng lại trong worktree riêng theo [cách phục hồi](../phat-hanh.md#recover-a-checked-build). Cả hai thư mục dựng lại khớp từng byte, smoke đạt 3/3. Dựng lại PDF với ReportLab 4.4.9 trong venv mới cho cùng SHA-256. Kiểm tra 394 liên kết nội bộ trong hướng dẫn và lộ trình. Khi cần khôi phục, dùng commit mới và kiểm tra lại đúng bản phục vụ.
+- **Sửa số Y2.** Với 600,000 t về Y1 ở 10%, `600,000 × 35.40 × (1/1.10 − 1/1.10²)` cho **+1,755,371.90 USD**. [Bài](../../src/pages/CaseStudy.tsx) tính từ lịch thay cho số chép tay sai. README, hai CSV từ ZIP và [bảng P11](../study1-reference.csv) khớp. Y4 vẫn dẫn với +4,313,557.82 USD. Không sửa mô hình, bản lưu, CSV hay fixture.
+- **Kiểm tra độc lập.** Node 24.22.3, Python 3.12.14, Chromium 156. `python3 scripts/verify_transfer.py --tamper` phát hiện lệch 0.01 USD tại J45, exit 1. Chạy lại không có cờ đạt 37 lượt tìm kiếm, 96 ca nhỏ và 62 CSV, sai số tối đa 3.682 × 10⁻⁸ USD trong 31 ca. Đạt `npm ci`, `npm run lint`, `npm test` (232/232), `npm run build`, `MININGLY_DEMO_DIR="$PWD" npm run test:e2e -- --workers=2 --timeout=90000 --trace off --reporter=list` (264/264), `npm run build:pages` và `npm run test:pages -- --workers=1 --timeout=90000` (3/3 cục bộ). [Smoke](../../tests/pages.smoke.ts) kiểm tra thêm Y2, bài tập 0% và CSV vẫn ở 10%.
+- **Truy cập.** [Mất JavaScript có thể tải lại cùng preset, mất hình vẫn mở được ba thuật ngữ](../../tests/release.spec.ts). Thử mất font, liên kết sai, lỗi nhập và lưu, bàn phím, cảm ứng mô phỏng, giảm chuyển động, axe và tương phản. Xem Home, bài, phương pháp, nguồn, Planner, cảnh báo và thay B ở 1440, 768, 390, 360 px. Thử thêm 320, 844 × 390 và zoom Chromium 200% (720 × 456 CSS px). Bốn liên kết ghim tại P11 trả 200.
+- **Dự phòng.** [Tạo PDF](../../scripts/print_summary.py) ngoài Git từ mô hình Python. A4 và Letter mỗi khổ một trang, đọc lại chữ và kiểm tra ảnh màu, thang xám, URL repo. Không ghi tên khi chưa xác nhận. Bài đầy đủ vẫn in hai trang. Giải nén ZIP, so byte, chỉ cho Chromium truy cập máy chủ cục bộ. Thử 4 preset × 5 năm, reload, giữ v1, hai đầu vào và bốn tỷ lệ chiết khấu. Chưa thử thiết bị, máy in, trình đọc màn hình, Microsoft Excel, người mới hay dữ liệu mỏ thật.
+- **Chặn phát hành.** [Pages](PAGES.md) lấy gốc `gh-pages`, môi trường chỉ cho phép nhánh đó. [Run P12](https://github.com/NgVietKhang/Miningly/actions/runs/51925660967) đạt build, bị từ chối deploy từ `main`, bỏ qua verify. Phiên chưa đăng nhập vẫn nhận DAY 15 tiếng Việt. Home, Planner năm 3, SVG, JS, CSS khớp `07cbe1c`, bài trả 404. Smoke P01 (`250e984`) đạt 3/3 trên bản cũ. Không đổi quyền, cấu hình hay nhánh phục vụ. **Tiếp tục P13** sau triển khai được phép, [đối chiếu revision, asset và smoke tiếng Anh trên URL thật](../phat-hanh.md#confirm-a-release) rồi mới xét P14.
 
 ### P12 · Bài phân tích chính
 
