@@ -6,7 +6,7 @@ At the synthetic An Son Copper Mine, Year 2 has the richest ore. Moving 600,000 
 
 **Best single transfer under annual capacity limits.** At USD 8,000 per tonne of recovered copper, Year 4 beats Year 5 by just **USD 60,174.73** at 10%. Lower the rate to 5% and Year 5 leads by USD 18,031.29. Both transfers use the last 600,000 t of Year 1 mine capacity. The plant has room for another 200,000 t.
 
-**[Open Miningly](https://ngvietkhang.github.io/Miningly/)** · [Read the case study](https://ngvietkhang.github.io/Miningly/case-study/) · [Try 600,000 t in Planner](https://ngvietkhang.github.io/Miningly/planner/?demo=timing&tonnes=600000&year=1)
+**[Open Miningly](https://ngvietkhang.github.io/Miningly/)** · [Study 1 · Timing](https://ngvietkhang.github.io/Miningly/case-study/) · [Study 2 · Access](https://ngvietkhang.github.io/Miningly/access-study/) · [Try 600,000 t in Planner](https://ngvietkhang.github.io/Miningly/planner/?demo=timing&tonnes=600000&year=1)
 
 [Two-study release checks](docs/phat-hanh.md#two-study-release) · [One-page summary for A4 or US Letter](docs/phat-hanh.md#rebuild-the-one-page-handout) · [Recovery instructions](docs/phat-hanh.md#recover-a-checked-build)
 
@@ -98,12 +98,14 @@ To check persistence, open the [personal Planner](http://127.0.0.1:4173/planner?
 
 ## Study 2 · Why strip more waste in Year 1?
 
-The [release record](docs/phat-hanh.md#two-study-release) distinguishes the public site from the local build. [Run the current source locally](#run-the-sample) and choose **Study 2 · Access** below the sample on Home. [Why strip more waste in Year 1?](http://127.0.0.1:4173/access-study/) follows a separate synthetic mine over three years. Its PV of operating contribution excludes capital, fixed costs and closure. Compare the two schedules within this study. The five-year Planner measures pre-tax project NPV.
+[Why strip more waste in Year 1?](https://ngvietkhang.github.io/Miningly/access-study/) follows a separate synthetic mine over three years. Its PV of operating contribution excludes capital, fixed costs and closure. Compare the two schedules within this study. The five-year Planner measures pre-tax project NPV.
 
-Print the article or download its JSON inputs offline. After `npm ci`, run `npm test -- study2 sequencing` to check the [five packages](src/data/study2.ts), [schedule rules](src/domain/study2.ts) and [search over 243 assignments](src/domain/study2Search.ts). Recreate the two feasible schedules in the [Sequencing lab](http://127.0.0.1:4173/sequencing-lab/?year=1&first=WM&package=H) without changing your saved plan.
+Both studies and the lab are live in [P20 on GitHub Pages](docs/phat-hanh.md#p20-pages-release) at `44f7f46`. To work offline, [run the sample](#run-the-sample) and choose **Study 2 · Access** on Home. You can print the article or download its JSON inputs.
+
+After `npm ci`, run `npm test -- study2 sequencing` to check the [five packages](src/data/study2.ts), [schedule rules](src/domain/study2.ts) and [search over 243 assignments](src/domain/study2Search.ts). Recreate the two feasible schedules in the [Sequencing lab](https://ngvietkhang.github.io/Miningly/sequencing-lab/?year=1&first=WM&package=H) without changing your saved plan.
 
 1. In Year 1, select **H** in the section or the package table. The mine must strip **WH** in an earlier year.
-2. Select **Year 2**. With **WM first**, the mine moves 600,000 t, including WH. H is still covered at the start of the year. Switch to [WH first in Year 2](http://127.0.0.1:4173/sequencing-lab/?year=2&first=WH&package=H). H is available and mined that year, with 100,000 t of mine capacity left. Both schedules use all 300,000 t of plant capacity.
+2. Select **Year 2**. With **WM first**, the mine moves 600,000 t, including WH. H is still covered at the start of the year. Switch to [WH first in Year 2](https://ngvietkhang.github.io/Miningly/sequencing-lab/?year=2&first=WH&package=H). H is available and mined that year, with 100,000 t of mine capacity left. Both schedules use all 300,000 t of plant capacity.
 3. Compare the [two feasible schedules](docs/roadmap/EXPERIMENT.md#compare-the-two-strategies). Stripping WH first increases the three-year PV of operating contribution by **USD 462,058.60** at 10%. Use the arrow keys within the year, strategy and section controls. Reload to revisit the same selection.
 4. Under **What if we ignore ore access?**, choose **Inspect Year 1** for H beneath WH or **Inspect Year 2** for M beneath WM. Skipping the earlier-year rule [overstates the best feasible PV by USD 1,188,730.28](docs/roadmap/EXPERIMENT.md#what-does-ignoring-access-cost) at 10%. The upper bound is for comparison only. Close the section to return to your selected schedule.
 

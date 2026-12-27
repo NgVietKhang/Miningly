@@ -1,6 +1,13 @@
 # Kiểm tra GitHub Pages
 
-**P13 · 26/12/2026.** [Bản tiếng Anh](https://ngvietkhang.github.io/Miningly/) chạy từ gốc `gh-pages@01cd4fc`. [Run triển khai](https://github.com/NgVietKhang/Miningly/actions/runs/51930698373) thành công sau khi đưa artifact của `main@cdb8f92` lên nhánh phục vụ theo ủy quyền. [Đối chiếu revision và nghiệm thu](../phat-hanh.md#github-pages) · [Phục hồi](../phat-hanh.md#recover-a-checked-build). Môi trường vẫn chỉ cho phép `gh-pages`.
+**P20 · 27/12/2026.** [Study 1](https://ngvietkhang.github.io/Miningly/case-study/), [Study 2](https://ngvietkhang.github.io/Miningly/access-study/) và [Sequencing lab](https://ngvietkhang.github.io/Miningly/sequencing-lab/?year=2&first=WH&package=H) chạy từ [`gh-pages@44f7f46`](https://github.com/NgVietKhang/Miningly/commit/44f7f466f601da41d21a4351e395a8b08c7daa46). [Run 52058214172](https://github.com/NgVietKhang/Miningly/actions/runs/52058214172) thành công. Pages báo `built` đúng SHA. Nguồn vẫn là thư mục gốc của `gh-pages`, nhánh duy nhất môi trường cho phép.
+
+- Đã xác minh SHA-256 của cả hai [artifact P20](../phat-hanh.md#p20-pages-release). Sau khi được ủy quyền riêng, đưa 31 tệp từ artifact `17924730288` của `main@d14bc8c` lên commit nối tiếp `01cd4fc`, giữ `.nojekyll`. Tệp chính là `index-Bscdyhs8.js` và `index-CfghD7nY.css`.
+- Trên URL thật, 31/31 tệp trả HTTP 200 và khớp từng byte. Smoke từ `d14bc8c` đạt 12/12. [Nghiệm thu đường dẫn cũ, bản lưu và dữ liệu](STATUS.md#p20) · [Phục hồi P13 bằng commit mới](../phat-hanh.md#recover-a-checked-build).
+
+## Lịch sử phát hành
+
+**P13 · 26/12/2026.** [Bản tiếng Anh](https://ngvietkhang.github.io/Miningly/) đã chạy từ gốc `gh-pages@01cd4fc`. [Run triển khai](https://github.com/NgVietKhang/Miningly/actions/runs/51930698373) thành công sau khi đưa artifact của `main@cdb8f92` lên nhánh phục vụ theo ủy quyền. [Đối chiếu revision và nghiệm thu](../phat-hanh.md#github-pages) · [Phục hồi](../phat-hanh.md#recover-a-checked-build). Môi trường vẫn chỉ cho phép `gh-pages`.
 
 ## P01 · Trạng thái trước khi phát hành tiếng Anh
 
@@ -31,7 +38,7 @@ git ls-remote origin refs/heads/gh-pages
 
 Ở P01, nguồn là `legacy`, `gh-pages`, thư mục `/`. Môi trường bật quy tắc tùy chỉnh với một nhánh được phép là `gh-pages`. Bản `built` và đầu nhánh cùng trỏ [07cbe1c](https://github.com/NgVietKhang/Miningly/commit/07cbe1c376e5f9bef97f855fb18d843bf7eaf5ad). Commit ghi nguồn `68b4e70`. Cả 23 tệp dựng bằng `npm run build:pages` khớp từng byte với nhánh đó. Nhánh còn có `.nojekyll`.
 
-[Home](https://ngvietkhang.github.io/Miningly/), [Planner năm 3](https://ngvietkhang.github.io/Miningly/planner/?year=3), `miningly.svg`, `assets/index-B327fI0B.js` và `assets/index-c27ZqAIi.css` đều trả 200 và khớp từng byte với `07cbe1c`. Để kiểm tra luồng thật, chạy trên checkout tương ứng với bản đã phát hành.
+[Home](https://ngvietkhang.github.io/Miningly/), [Planner năm 3](https://ngvietkhang.github.io/Miningly/planner/?year=3), `miningly.svg`, `assets/index-B327fI0B.js` và `assets/index-c27ZqAIi.css` đều trả 200 và khớp từng byte với `07cbe1c`. Đây là kết quả lịch sử của P01. Để kiểm tra website hiện tại, chạy lệnh sau từ checkout của bản P20 (`d14bc8c`).
 
 ```sh
 MININGLY_PAGES_URL=https://ngvietkhang.github.io/Miningly/ npm run test:pages -- --workers=1 --timeout=90000

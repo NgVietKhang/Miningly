@@ -4,12 +4,12 @@
 
 ## Two-study release
 
-**P20 candidate.** [Study 1](https://ngvietkhang.github.io/Miningly/case-study/) is live at P13. Until a separately authorized release is verified, use the [local build](#run-from-source) for the second article and lab. The last public check matched all 24 P13 files at `01cd4fc` and passed the three P13 smoke tests from `cdb8f92`.
+**P20 went live on 27 December 2026.** [Miningly](https://ngvietkhang.github.io/Miningly/) serves both studies and the sequencing lab from [`gh-pages@44f7f46`](https://github.com/NgVietKhang/Miningly/commit/44f7f466f601da41d21a4351e395a8b08c7daa46). [Release evidence](#p20-pages-release) · [Run locally](#run-from-source)
 
-| What to open locally | Decision and evidence |
+| Public link | Decision and evidence |
 | --- | --- |
-| [Study 1 · Timing](http://127.0.0.1:4173/case-study/) | At 10%, move 600,000 t from Year 4 to Year 1 for +USD 4,313,557.82 in pre-tax project NPV. Year 2 gives +USD 1,755,371.90. [Independent check](verify-transfer.md) passed 37 searches, 62 CSV downloads and 96 small cases. |
-| [Study 2 · Access](http://127.0.0.1:4173/access-study/) and [H in Year 2](http://127.0.0.1:4173/sequencing-lab/?year=2&first=WH&package=H) | At 10%, strip WH first for +USD 462,058.60 in PV of operating contribution. [Independent check](roadmap/EXPERIMENT.md#independent-access-check) passed on the downloaded JSON. Only two of 243 assignments work. Ignoring access admits 36 and overstates the maximum by USD 1,188,730.28. The upper bound cannot be applied. |
+| [Study 1 · Timing](https://ngvietkhang.github.io/Miningly/case-study/) | At 10%, move 600,000 t from Year 4 to Year 1 for +USD 4,313,557.82 in pre-tax project NPV. Year 2 gives +USD 1,755,371.90. [Independent check](verify-transfer.md) passed 37 searches, 62 CSV downloads and 96 small cases. |
+| [Study 2 · Access](https://ngvietkhang.github.io/Miningly/access-study/) and [H in Year 2](https://ngvietkhang.github.io/Miningly/sequencing-lab/?year=2&first=WH&package=H) | At 10%, strip WH first for +USD 462,058.60 in PV of operating contribution. [Independent check](roadmap/EXPERIMENT.md#independent-access-check) passed on the downloaded JSON. Only two of 243 assignments work. Ignoring access admits 36 and overstates the maximum by USD 1,188,730.28. The upper bound cannot be applied. |
 
 **Changes since P13.** Home keeps Timing first and adds Access. The two new routes share a mine section. Opening either route loads its code and styles on demand. At 768 px the longer navigation now uses the compact menu. Direct visits to `#mo-mau` scroll to the sample after rendering. The five-year model, Planner, version 1 storage and CSV formats are unchanged. Keep the [three-year inputs](../examples/miningly-study-2.json) separate from Planner. PV in Study 2 excludes capital, fixed costs and closure.
 
@@ -131,11 +131,18 @@ MININGLY_DEMO_DIR="$release/check" npm run test:e2e -- tests/case-study.spec.ts 
 
 ## GitHub Pages
 
-### P20 Pages candidate
+<a id="p20-pages-candidate"></a>
 
-[Source d14bc8c](https://github.com/NgVietKhang/Miningly/commit/d14bc8c35cfdb37cee7ea2d8992588661f40b873) passed the build, smoke and upload steps in [run 51979516987](https://github.com/NgVietKhang/Miningly/actions/runs/51979516987). The environment rejected deployment from `main` and skipped verification. The downloaded ZIP of artifact `17924730288` matched GitHub's SHA-256 `6157cecfc8dfa4a8b69730676c3ec5b27110cc71bc7302a93f8036dd6f533a20`. All 31 files in `artifact.tar` matched `dist-pages/Miningly/`, including `index-Bscdyhs8.js` and `index-CfghD7nY.css`. The serving branch remained at `01cd4fc`.
+### P20 Pages release
 
-If the archive expires, build the source above in a clean worktree and repeat the [checks](#after-a-change). Compare extracted files when available. A new archive can have different timestamps. Obtain separate authorization before updating `gh-pages`. Keep `.nojekyll` and use a new commit. Follow [confirmation](#confirm-a-release), including all 31 files and the 12 smoke tests. Until then, use `cdb8f92` for the public smoke test.
+[Source d14bc8c](https://github.com/NgVietKhang/Miningly/commit/d14bc8c35cfdb37cee7ea2d8992588661f40b873) passed the build, smoke and upload steps in [run 51979516987](https://github.com/NgVietKhang/Miningly/actions/runs/51979516987). The downloaded ZIP of artifact `17924730288` matched GitHub's SHA-256 `6157cecfc8dfa4a8b69730676c3ec5b27110cc71bc7302a93f8036dd6f533a20`. All 31 files in `artifact.tar` matched `dist-pages/Miningly/`, including `index-Bscdyhs8.js` and `index-CfghD7nY.css`. [Run 51979845034](https://github.com/NgVietKhang/Miningly/actions/runs/51979845034) at `2f8e12b` produced the same 31 files in artifact `17924223829` (ZIP SHA-256 `358651f6968bb8d97a3bd523d5323ffc1159a4ba04c2a417236c967ae2873fd6`). Both archives matched their published digests. The environment rejected deployment from `main` for both runs and verification was skipped.
+
+- **Deployment.** After separate authorization, [44f7f46](https://github.com/NgVietKhang/Miningly/commit/44f7f466f601da41d21a4351e395a8b08c7daa46) added the contents of artifact `17924730288` on top of P13 (`01cd4fc`) and kept `.nojekyll`. [Pages run 52058214172](https://github.com/NgVietKhang/Miningly/actions/runs/52058214172) succeeded. The latest Pages build reported `built` at that SHA. The source remains the root of `gh-pages`, the only branch allowed by the environment.
+- **Public files.** All 31 responses returned HTTP 200 and matched the extracted artifact byte for byte, including deferred scripts, styles and `404.html`. The directory URLs and their explicit `index.html` paths served the same HTML.
+- **Signed-out Chromium.** The [12 smoke tests](../tests/pages.smoke.ts) passed at 1440, 768 and 390 px. Additional checks on each profile covered 92 visits, counting initial loads and reloads with both slash forms for the four timing presets in all five years, [Planner Year 3](https://ngvietkhang.github.io/Miningly/planner/?year=3), `#method` and `#inputs`. The DAY 15 save stayed byte-identical and reopened B with 400,000 t.
+- **Studies.** Keyboard and touch checks covered the two articles, [Year 2 with WH first](https://ngvietkhang.github.io/Miningly/sequencing-lab/?year=2&first=WH&package=H) and both blocked packages. The upper bound offered inspection only. All three downloaded input files matched [the examples](../examples/README.md). The independent access check passed on the downloaded JSON. Both Planner report formats matched their samples.
+
+To reproduce P20 after the archive expires, build `d14bc8c` in a clean worktree and repeat the [checks](#after-a-change). ZIP timestamps can differ. Compare the extracted files against `44f7f46` excluding `.nojekyll`.
 
 ### English release on 26 December 2026
 
@@ -152,7 +159,7 @@ npm run build:pages
 npm run test:pages -- --workers=1 --timeout=90000
 ```
 
-[The builder](../build-pages.mjs) sets the base path to `/Miningly/` and creates `planner/index.html`, `case-study/index.html`, `access-study/index.html`, `sequencing-lab/index.html` and `404.html`. The [Study 2 article and lab](../README.md#explore-ore-access-in-the-local-sequencing-lab) are available in local builds. Use the P13 checkout for public smoke tests until a new release is authorized and deployed. The [smoke test](../tests/pages.smoke.ts) uses a local static server on port 4180. Keep this build separate from the root-based `dist/` demo.
+[The builder](../build-pages.mjs) sets the base path to `/Miningly/` and creates `planner/index.html`, `case-study/index.html`, `access-study/index.html`, `sequencing-lab/index.html` and `404.html`. The [smoke test](../tests/pages.smoke.ts) uses a local static server on port 4180. Keep this build separate from the root-based `dist/` demo.
 
 ### Confirm a release
 
@@ -166,11 +173,11 @@ MININGLY_PAGES_URL=https://ngvietkhang.github.io/Miningly/ npm run test:pages --
 
 ### Recover a checked build
 
-If routing, storage or arithmetic fails, pause distribution and keep the affected save intact. Reopen the verified ZIP in a separate browser profile. To reproduce the English release without disturbing current work, run the following in a fresh sibling directory from the checkout.
+If routing, storage or arithmetic fails, pause distribution and keep the affected save intact. Reopen the verified ZIP in a separate browser profile. To reproduce P20, run the following from the checkout. For the P13 fallback, substitute `cdb8f92bc2c04a07812ca6872c50c89ba6c715ad` for the source SHA and use a separate directory.
 
 ```sh
-git worktree add --detach ../miningly-p13 cdb8f92bc2c04a07812ca6872c50c89ba6c715ad
-cd ../miningly-p13
+git worktree add --detach ../miningly-p20 d14bc8c35cfdb37cee7ea2d8992588661f40b873
+cd ../miningly-p20
 npm ci
 npm run build
 npm run build:pages
@@ -179,8 +186,8 @@ npm run test:pages -- --workers=1 --timeout=90000
 
 For a source regression, review the offending change and use `git revert` to create a new commit. Repeat the full checks before integrating.
 
-For an authorized deployment recovery, fetch the latest `gh-pages` and start a clean worktree at its tip. Inspect all intervening changes first. To undo this release alone while it is still the tip, `git revert 01cd4fc` creates a new commit restoring the [DAY 15 tree](https://github.com/NgVietKhang/Miningly/commit/07cbe1c376e5f9bef97f855fb18d843bf7eaf5ad). For a later regression, restore the verified English tree from `01cd4fc` in a new commit after reviewing the diff. Compare the resulting tree with the intended revision using `git diff --exit-code <verified-sha> HEAD --`. Preserve `.nojekyll` and history. Push normally and stop if the remote has moved.
+For an authorized deployment recovery, fetch the latest `gh-pages` and start a clean worktree at its tip. Inspect all intervening changes first. If P20 is still the tip, `git revert 44f7f46` creates a new commit restoring P13. Verify the complete tree with `git diff --exit-code 01cd4fc HEAD --` before pushing. Preserve `.nojekyll` and history. Push normally and stop if the remote has moved.
 
-Confirm the new deployed SHA and bytes again. For DAY 15 use [the matching smoke test](https://github.com/NgVietKhang/Miningly/blob/250e984/tests/pages.smoke.ts). For English, repeat the signed-out checks above, including deep links, the 0% preview, Apply, Undo and both CSV downloads.
+Confirm the new deployed SHA and compare all 24 P13 files. Run the public smoke command from `cdb8f92` and repeat the P13 signed-out checks, including deep links, the 0% preview, Apply, Undo and both CSV downloads.
 
 [DAY 15 release record and screenshots in Vietnamese](history/phat-hanh.md)
